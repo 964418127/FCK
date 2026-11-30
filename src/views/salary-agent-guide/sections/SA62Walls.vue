@@ -3,8 +3,8 @@
     :toc-items="tocItems"
     title="6.2 围墙体系：通用围墙 + 岗位差异围墙"
     subtitle="通用三道对所有岗位一致；岗位差异围墙按底账定各岗位「什么不在场」"
-    version="v2.6"
-    date="2026-11-24"
+    version="v2.8"
+    date="2026-11-30"
     :breadcrumbs="breadcrumbs"
   >
     <div id="sa-62-walls" class="section">
@@ -111,6 +111,48 @@
       </div>
     </div>
 
+    <div id="sa-62-voice" class="section">
+      <div class="section-header">
+        <h2>员工侧表达原则：围墙的输出侧纪律</h2>
+        <DocCopyButton section-id="sa-62-voice" />
+      </div>
+      <p class="doc-p">
+        围墙管住了数据面，还要管住输出 —— 数据不在场只是底线，<strong>表达方式泄漏内部机制同样是失守</strong>。
+        员工可见面（对话、工单页、提示文案）遵循四条纪律：
+      </p>
+      <table class="data-table">
+        <thead>
+          <tr><th style="width: 200px;">纪律</th><th>口径与反例</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>围墙不预告</strong></td>
+            <td>围墙只存在于数据面与判定里，员工侧只看到结果。说「有明细但不给」等于告诉员工明细存在（且是他不配）——
+                反例：「常乐豆仅提供账户级汇总，明细组成不在解答范围」；正解：查完只给三数与一句人话，零解释入口</td>
+          </tr>
+          <tr>
+            <td><strong>思考链不出门</strong></td>
+            <td>Agent 的内部方法（归因分类、求证链步骤名、复核方法）不直接给员工 —— 员工看到的是结论与人话。
+                反例：求证卡直接写「业务事实 / 规则命中 / 计算还原 / 结论判定」；正解：「你这段时间的接待 / 按什么标准算 / 算下来 / 和工资条对得上」</td>
+          </tr>
+          <tr>
+            <td><strong>机制词不上墙</strong></td>
+            <td>预核查报告、优先级评定（P1–P3）、归因类型、结案规则、额度判定逻辑 —— 这些内部机制词汇只在人事侧与本文档出现，
+                员工侧整体不出现（不是换个说法，是不出现）：员工看到自己的申诉被机器打了 P 几，对信任是纯损耗</td>
+          </tr>
+          <tr>
+            <td><strong>演示辅具不进业务面</strong></td>
+            <td>演示视角切换、时间推进等演示辅具与业务表达分离 —— 业务页面上不出现「演示」「测试」类字样与演示专用控件；
+                需要的辅助能力放在业务表达之外（正式开发按登录账号，不存在切人）</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <strong>落地约束：</strong>员工可见的全部话术以校验清单固化为防回归用例 —— 上列机制词汇写回员工侧文案即校验失败。
+        合规标注（如「以工资结算为准」）与围墙词不同类：前者是给员工的预期管理，在场；后者是内部口径泄出，绝迹。
+      </div>
+    </div>
+
     <div id="sa-62-map" class="section">
       <div class="section-header">
         <h2>显示名称映射</h2>
@@ -139,6 +181,7 @@ const tocItems = [
   { id: 'sa-62-walls', label: '通用围墙：三道' },
   { id: 'sa-62-post', label: '岗位差异围墙' },
   { id: 'sa-62-strip', label: '字段裁剪清单' },
+  { id: 'sa-62-voice', label: '员工侧表达原则' },
   { id: 'sa-62-map', label: '显示名称映射' }
 ]
 

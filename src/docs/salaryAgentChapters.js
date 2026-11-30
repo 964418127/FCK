@@ -6,7 +6,7 @@
  *
  * 章节按公司 PRD 模板编号：一、版本信息 / 二、变更日志 / 三、文档说明 / 四、需求背景 /
  * 五、需求范围 / 六、功能详细说明（6.1 查询范围 / 6.2 围墙体系 / 6.3 应答深度分层 /
- * 6.4 完整求证链 / 6.5 产品入口与人工出口）/
+ * 6.4 完整求证链 / 6.5 产品入口与人工出口 / 6.6 争议升级与薪酬工单）/
  * 七、附录（7.1 待决事项 / 7.2 薪酬项清单·客户经理 / 7.3 薪酬项清单·推拿师 / 7.4 薪酬项清单·非全推拿师）。
  */
 export const salaryAgentChapters = [
@@ -181,9 +181,19 @@ export const salaryAgentFeatureChapters = [
     no: '6.5',
     title: '产品入口、使用链路与人工出口',
     nav: '产品入口',
-    subtitle: '单独入口【薪酬咨询助手】（暂定名）；进入即锁定本人，一条链路到人工出口',
+    subtitle: '单独入口【薪酬咨询助手】（暂定名）；进入即锁定本人；IM 单向通道控制；会话保留与结束',
     routeName: 'doc-salary-agent-6-5',
     path: '/docs/salary-agent/6-5',
     file: 'sections/SA65Entry.vue'
+  },
+  {
+    id: '6-6',
+    no: '6.6',
+    title: '争议升级与薪酬工单',
+    nav: '争议升级',
+    subtitle: '员工不持有工单入口：归因 → 取证 → 复核闸门 → Agent 判定成单 → 预核查与优先级 → 人事处理',
+    routeName: 'doc-salary-agent-6-6',
+    path: '/docs/salary-agent/6-6',
+    file: 'sections/SA66Tickets.vue'
   }
 ]

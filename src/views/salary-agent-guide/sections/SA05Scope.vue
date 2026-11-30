@@ -3,8 +3,8 @@
     :toc-items="tocItems"
     title="五、需求范围"
     subtitle="宏观设计：做哪几件事、边界在哪、覆盖哪些岗位——明细按归属落在第 6 章"
-    version="v2.6"
-    date="2026-11-24"
+    version="v2.8"
+    date="2026-11-30"
     :breadcrumbs="breadcrumbs"
   >
     <div id="sa-scope-lead" class="section">
@@ -16,11 +16,12 @@
         <strong>一句话定位：</strong>Agent 只做「查与证」——员工对自己名下已发放的工资条、适用本人的政策值
         和产生这些数字的业务事实先自查自证。员工问的从来不是一个「项名」，而是<strong>「这个数怎么来的、对不对」</strong>；
         能答到多深由应答深度分层决定（6.3），分层由数据可得性与敏感度决定，不由话术决定。
-        求证后仍不服的，走显式人工出口。改数据、查别人，通通不在范围内。
+        求证后仍不服的，走争议升级链路 —— 闸门在 Agent 侧，是否形成薪酬工单由 Agent 判定（6.6）。改数据、查别人，通通不在范围内。
         <br /><br />
         本章只讲<strong>宏观设计</strong>：做哪几件事、边界在哪、覆盖哪些岗位。
         明细不在这里堆——按归属落在第 6 章：支撑侧五实体的来源加工与本人业务事实清单在 <strong>6.1</strong>，
-        计算公式开放度的逐项判定在 <strong>6.3</strong>，求证链的场景走位在 <strong>6.4</strong>。
+        计算公式开放度的逐项判定在 <strong>6.3</strong>，求证链的场景走位在 <strong>6.4</strong>，
+        对答复不服的争议升级与薪酬工单在 <strong>6.6</strong>。
       </div>
     </div>
 
@@ -34,8 +35,8 @@
         下排是<strong>支撑侧</strong>：Agent 的知识面由五个数据实体组成，全部被两层围墙包住（6.2）——
         数据面里没有的东西，任何话术都问不出来。
       </p>
-      <svg viewBox="0 0 680 470" class="doc-svg" role="img" aria-label="薪酬查询 Agent 范围总览：行为侧（员工提问、身份判定、按深度作答、人工出口）与支撑侧（工资条快照、政策参数命中值、政策资料仓库、本人业务事实、常乐豆账户级汇总五个数据实体，围墙之内）上下对齐">
-        <title>范围总览：行为侧与支撑侧</title>
+      <svg viewBox="0 0 680 570" class="doc-svg" role="img" aria-label="薪酬查询 Agent 范围总览：行为侧（员工提问、身份判定、按深度作答）与支撑侧（工资条快照、政策参数命中值、政策资料仓库、本人业务事实、常乐豆账户级汇总五个数据实体，围墙之内）上下对齐；底部为争议升级链路：复核闸门、Agent 判定成单、预核查与优先级、人事工单入口，旁路为 IM 直聊拦截">
+        <title>范围总览：行为侧、支撑侧与争议升级链路</title>
         <defs>
           <marker id="saArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -95,18 +96,47 @@
         <line x1="523" y1="326" x2="523" y2="100" stroke="#888780" stroke-width="1" fill="none" stroke-dasharray="4 3" marker-end="url(#saArr)"/>
         <text x="536" y="118" font-size="10.5" fill="#888780">答案只能来自这里 ↑</text>
 
-        <!-- 人工出口 -->
-        <line x1="340" y1="326" x2="340" y2="352" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#saArr)"/>
+        <!-- 争议升级链路（6.6） -->
+        <line x1="340" y1="326" x2="340" y2="350" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#saArr)"/>
         <text x="356" y="344" font-size="10.5" fill="#888780">求证后仍不服</text>
 
-        <rect x="220" y="356" width="240" height="60" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
-        <text x="340" y="378" text-anchor="middle" font-size="13" font-weight="500" fill="#633806">④ 人工出口（显式转人工）</text>
-        <text x="340" y="396" text-anchor="middle" font-size="10.5" fill="#854F0B">携带员工 / 工资单编号 / 质疑项 / 已查内容</text>
-        <text x="340" y="410" text-anchor="middle" font-size="10.5" fill="#854F0B">Agent 不受理申诉 · 不承诺时限</text>
+        <text x="30" y="368" font-size="12" font-weight="600" fill="#712B13">争议升级链路（6.6）：员工摇头之后 —— 闸门在 Agent 侧，员工不持有工单入口</text>
+
+        <rect x="30" y="380" width="148" height="66" rx="10" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
+        <text x="104" y="400" text-anchor="middle" font-size="12" font-weight="500" fill="#7A1F1F">复核闸门</text>
+        <text x="104" y="416" text-anchor="middle" font-size="10" fill="#A32D2D">归因 → 取证三问 → 复核 ≥2 轮</text>
+        <text x="104" y="430" text-anchor="middle" font-size="10" fill="#A32D2D">员工全程没有工单按钮</text>
+
+        <line x1="178" y1="413" x2="196" y2="413" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#saArr)"/>
+
+        <rect x="200" y="380" width="148" height="66" rx="10" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
+        <text x="274" y="400" text-anchor="middle" font-size="12" font-weight="500" fill="#7A1F1F">Agent 判定成单</text>
+        <text x="274" y="416" text-anchor="middle" font-size="10" fill="#A32D2D">规则不认 + 复核无法消解</text>
+        <text x="274" y="430" text-anchor="middle" font-size="10" fill="#A32D2D">员工确认 · 扣当月额度（2 次/月）</text>
+
+        <line x1="348" y1="413" x2="366" y2="413" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#saArr)"/>
+
+        <rect x="370" y="380" width="148" height="66" rx="10" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
+        <text x="444" y="400" text-anchor="middle" font-size="12" font-weight="500" fill="#7A1F1F">预核查 · 优先级</text>
+        <text x="444" y="416" text-anchor="middle" font-size="10" fill="#A32D2D">按求证链重查一遍 · 只复核不判定</text>
+        <text x="444" y="430" text-anchor="middle" font-size="10" fill="#A32D2D">P1–P3 排队（人事侧内部）</text>
+
+        <line x1="518" y1="413" x2="536" y2="413" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#saArr)"/>
+
+        <rect x="540" y="380" width="110" height="66" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+        <text x="595" y="400" text-anchor="middle" font-size="12" font-weight="500" fill="#633806">人事处理</text>
+        <text x="595" y="416" text-anchor="middle" font-size="10" fill="#854F0B">移动端工单入口</text>
+        <text x="595" y="430" text-anchor="middle" font-size="10" fill="#854F0B">一次答复即结案</text>
+
+        <!-- IM 旁路 -->
+        <rect x="30" y="462" width="620" height="44" rx="10" fill="#FFFFFF" stroke="#888780" stroke-width="0.8" stroke-dasharray="5 3"/>
+        <text x="340" y="480" text-anchor="middle" font-size="11" font-weight="500" fill="#5F5E5A">旁路 · IM 直聊拦截（6.5）：员工不可主动直聊人事 · 引导回助手完成复核</text>
+        <text x="340" y="496" text-anchor="middle" font-size="10.5" fill="#888780">人事可主动找员工（兜底口子始终开放）；员工侧唯一主动通道是工单事件，受处理状态限制</text>
       </svg>
       <p class="arch-cap">
         链路上没有「凭空算」这一步：Agent 不做未来月份试算，回答的一切数字都从支撑侧五个实体里读出来——
         算薪前的本月预估也来自业务事实累计与现行单价的读数（6.1），不是 Agent 会自己算。
+        争议升级同样没有「直通人工」这一步：工单是复核闸门走完后 Agent 判定产生的，不是员工点按钮产生的（6.6）。
       </p>
     </div>
 
@@ -161,8 +191,8 @@
         </div>
         <div class="chain-arrow">→</div>
         <div class="chain-node">
-          <div class="cn-t">显式转人工</div>
-          <div class="cn-d">核实后仍不服（含求证后真有出入），带明确条目升级；Agent 到此为止，不受理申诉</div>
+          <div class="cn-t">争议升级（闸门在 Agent 侧）</div>
+          <div class="cn-d">不服先归因、取证、复核；Agent 判定复核无法消解才成工单 —— 员工全程没有工单按钮（6.6）</div>
         </div>
       </div>
       <table class="data-table">
@@ -174,7 +204,7 @@
           <tr><td><strong>两层围墙裁出数据面</strong></td><td>通用围墙三道对所有岗位一致；岗位差异围墙按底账定各岗位「什么不在场」</td><td>6.2</td></tr>
           <tr><td><strong>按应答深度分层作答</strong></td><td>每个薪酬项归入四层之一：完整求证 / 只答结论 / 账户级汇总 / 不在场；求证层的还原链路见 6.4</td><td>6.3</td></tr>
           <tr><td><strong>支撑侧五实体建设与维护</strong></td><td>工资条快照、政策参数命中值、政策资料仓库（含维护更新功能）、本人业务事实接入（按 6.1 表 A 清单）、常乐豆账户级汇总——见 6.1 数据源清单</td><td>5.2 / 6.1</td></tr>
-          <tr><td><strong>显式转人工</strong></td><td>核实后仍不服，携带明确条目走人工出口（6.5）</td><td>6.5</td></tr>
+          <tr><td><strong>争议升级与薪酬工单</strong></td><td>归因 → 取证三问 → 复核 ≥2 轮 → Agent 判定成单（员工确认扣额度）→ 预核查与优先级 → 人事移动端工单入口，一次答复即结案</td><td>6.6</td></tr>
         </tbody>
       </table>
       <table class="data-table" style="margin-top: 18px;">
@@ -186,7 +216,8 @@
           <tr><td><strong>修改 / 代发操作</strong></td><td>围墙第三道只读：薪酬数据不进写路径</td></tr>
           <tr><td><strong>试算与预估</strong></td><td>界线按时间划：算薪前的<strong>本月</strong>业务累计按预估口径露出（非结论性、必带「以工资结算为准」标注，6.1）；未来月份业务未发生，试算不做；对<strong>已发放</strong>薪酬项还原计算过程是求证（6.4），照做</td></tr>
           <tr><td><strong>在途工资单</strong></td><td>只答已发放的；生成中、未发放的工资单一律不在数据面</td></tr>
-          <tr><td><strong>受理申诉</strong></td><td>Agent 只查证；申诉走人工出口，由人事承接</td></tr>
+          <tr><td><strong>受理申诉</strong></td><td>Agent 只查证不裁规则；不服走争议升级闸门（6.6），常乐豆类疑问不开放工单升级</td></tr>
+          <tr><td><strong>员工直通人工</strong></td><td>员工侧没有工单按钮、IM 不可直聊人事 —— 直接找人事必须以闸门走完为前提（6.5 / 6.6）</td></tr>
         </tbody>
       </table>
     </div>

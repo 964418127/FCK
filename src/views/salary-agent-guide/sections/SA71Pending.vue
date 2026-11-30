@@ -3,8 +3,8 @@
     :toc-items="tocItems"
     title="7.1 待决事项"
     subtitle="不在本轮拍板但必须挂起的条目：归属方 + 卡在哪"
-    version="v1.1"
-    date="2026-11-24"
+    version="v2.8"
+    date="2026-11-30"
     :breadcrumbs="breadcrumbs"
   >
     <div id="sa-app" class="section">
@@ -33,14 +33,19 @@
             <td>技术</td>
           </tr>
           <tr>
-            <td><strong>人工出口的承接形式</strong></td>
-            <td>转人工后走工单还是人事群承接，取决于人事现有的排查受理流程</td>
-            <td>人事</td>
+            <td><strong>IM 直聊拦截的实现归属</strong></td>
+            <td>员工不可主动直聊人事的产品规则已定（6.5）；拦截由 IM 平台侧配置实现还是事件编排侧实现，待研发确认后迁入对应技术方案</td>
+            <td>技术</td>
+          </tr>
+          <tr>
+            <td><strong>工单流转的落地归属</strong></td>
+            <td>薪酬工单承接已定（工单 + Agent 预核查 + 优先级评定 + 人事移动端入口，6.6）；工单数据结构、状态机与 PC 端列表在事件编排或独立模块中落地，待技术方案定</td>
+            <td>技术</td>
           </tr>
         </tbody>
       </table>
       <div class="note">
-        <strong>说明：</strong>本文档正文里的口径均已定案；仅上表三项因依赖外部条件（渠道规划、老系统、人事流程）
+        <strong>说明：</strong>本文档正文里的口径均已定案；仅上表条目因依赖外部条件（渠道规划、老系统、技术方案归属）
         挂起，定案后迁入对应章节。
       </div>
     </div>
