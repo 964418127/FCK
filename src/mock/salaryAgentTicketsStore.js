@@ -151,6 +151,30 @@ function withThinking (fn) {
   }, THINK_MS)
 }
 
+/**
+ * 模拟上传截图：作为一条带截图的用户消息发出。
+ * - 若正卡在取证第三问（a5）：以选中截图 + 理由视为完成取证，推进到 a6
+ * - 其余情况：给一条通用确认回应，不打断当前脚本
+ * 原型不真读相册，name 为模拟选图面板给出的文件名。
+ */
+export function uploadShot (name) {
+  const d = currentSession()
+  if (!d || d.ended || d.pendingConfirm || currentEndInfo.value.ended || !name) return
+  const script = DIALOG_SCRIPTS[d.scriptId]
+  const atEvidence = !!(script && d.nodeId === 'a5')
+  const reason = atEvidence ? '11-12 我接待了 5 单，系统只记了 3 单' : '我上传了一张截图'
+  d.messages.push({ from: 'user', text: reason, shots: [name] })
+  if (atEvidence) {
+    d.ctx.reason = reason
+    d.ctx.shots = [name]
+  }
+  touch(d)
+  withThinking(() => {
+    if (atEvidence) advanceTo(script, 'a6')
+    else d.messages.push({ from: 'agent', text: '截图收到，我已经记下，会结合你的问题一起核对。', card: null, options: null, ticketLink: false })
+  })
+}
+
 /** 手动收口会话（原型演示用） */
 export function endSession (id) {
   const s = state.sessions.find(s => s.id === id)

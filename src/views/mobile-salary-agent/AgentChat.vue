@@ -172,16 +172,36 @@
       <div class="tools-sheet">
         <div class="ts-bar"></div>
         <div class="ts-grid">
-          <button class="ts-item" @click="toolGo(goHistory)">
+          <button class="ts-item" @click="toolPick('upload')">
+            <span class="ts-ic"><el-icon><Picture /></el-icon></span><span>上传截图</span>
+          </button>
+          <button class="ts-item" @click="toolPick('history')">
             <span class="ts-ic"><el-icon><Clock /></el-icon></span><span>历史对话</span>
           </button>
-          <button class="ts-item" @click="toolGo(goTickets)">
+          <button class="ts-item" @click="toolPick('tickets')">
             <span class="ts-ic"><el-icon><Tickets /></el-icon></span><span>我的工单</span>
           </button>
-          <button class="ts-item" @click="toolGo(newDialog)">
+          <button class="ts-item" @click="toolPick('new')">
             <span class="ts-ic"><el-icon><Plus /></el-icon></span><span>新建对话</span>
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- 模拟上传截图：演示辅具，从预设图里选一张，作为用户消息发出 -->
+    <div v-if="showUpload" class="sheet-mask" @click.self="showUpload = false">
+      <div class="sheet">
+        <div class="sheet-bar"></div>
+        <p class="sheet-title">上传截图</p>
+        <p class="up-note">演示用：从下方选一张模拟截图，会作为你的消息发出，并随工单提交给人事。</p>
+        <div class="up-list">
+          <button v-for="f in mockShots" :key="f" class="up-item" @click="doUpload(f)">
+            <span class="up-thumb"><el-icon><Picture /></el-icon></span>
+            <span class="up-name">{{ f }}</span>
+            <el-icon class="up-arrow"><ArrowRight /></el-icon>
+          </button>
+        </div>
+        <p class="up-privacy">请确认截图不含他人姓名、手机号等信息；提交前会有脱敏提醒。</p>
       </div>
     </div>
 
@@ -210,8 +230,8 @@
 <script setup>
 import { ref, computed, nextTick, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ArrowLeft, ArrowRight, Clock, Tickets, Plus, ChatDotRound, Promotion } from '@element-plus/icons-vue'
-import { dialog, dialogPendingConfirm, currentEndInfo, isViewingHistory, isThinking, pickOption, sendText, confirmCreateTicket, cancelCreateTicket, newDialog, loadSession, continueSession, resumeLastSession, monthlyLeft } from '../../mock/salaryAgentTicketsStore.js'
+import { ArrowLeft, ArrowRight, Clock, Tickets, Plus, ChatDotRound, Promotion, Picture } from '@element-plus/icons-vue'
+import { dialog, dialogPendingConfirm, currentEndInfo, isViewingHistory, isThinking, pickOption, sendText, uploadShot, confirmCreateTicket, cancelCreateTicket, newDialog, loadSession, continueSession, resumeLastSession, monthlyLeft } from '../../mock/salaryAgentTicketsStore.js'
 
 const router = useRouter()
 const route = useRoute()
@@ -232,6 +252,8 @@ const quickQuestions = [
 const draft = ref('')
 const showTools = ref(false)
 const demoOpen = ref(false) // 点击输入框弹出「模拟对话」浮层
+const showUpload = ref(false) // 模拟上传截图弹层
+const mockShots = ['排班表截图.png', '订单明细截图.png', '工资条截图.png']
 
 function fillDraft (text) { draft.value = text }
 function onSend () {
@@ -242,7 +264,15 @@ function onSend () {
   showTools.value = false
   demoOpen.value = false
 }
-function toolGo (fn) { showTools.value = false; demoOpen.value = false; fn() }
+function toolPick (kind) {
+  showTools.value = false
+  demoOpen.value = false
+  if (kind === 'upload') { showUpload.value = true; return }
+  if (kind === 'history') goHistory()
+  else if (kind === 'tickets') goTickets()
+  else if (kind === 'new') newDialog()
+}
+function doUpload (name) { showUpload.value = false; uploadShot(name) }
 // 点模拟对话选项：先收起浮层，再推进脚本
 function pickDemo (i) { demoOpen.value = false; pickOption(i) }
 
@@ -394,6 +424,15 @@ function doContinue () {
 .ts-grid { display: flex; }
 .ts-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: none; color: #595959; font-size: 12px; padding: 6px 0; }
 .ts-ic { width: 46px; height: 46px; border-radius: 14px; background: #fceff2; color: #a40035; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+
+/* 模拟上传截图弹层 */
+.up-note { font-size: 12px; color: #8c8c8c; line-height: 1.6; margin: 0 0 12px; }
+.up-list { display: flex; flex-direction: column; gap: 8px; }
+.up-item { display: flex; align-items: center; gap: 12px; width: 100%; background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 10px 12px; text-align: left; }
+.up-thumb { flex: none; width: 34px; height: 34px; border-radius: 8px; background: #fceff2; color: #a40035; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.up-name { flex: 1; font-size: 13px; color: #434343; }
+.up-arrow { font-size: 14px; color: #bfbfbf; }
+.up-privacy { font-size: 11px; color: #bfbfbf; line-height: 1.6; margin: 12px 0 0; }
 
 /* 自写底部弹层 */
 .sheet-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; z-index: 200; }
