@@ -98,16 +98,6 @@
               </div>
             </div>
 
-            <!-- 可选回复（只出现在最后一条助手消息上；已结束会话不显示） -->
-            <div v-if="hasOptions(m, i) && !currentEndInfo.ended" class="opt-group">
-              <button
-                v-for="(o, oi) in m.options"
-                :key="oi"
-                class="opt-btn"
-                @click="pick(oi)"
-              >{{ o.label }}</button>
-            </div>
-
             <!-- 成单后的工单入口 -->
             <button v-if="m.ticketLink" class="ticket-link" @click="goTickets">
               查看我的工单<el-icon><ArrowRight /></el-icon>
@@ -154,6 +144,22 @@
           <el-icon><Promotion /></el-icon>
         </button>
       </template>
+    </div>
+
+    <!-- 模拟对话：演示辅具，独立于对话流与输入框，明确标识避免业务误解为产品交互 -->
+    <div v-if="showDemo && !isViewingHistory" class="demo-strip">
+      <div class="demo-strip-head">
+        <span class="demo-flag">模拟对话</span>
+        <span class="demo-tip">以下是演示脚本的可选回复，点选以推进演示</span>
+      </div>
+      <div class="demo-opts">
+        <button
+          v-for="(o, oi) in currentOptions"
+          :key="oi"
+          class="demo-opt"
+          @click="pick(oi)"
+        >{{ o.label }}</button>
+      </div>
     </div>
 
     <!-- + 号展开的功能区（次级入口，不占输入行） -->
@@ -235,14 +241,19 @@ function pick (i) { pickOption(i) }
 function splitLines (text) { return String(text || '').split('\n') }
 
 const dialogState = dialog
-const lastOptIdx = computed(() => {
+/** 当前脚本节点的候选回复：挂在最后一条助手消息上，已从对话流移到独立「模拟对话」区 */
+const currentOptions = computed(() => {
   const msgs = dialogState.value ? dialogState.value.messages : []
   for (let i = msgs.length - 1; i >= 0; i--) {
-    if (msgs[i].from === 'agent' && msgs[i].options && msgs[i].options.length) return i
+    if (msgs[i].from === 'agent' && msgs[i].options && msgs[i].options.length) return msgs[i].options
   }
-  return -1
+  return []
 })
-function hasOptions (m, i) { return !isThinking.value && i === lastOptIdx.value }
+/** 模拟对话条只在进行中、非思考态、有候选时出现 */
+const showDemo = computed(() =>
+  !!dialog.value && !isThinking.value && !dialog.value.ended &&
+  !currentEndInfo.value.ended && currentOptions.value.length > 0
+)
 
 const scrollEl = ref(null)
 async function scrollToBottom () {
@@ -339,11 +350,18 @@ function doContinue () {
 @keyframes tdot-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
 
 /* 可选回复 */
-.opt-group { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; width: 100%; }
 .opt-btn { text-align: left; background: #fff; border: 1px solid #f0d5dc; color: #a40035; font-size: 13px; padding: 10px 14px; border-radius: 12px; }
 .opt-btn.ghost { color: #8c8c8c; border-color: #e8e8e8; text-align: center; }
 .re-run { display: flex; justify-content: center; margin-top: 6px; }
 .re-run .opt-btn { min-width: 180px; }
+
+/* 模拟对话条：独立演示辅具，灰底虚线框，与真实输入区/对话流切开 */
+.demo-strip { flex: none; background: #fafafa; border-top: 1px dashed #d9d9d9; padding: 10px 12px 12px; }
+.demo-strip-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.demo-flag { flex: none; font-size: 11px; color: #8c8c8c; background: #efefef; border: 1px solid #e0e0e0; border-radius: 5px; padding: 2px 7px; }
+.demo-tip { font-size: 11px; color: #bfbfbf; line-height: 1.4; }
+.demo-opts { display: flex; flex-direction: column; gap: 8px; }
+.demo-opt { text-align: left; background: #fff; border: 1px dashed #d9b3bd; color: #a40035; font-size: 13px; padding: 9px 14px; border-radius: 10px; }
 
 .ticket-link { display: flex; align-items: center; gap: 4px; margin-top: 10px; background: #fceff2; border: none; color: #a40035; font-size: 13px; padding: 10px 14px; border-radius: 12px; }
 

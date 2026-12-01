@@ -3,24 +3,14 @@
     <div class="page-header">
       <h1>{{ mode === 'parttime' ? '打卡' : '考勤打卡' }}</h1>
       <div class="header-actions">
-        <span class="action-btn" @click="onMore">···</span>
+        <!-- 模拟用户切换（演示辅具，与排班 v5 / 薪酬助手同一套视觉）：页头姓名 + 小三角 -->
+        <PersonaSwitchAtt v-if="mode === 'parttime'" :current-id="activeEmployeeId" @pick="switchDemoUser" />
         <span class="action-btn" @click="goBack">✕</span>
       </div>
     </div>
 
     <div class="content">
       <template v-if="!showRecord">
-      <!-- 演示辅具（?dev=1）：模拟用户切换，对比「有班次 / 无班次」两种态 -->
-      <div v-if="isDev && mode === 'parttime'" class="demo-switcher">
-        <span class="demo-switcher-label">模拟用户</span>
-        <button
-          v-for="u in demoUsers"
-          :key="u.id"
-          :class="['demo-switcher-btn', { active: activeEmployeeId === u.id }]"
-          @click="switchDemoUser(u.id)"
-        >{{ u.name }} · {{ u.hint }}</button>
-      </div>
-
       <!-- 当日无任务：打卡页没有可执行对象，不进打卡流程，直接给空态（见 6.6.2） -->
       <div v-if="mode === 'parttime' && !todayTasks.length" class="empty-card">
         <div class="empty-icon"><el-icon><Calendar /></el-icon></div>
@@ -326,7 +316,8 @@
             <div
               v-for="(cell, idx) in calendarCells"
               :key="idx"
-              :class="['day-cell', { 'day-empty': !cell.day, 'isToday': cell.isToday }]"
+              :class="['day-cell', { 'day-empty': !cell.day, 'isToday': cell.isToday, 'isSelected': cell.date && cell.date === selectedDay }]"
+              @click="pickDay(cell)"
             >
               <template v-if="cell.day">
                 <div class="day-num">{{ cell.day }}</div>
@@ -350,6 +341,22 @@
               <span class="legend-dot dot-warn"></span>异常打卡
             </span>
           </div>
+
+          <!-- 点日期看当天打卡明细：门店 + 时段 + 分类结果，不露打卡时刻（6.6.7） -->
+          <div v-if="selectedDay" class="day-detail">
+            <div class="dd-head">
+              <strong>{{ selectedDay.slice(5).replace('-', '月') }}日</strong>
+              <span class="dd-hint">打卡结果</span>
+            </div>
+            <template v-if="selectedDayTasks.length">
+              <div v-for="(t, i) in selectedDayTasks" :key="i" class="dd-row">
+                <span class="dd-where">{{ t.store }} · {{ t.span }}</span>
+                <span :class="['dd-result', t.result === '正常打卡' ? 'ok' : t.result === '异常打卡' ? 'warn' : 'miss']">{{ t.result }}</span>
+              </div>
+            </template>
+            <div v-else class="dd-empty">这一天没有班次安排</div>
+            <p class="dd-note">只显示打卡结果，不显示具体打卡时刻</p>
+          </div>
         </div>
       </div>
     </div>
@@ -360,6 +367,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { Bell, Calendar, Location, Clock, Grid, CircleClose, CircleCheckFilled, Lock } from '@element-plus/icons-vue'
+import PersonaSwitchAtt from '../components/PersonaSwitchAtt.vue'
 import { currentEmployeeId, employees, employeeTasks, dateKey, durationLabel, summarizeAttendance, earlyOfflineBackfill } from '../stores/parttimeTasks'
 
 const router = useRouter()
@@ -367,14 +375,9 @@ const route = useRoute()
 
 const mode = computed(() => route.query.mode === 'parttime' ? 'parttime' : 'fulltime')
 
-// 演示辅具（?dev=1）：本地可切换的模拟用户，用于对比「有班次 / 无班次」两种态。
+// 模拟用户切换（演示辅具，与排班 v5 / 薪酬助手同一套）：本地可切换身份，对比「有班次 / 无班次」两态。
 // 不动 store 的 currentEmployeeId 常量——那是全局身份，改了会波及其他页面。
-const isDev = computed(() => route.query.dev === '1')
 const activeEmployeeId = ref(currentEmployeeId)
-const demoUsers = [
-  { id: 100, name: '杨小雪', hint: '有班次' },
-  { id: 101, name: '王芳', hint: '无班次' }
-]
 
 const employee = computed(() => employees.find(person => person.id === activeEmployeeId.value) || { name: '杨小雪' })
 const goAvailable = () => router.push('/mobile-parttime-tasks?view=available')
@@ -535,9 +538,6 @@ const onUpdateCheckIn = () => {
 const onClockOut = () => {
   // TODO: 下班打卡
 }
-const onMore = () => {
-  // TODO: 更多菜单
-}
 const goBack = () => router.push('/mobile-menu')
 
 // ====== 月历 ======
@@ -549,9 +549,11 @@ function parseYMD(s) {
   return new Date(y, m - 1, d)
 }
 
-const calendarYear = ref(2026)
-const calendarMonth = ref(10)
-const monthPicker = ref('2026-10')
+// 月历默认落在当前月——示例任务都围绕「今天」生成，切到当前月才有东西可看
+const calendarYear = ref(new Date().getFullYear())
+const calendarMonth = ref(new Date().getMonth() + 1)
+const monthPicker = ref(`${calendarYear.value}-${String(calendarMonth.value).padStart(2, '0')}`)
+const selectedDay = ref(null) // 选中日期 YYYY-MM-DD，点日期格看当天打卡明细
 
 function setMonth(year, month) {
   calendarYear.value = year
@@ -586,28 +588,98 @@ function firstDayOffset(year, month) {
   return map[first.getDay()]
 }
 
+// 示意打卡记录（原型专用，不进 store）：示例任务多落在今天之前，当前月没有已打卡数据，
+// 补几条覆盖「正常 / 异常 / 未打卡」三态，让状态点与点开详情自洽、三态都能演示到。
+const demoCheckins = [
+  { day: 10, store: '兴隆湖店', span: ['10:00', '14:00'], arrive: '10:00:00', leave: '14:00:00' }, // 正常
+  { day: 15, store: '麓山店', span: ['15:00', '18:00'], arrive: '15:40:00', leave: '17:20:00' }, // 迟到 + 提前离店 = 异常
+  { day: 20, store: '兴隆湖店', span: ['19:00', '21:00'], arrive: null, leave: null }             // 未打卡
+]
+
+// 该员工本月的任务按日期归集（已到店 / 已离店 / 待到店 都算有任务）
+const monthTasks = computed(() => {
+  const y = calendarYear.value
+  const m = calendarMonth.value
+  const ym = `${y}-${String(m).padStart(2, '0')}`
+  const map = {}
+  for (const t of employeeTasks(activeEmployeeId.value)) {
+    if (!t.date?.startsWith(ym)) continue
+    if (!['待到店', '已到店', '已离店'].includes(t.status)) continue
+    ;(map[t.date] ||= []).push(t)
+  }
+  // 示意记录仅对默认身份杨小雪（100）、且看的是当前月：整体替换那几天，避免与种子任务叠加出「未打卡 + 已打卡」两行
+  if (activeEmployeeId.value === 100 && ym === `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`) {
+    for (const c of demoCheckins) {
+      const date = `${ym}-${String(c.day).padStart(2, '0')}`
+      map[date] = [{
+        storeName: c.store,
+        startTime: c.span[0],
+        endTime: c.span[1],
+        status: c.arrive ? '已离店' : '待到店',
+        arriveTime: c.arrive ? `${date} ${c.arrive}` : null,
+        leaveTime: c.leave ? `${date} ${c.leave}` : null
+      }]
+    }
+  }
+  return map
+})
+
+// 单条任务的打卡结果分类（不露时刻）：未打卡 / 异常打卡（迟到或提前离店）/ 正常打卡
+// 用字符串比 HH:MM:SS，避开 Date 解析的时区/格式差异
+function resultOf(t) {
+  if (!t.arriveTime) return '未打卡'
+  const arrive = String(t.arriveTime).slice(11)
+  const leave = t.leaveTime ? String(t.leaveTime).slice(11) : ''
+  const late = arrive > `${t.startTime}:00`
+  const early = leave && leave < `${t.endTime}:00`
+  return (late || early) ? '异常打卡' : '正常打卡'
+}
+
+// 某天状态点：有打卡且都正常→ok、任一异常→warn、其余（含未打卡/无任务）→miss
+function dayStatusOf(tasks) {
+  if (!tasks?.length) return 'miss'
+  const results = tasks.map(resultOf)
+  if (!results.some(r => r !== '未打卡')) return 'miss'
+  return results.includes('异常打卡') ? 'warn' : 'ok'
+}
+
 const calendarCells = computed(() => {
   const y = calendarYear.value
   const m = calendarMonth.value
   const offset = firstDayOffset(y, m)
   const totalDays = new Date(y, m, 0).getDate()
-  const todayStr = attendanceDate.value
+  const todayStr = dateKey(now.value)
+  const tasks = monthTasks.value
   const cells = []
   for (let i = 0; i < offset; i++) {
     cells.push({ day: null, status: null, isToday: false })
   }
   for (let d = 1; d <= totalDays; d++) {
     const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    const isToday = dateStr === todayStr
-    // 模拟数据：当前已查看的截图整月都是「未打卡」
     cells.push({
       day: d,
-      status: 'miss',
-      isToday
+      date: dateStr,
+      status: dayStatusOf(tasks[dateStr]),
+      isToday: dateStr === todayStr
     })
   }
   return cells
 })
+
+// 选中日的打卡明细：门店 + 时段 + 分类结果，不露打卡时刻（见 6.6.7）
+const selectedDayTasks = computed(() => {
+  if (!selectedDay.value) return []
+  return (monthTasks.value[selectedDay.value] || []).map(t => ({
+    store: t.storeName,
+    span: `${t.startTime}-${t.endTime}`,
+    result: resultOf(t),
+    status: t.status
+  }))
+})
+function pickDay(cell) {
+  if (!cell.day) return
+  selectedDay.value = cell.date
+}
 </script>
 
 <style scoped>
@@ -665,24 +737,6 @@ const calendarCells = computed(() => {
   -webkit-overflow-scrolling: touch;
   padding: 16px;
 }
-
-/* 演示辅具：模拟用户切换（?dev=1，不进文档截图） */
-.demo-switcher {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 14px;
-  padding: 8px 10px;
-  background: #fff5f7;
-  border: 1px dashed #eec4d0;
-  border-radius: 10px;
-}
-.demo-switcher-label { font-size: 12px; color: #a40035; font-weight: 600; margin-right: 2px; }
-.demo-switcher-btn {
-  font-size: 11.5px; color: #8a5a68; background: #fff; border: 1px solid #eec4d0;
-  border-radius: 20px; padding: 4px 10px; cursor: pointer;
-}
-.demo-switcher-btn.active { background: #a40035; color: #fff; border-color: #a40035; }
 
 /* 卡片公共 */
 .card {
@@ -1270,4 +1324,41 @@ const calendarCells = computed(() => {
 .legend-dot.dot-miss { background: #a40035; }
 .legend-dot.dot-ok   { background: #4caf50; }
 .legend-dot.dot-warn { background: #fbc02d; }
+
+/* 选中日期 */
+.day-cell.isSelected { background: #fdeef2; border-radius: 10px; }
+.day-cell.isSelected .day-num { color: #a40035; font-weight: 700; }
+
+/* 当日打卡明细（点日期格出现） */
+.day-detail {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #faf8f9;
+  border: 1px solid #f0eef0;
+  border-radius: 10px;
+}
+.dd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #f0eef0;
+}
+.dd-head strong { font-size: 14px; color: #1a1a1a; }
+.dd-hint { font-size: 11px; color: #a8a3a5; }
+.dd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+}
+.dd-where { font-size: 12.5px; color: #333; }
+.dd-result { flex: none; font-size: 11.5px; padding: 2px 8px; border-radius: 10px; }
+.dd-result.ok   { color: #3d8b40; background: #eaf5eb; }
+.dd-result.warn { color: #a86a12; background: #fff7e8; }
+.dd-result.miss { color: #a40035; background: #fdeef2; }
+.dd-empty { padding: 10px 0; font-size: 12.5px; color: #8a8a95; }
+.dd-note { margin: 8px 0 0; font-size: 10.5px; color: #b0aaac; }
 </style>
