@@ -19,7 +19,8 @@
         :images="[
           { src: mAttendanceShot, label: '打卡页：门店带任务与时段，日期、地点、时段取自任务不可改；未到时间整块提示，不露倒计时' },
           { src: mAttendanceLeaveShot, label: '顺序打卡：到店未完成时，「离店打卡」始终锁住为「待到店打卡」' },
-          { src: mAttendanceEmptyShot, label: '当日无任务：不进打卡流程，整页只有标题 + 一句话 + 「去看可选任务」' },
+          { src: mAttendanceEmptyShot, label: '当日无任务：不进打卡流程，给「去看可选任务」主按钮 + 弱化的「查看打卡记录」入口，记录与当天有没有任务脱钩' },
+          { src: mAttendanceEmptyRecordShot, label: '从空态点「查看打卡记录」进入：纯月历，与当天有没有任务无关；状态点仅示意结构，不接真实记录' },
           { src: mAttendanceOfflineShot, label: '提前下线：标「提前离店」，只说一句结果，不显示派给了谁' }
         ]"
       />
@@ -55,7 +56,7 @@
         <tbody>
           <tr><td><strong>当日任务 = 1</strong></td><td>直接进主页面，自动选中，不弹窗</td></tr>
           <tr><td><strong>当日任务 ≥ 2</strong></td><td>挂载即弹底部选择卡，按开始时间升序，首任务带「推荐」；<strong>必须手动点选</strong>才能进入</td></tr>
-          <tr><td><strong>当日无任务</strong></td><td><strong>不进打卡流程</strong>：空态页「今日没有任务安排」+「去看可选任务」；不展示员工信息卡与打卡区</td></tr>
+          <tr><td><strong>当日无任务</strong></td><td><strong>不进打卡流程</strong>：空态页「今日没有任务安排」+「去看可选任务」；不展示员工信息卡与打卡区。另留弱化入口<strong>「查看打卡记录」</strong>——记录是查历史，与今天有没有任务无关，从空态也能进月历看</td></tr>
         </tbody>
       </table>
       <div class="note">
@@ -231,6 +232,7 @@ import DocScreens from '../../../docs/components/DocScreens.vue'
 import mAttendanceShot from '../../../docs/assets/pages/m-pt-attendance.png'
 import mAttendanceLeaveShot from '../../../docs/assets/pages/m-pt-attendance-leave.png'
 import mAttendanceEmptyShot from '../../../docs/assets/pages/m-pt-attendance-empty.png'
+import mAttendanceEmptyRecordShot from '../../../docs/assets/pages/m-pt-attendance-empty-record.png'
 import mAttendanceOfflineShot from '../../../docs/assets/pages/m-pt-attendance-offline.png'
 
 const tocItems = [

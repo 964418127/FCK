@@ -9,12 +9,25 @@
     </div>
 
     <div class="content">
+      <template v-if="!showRecord">
+      <!-- 演示辅具（?dev=1）：模拟用户切换，对比「有班次 / 无班次」两种态 -->
+      <div v-if="isDev && mode === 'parttime'" class="demo-switcher">
+        <span class="demo-switcher-label">模拟用户</span>
+        <button
+          v-for="u in demoUsers"
+          :key="u.id"
+          :class="['demo-switcher-btn', { active: activeEmployeeId === u.id }]"
+          @click="switchDemoUser(u.id)"
+        >{{ u.name }} · {{ u.hint }}</button>
+      </div>
+
       <!-- 当日无任务：打卡页没有可执行对象，不进打卡流程，直接给空态（见 6.6.2） -->
       <div v-if="mode === 'parttime' && !todayTasks.length" class="empty-card">
         <div class="empty-icon"><el-icon><Calendar /></el-icon></div>
         <h2 class="empty-title">今日没有任务安排</h2>
         <p class="empty-text">先领一个任务，领到后这里才有门店与任务时段。</p>
         <button class="empty-action" @click="goAvailable">去看可选任务</button>
+        <button class="empty-link" @click="toggleRecord">查看打卡记录</button>
       </div>
       <template v-else>
       <!-- 任务门店切换（非全） -->
@@ -107,13 +120,7 @@
             <span class="red-bar"></span>
             {{ mode === 'parttime' ? '打卡*' : '考勤打卡*' }}
           </div>
-          <button
-            class="record-btn"
-            :class="{ active: showRecord }"
-            @click="toggleRecord"
-          >
-            {{ showRecord ? '返回打卡' : '打卡记录' }}
-          </button>
+          <button class="record-btn" @click="toggleRecord">打卡记录</button>
         </div>
 
         <!-- 主操作界面 -->
@@ -286,8 +293,17 @@
           </template>
         </div>
 
-        <!-- 月历视图 -->
-        <div v-show="showRecord" class="record-view">
+      </div>
+      </template>
+      </template>
+
+      <!-- 打卡记录：独立视图，空态与有任务两条入口共用同一份月历 -->
+      <div v-else class="card">
+        <div class="card-head">
+          <div class="module-title"><span class="red-bar"></span>打卡记录</div>
+          <button class="record-btn active" @click="toggleRecord">返回打卡</button>
+        </div>
+        <div class="record-view">
           <div class="month-nav">
             <span class="month-arrow" @click="prevMonth">«</span>
             <span class="month-text">{{ calendarYear }}年{{ calendarMonth }}月</span>
@@ -336,7 +352,6 @@
           </div>
         </div>
       </div>
-      </template>
     </div>
   </div>
 </template>
@@ -352,7 +367,16 @@ const route = useRoute()
 
 const mode = computed(() => route.query.mode === 'parttime' ? 'parttime' : 'fulltime')
 
-const employee = computed(() => employees.find(person => person.id === currentEmployeeId) || { name: '杨小雪' })
+// 演示辅具（?dev=1）：本地可切换的模拟用户，用于对比「有班次 / 无班次」两种态。
+// 不动 store 的 currentEmployeeId 常量——那是全局身份，改了会波及其他页面。
+const isDev = computed(() => route.query.dev === '1')
+const activeEmployeeId = ref(currentEmployeeId)
+const demoUsers = [
+  { id: 100, name: '杨小雪', hint: '有班次' },
+  { id: 101, name: '王芳', hint: '无班次' }
+]
+
+const employee = computed(() => employees.find(person => person.id === activeEmployeeId.value) || { name: '杨小雪' })
 const goAvailable = () => router.push('/mobile-parttime-tasks?view=available')
 
 const shiftLabel = computed(() =>
@@ -407,7 +431,15 @@ const arriveTime = computed(() => selectedTask.value?.arriveTime || '')
 const leaveTime = computed(() => selectedTask.value?.leaveTime || '')
 
 // 今日任务（后端注入；按 startTime 升序；任务时段需考虑跨店通勤时间）
-const todayTasks = computed(() => employeeTasks(currentEmployeeId).filter(task => task.date === dateKey(now.value) && ['待到店', '已到店', '已离店'].includes(task.status)).sort((a, b) => a.startTime.localeCompare(b.startTime)))
+const todayTasks = computed(() => employeeTasks(activeEmployeeId.value).filter(task => task.date === dateKey(now.value) && ['待到店', '已到店', '已离店'].includes(task.status)).sort((a, b) => a.startTime.localeCompare(b.startTime)))
+
+// 切换模拟用户：回到打卡态并重选任务，避免带着上一身份的选中项/月历视图
+function switchDemoUser(id) {
+  activeEmployeeId.value = id
+  showRecord.value = false
+  selectedTaskId.value = null
+  taskPickerVisible.value = false
+}
 
 const recommendedTaskId = computed(() =>
   todayTasks.value.length > 0 ? todayTasks.value[0].id : null
@@ -633,6 +665,24 @@ const calendarCells = computed(() => {
   -webkit-overflow-scrolling: touch;
   padding: 16px;
 }
+
+/* 演示辅具：模拟用户切换（?dev=1，不进文档截图） */
+.demo-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  background: #fff5f7;
+  border: 1px dashed #eec4d0;
+  border-radius: 10px;
+}
+.demo-switcher-label { font-size: 12px; color: #a40035; font-weight: 600; margin-right: 2px; }
+.demo-switcher-btn {
+  font-size: 11.5px; color: #8a5a68; background: #fff; border: 1px solid #eec4d0;
+  border-radius: 20px; padding: 4px 10px; cursor: pointer;
+}
+.demo-switcher-btn.active { background: #a40035; color: #fff; border-color: #a40035; }
 
 /* 卡片公共 */
 .card {
@@ -1107,6 +1157,17 @@ const calendarCells = computed(() => {
   cursor: pointer;
 }
 .empty-action:active { background: #8d002d; }
+/* 空态下的次级入口：弱化，不与主按钮抢视觉 */
+.empty-link {
+  display: block;
+  margin: 16px auto 0;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  color: #a40035;
+  font-size: 13px;
+  cursor: pointer;
+}
 
 /* ====== 月历 ====== */
 .record-view { padding: 8px 0; }
