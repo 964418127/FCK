@@ -3,8 +3,8 @@
     :toc-items="tocItems"
     title="二、变更日志"
     subtitle="v2.8 争议升级与薪酬工单：闸门在 Agent 侧 —— 归因 / 取证 / 复核 / 判定成单 / 预核查 / 人事处理"
-    version="v2.8"
-    date="2026-11-30"
+    version="v2.9"
+    date="2026-12-01"
     :breadcrumbs="breadcrumbs"
   >
     <div id="sa-log" class="section">
@@ -17,6 +17,12 @@
           <tr><th style="width: 90px;">版本</th><th style="width: 110px;">日期</th><th style="width: 90px;">负责人</th><th>变更内容</th></tr>
         </thead>
         <tbody>
+          <tr>
+            <td>v2.9</td>
+            <td>2026-12-01</td>
+            <td>Lacus7</td>
+            <td>6.3 层外兜底表补「常乐豆政策 / 标准查询」行：员工以「我 12 月的常乐豆标准」等问法问政策与标准，与「怎么算 / 为什么少」同属计算说明，不因换了问法而放开，同走账户级兜底句；问未来月份的加答「未来月份还没有结算，查不了」，时间界线与 6.1「未来月份（业务未发生）仍不做」一致</td>
+          </tr>
           <tr>
             <td>v2.8</td>
             <td>2026-11-30</td>
