@@ -138,6 +138,8 @@
           class="cp-input"
           type="text"
           placeholder="输入你的薪酬问题"
+          @click="demoOpen = true"
+          @input="demoOpen = false"
           @keyup.enter="onSend"
         />
         <button class="cp-send" :disabled="!draft.trim()" @click="onSend">
@@ -146,19 +148,22 @@
       </template>
     </div>
 
-    <!-- 模拟对话：演示辅具，独立于对话流与输入框，明确标识避免业务误解为产品交互 -->
-    <div v-if="showDemo && !isViewingHistory" class="demo-strip">
-      <div class="demo-strip-head">
-        <span class="demo-flag">模拟对话</span>
-        <span class="demo-tip">以下是演示脚本的可选回复，点选以推进演示</span>
-      </div>
-      <div class="demo-opts">
-        <button
-          v-for="(o, oi) in currentOptions"
-          :key="oi"
-          class="demo-opt"
-          @click="pick(oi)"
-        >{{ o.label }}</button>
+    <!-- 模拟对话浮层：点击输入框弹出，盖在输入区上方；演示辅具，明确标识避免业务误解 -->
+    <div v-if="demoOpen && showDemo && !isViewingHistory" class="demo-mask" @click.self="demoOpen = false">
+      <div class="demo-sheet">
+        <div class="demo-sheet-head">
+          <span class="demo-flag">模拟对话</span>
+          <span class="demo-tip">演示脚本可选回复，点选即发送</span>
+          <span class="demo-close" @click="demoOpen = false">×</span>
+        </div>
+        <div class="demo-opts">
+          <button
+            v-for="(o, oi) in currentOptions"
+            :key="oi"
+            class="demo-opt"
+            @click="pickDemo(oi)"
+          >{{ o.label }}</button>
+        </div>
       </div>
     </div>
 
@@ -226,6 +231,7 @@ const quickQuestions = [
 
 const draft = ref('')
 const showTools = ref(false)
+const demoOpen = ref(false) // 点击输入框弹出「模拟对话」浮层
 
 function fillDraft (text) { draft.value = text }
 function onSend () {
@@ -234,14 +240,16 @@ function onSend () {
   sendText(text)
   draft.value = ''
   showTools.value = false
+  demoOpen.value = false
 }
-function toolGo (fn) { showTools.value = false; fn() }
-function pick (i) { pickOption(i) }
+function toolGo (fn) { showTools.value = false; demoOpen.value = false; fn() }
+// 点模拟对话选项：先收起浮层，再推进脚本
+function pickDemo (i) { demoOpen.value = false; pickOption(i) }
 
 function splitLines (text) { return String(text || '').split('\n') }
 
 const dialogState = dialog
-/** 当前脚本节点的候选回复：挂在最后一条助手消息上，已从对话流移到独立「模拟对话」区 */
+/** 当前脚本节点的候选回复：挂在最后一条助手消息上，点击输入框时从「模拟对话」浮层里选出 */
 const currentOptions = computed(() => {
   const msgs = dialogState.value ? dialogState.value.messages : []
   for (let i = msgs.length - 1; i >= 0; i--) {
@@ -355,13 +363,16 @@ function doContinue () {
 .re-run { display: flex; justify-content: center; margin-top: 6px; }
 .re-run .opt-btn { min-width: 180px; }
 
-/* 模拟对话条：独立演示辅具，灰底虚线框，与真实输入区/对话流切开 */
-.demo-strip { flex: none; background: #fafafa; border-top: 1px dashed #d9d9d9; padding: 10px 12px 12px; }
-.demo-strip-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+/* 模拟对话浮层：点击输入框弹出，贴在输入行上方；输入框浮在遮罩之上，仍可输入 */
+.composer { position: relative; z-index: 150; }
+.demo-mask { position: absolute; inset: 0; z-index: 140; background: rgba(0, 0, 0, 0.28); display: flex; align-items: flex-end; }
+.demo-sheet { width: 100%; margin-bottom: 54px; background: #fafafa; border: 1px dashed #cfcfcf; border-radius: 14px; padding: 12px 12px 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); }
+.demo-sheet-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .demo-flag { flex: none; font-size: 11px; color: #8c8c8c; background: #efefef; border: 1px solid #e0e0e0; border-radius: 5px; padding: 2px 7px; }
-.demo-tip { font-size: 11px; color: #bfbfbf; line-height: 1.4; }
+.demo-tip { flex: 1; font-size: 11px; color: #bfbfbf; line-height: 1.4; }
+.demo-close { flex: none; width: 22px; height: 22px; line-height: 20px; text-align: center; font-size: 18px; color: #8c8c8c; }
 .demo-opts { display: flex; flex-direction: column; gap: 8px; }
-.demo-opt { text-align: left; background: #fff; border: 1px dashed #d9b3bd; color: #a40035; font-size: 13px; padding: 9px 14px; border-radius: 10px; }
+.demo-opt { text-align: left; background: #fff; border: 1px dashed #d9b3bd; color: #a40035; font-size: 13px; padding: 11px 14px; border-radius: 10px; }
 
 .ticket-link { display: flex; align-items: center; gap: 4px; margin-top: 10px; background: #fceff2; border: none; color: #a40035; font-size: 13px; padding: 10px 14px; border-radius: 12px; }
 

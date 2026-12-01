@@ -1,4 +1,4 @@
-/* 验证：模拟对话选项从对话流移到底部「模拟对话」条（种子会话已停在 a2 节点） */
+/* 验证：点击输入框才弹出「模拟对话」浮层；选项从对话流移除；点选项即发送并收起（种子会话停在 a2） */
 const puppeteer = require('puppeteer-core')
 const path = require('path')
 const fs = require('fs')
@@ -32,47 +32,62 @@ async function main () {
   await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 30000 })
   await sleep(2200)
 
-  const demoLabels = await page.$$eval('.demo-opt', els => els.map(e => e.textContent.trim()))
-  console.log('模拟对话选项:', demoLabels)
+  // 默认态：浮层未出现，输入框为空
+  const before = await page.evaluate(() => ({
+    maskOpen: !!document.querySelector('.demo-mask'),
+    optsInChat: document.querySelectorAll('.chat-scroll .opt-group').length,
+    inputValue: document.querySelector('.cp-input')?.value
+  }))
+  console.log('默认态:', JSON.stringify(before))
+  await page.screenshot({ path: path.join(OUT, 'chat-demo-default.png') })
 
-  // 断言：选项在 demo-strip 内；对话流里不再有 opt-group / demo-opt；输入框为空且可输入
-  const check = await page.evaluate(() => {
-    const strip = document.querySelector('.demo-strip')
-    const chatScroll = document.querySelector('.chat-scroll')
-    const input = document.querySelector('.cp-input')
+  // 点输入框 → 浮层弹出
+  await page.click('.cp-input')
+  await sleep(400)
+  const opened = await page.evaluate(() => {
+    const mask = document.querySelector('.demo-mask')
     return {
-      stripExists: !!strip,
-      stripFlag: strip ? strip.querySelector('.demo-flag')?.textContent.trim() : null,
-      stripTip: strip ? strip.querySelector('.demo-tip')?.textContent.trim() : null,
-      optsInStrip: strip ? strip.querySelectorAll('.demo-opt').length : 0,
-      optsInChat: chatScroll ? chatScroll.querySelectorAll('.opt-group').length : 0,
-      demoOptInChat: chatScroll ? chatScroll.querySelectorAll('.demo-opt').length : 0,
-      inputValue: input ? input.value : null,
-      inputPlaceholder: input ? input.placeholder : null
+      maskOpen: !!mask,
+      flag: mask?.querySelector('.demo-flag')?.textContent.trim(),
+      opts: mask ? [...mask.querySelectorAll('.demo-opt')].map(e => e.textContent.trim()) : []
     }
   })
-  console.log('断言:', JSON.stringify(check, null, 2))
-  await page.screenshot({ path: path.join(OUT, 'chat-demo-strip.png') })
+  console.log('点输入框后:', JSON.stringify(opened))
+  await page.screenshot({ path: path.join(OUT, 'chat-demo-open.png') })
 
-  // 验证点击模拟对话选项仍能推进（点「金额算错了」后选项区切换）
-  if (demoLabels.includes('金额算错了')) {
-    await page.$$eval('.demo-opt', els => {
-      const b = els.find(e => e.textContent.includes('金额算错了'))
-      if (b) b.click()
-    })
-    await sleep(1200)
-    const afterLabels = await page.$$eval('.demo-opt', els => els.map(e => e.textContent.trim()))
-    console.log('点击后选项:', afterLabels)
-    check.clickAdvances = afterLabels.some(t => t.includes('客次提成，11 月'))
-  }
+  // 输入路径：浮层开着时打字 → 自动收起、输入框有值
+  await page.type('.cp-input', '常乐豆')
+  await sleep(200)
+  const typed = await page.evaluate(() => ({
+    maskOpen: !!document.querySelector('.demo-mask'),
+    inputValue: document.querySelector('.cp-input')?.value
+  }))
+  console.log('打字后:', JSON.stringify(typed))
+
+  // 清空输入框，重新点开浮层，点选项「金额算错了」→ 收起浮层 + 推进脚本
+  await page.$eval('.cp-input', el => { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })) })
+  await page.click('.cp-input')
+  await sleep(300)
+  await page.$$eval('.demo-opt', els => {
+    const b = els.find(e => e.textContent.includes('金额算错了'))
+    if (b) b.click()
+  })
+  await sleep(1300)
+  const after = await page.evaluate(() => ({
+    maskOpen: !!document.querySelector('.demo-mask'),
+    userTail: [...document.querySelectorAll('.chat-scroll .msg-row.user .bubble')].slice(-1)[0]?.textContent.trim()
+  }))
+  console.log('点选项后:', JSON.stringify(after))
 
   console.log('errors:', errors.length ? errors.join('\n') : 'none')
 
-  const ok = check.stripExists && check.stripFlag === '模拟对话' &&
-    check.optsInStrip === 2 && check.optsInChat === 0 &&
-    check.demoOptInChat === 0 && check.inputValue === '' &&
-    demoLabels.includes('金额算错了') && demoLabels.includes('规则不合理') &&
-    check.clickAdvances === true && errors.length === 0
+  const ok =
+    before.maskOpen === false && before.optsInChat === 0 && before.inputValue === '' &&
+    opened.maskOpen === true && opened.flag === '模拟对话' &&
+    opened.opts.includes('金额算错了') && opened.opts.includes('规则不合理') &&
+    typed.maskOpen === false && typed.inputValue === '常乐豆' &&
+    after.maskOpen === false && after.userTail === '金额算错了' &&
+    errors.length === 0
   console.log(ok ? 'RESULT: PASS' : 'RESULT: FAIL')
   await browser.close()
   if (!ok) process.exit(1)
