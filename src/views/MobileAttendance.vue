@@ -316,8 +316,7 @@
             <div
               v-for="(cell, idx) in calendarCells"
               :key="idx"
-              :class="['day-cell', { 'day-empty': !cell.day, 'isToday': cell.isToday, 'isSelected': cell.date && cell.date === selectedDay }]"
-              @click="pickDay(cell)"
+              :class="['day-cell', { 'day-empty': !cell.day, 'isToday': cell.isToday }]"
             >
               <template v-if="cell.day">
                 <div class="day-num">{{ cell.day }}</div>
@@ -340,22 +339,6 @@
             <span class="legend-item">
               <span class="legend-dot dot-warn"></span>异常打卡
             </span>
-          </div>
-
-          <!-- 点日期看当天打卡明细：门店 + 时段 + 分类结果，不露打卡时刻（6.6.7） -->
-          <div v-if="selectedDay" class="day-detail">
-            <div class="dd-head">
-              <strong>{{ selectedDay.slice(5).replace('-', '月') }}日</strong>
-              <span class="dd-hint">打卡结果</span>
-            </div>
-            <template v-if="selectedDayTasks.length">
-              <div v-for="(t, i) in selectedDayTasks" :key="i" class="dd-row">
-                <span class="dd-where">{{ t.store }} · {{ t.span }}</span>
-                <span :class="['dd-result', t.result === '正常打卡' ? 'ok' : t.result === '异常打卡' ? 'warn' : 'miss']">{{ t.result }}</span>
-              </div>
-            </template>
-            <div v-else class="dd-empty">这一天没有班次安排</div>
-            <p class="dd-note">只显示打卡结果，不显示具体打卡时刻</p>
           </div>
         </div>
       </div>
@@ -553,7 +536,6 @@ function parseYMD(s) {
 const calendarYear = ref(new Date().getFullYear())
 const calendarMonth = ref(new Date().getMonth() + 1)
 const monthPicker = ref(`${calendarYear.value}-${String(calendarMonth.value).padStart(2, '0')}`)
-const selectedDay = ref(null) // 选中日期 YYYY-MM-DD，点日期格看当天打卡明细
 
 function setMonth(year, month) {
   calendarYear.value = year
@@ -589,7 +571,7 @@ function firstDayOffset(year, month) {
 }
 
 // 示意打卡记录（原型专用，不进 store）：示例任务多落在今天之前，当前月没有已打卡数据，
-// 补几条覆盖「正常 / 异常 / 未打卡」三态，让状态点与点开详情自洽、三态都能演示到。
+// 补几条覆盖「正常 / 异常 / 未打卡」三态，让月历状态点三态都能演示到。
 const demoCheckins = [
   { day: 10, store: '兴隆湖店', span: ['10:00', '14:00'], arrive: '10:00:00', leave: '14:00:00' }, // 正常
   { day: 15, store: '麓山店', span: ['15:00', '18:00'], arrive: '15:40:00', leave: '17:20:00' }, // 迟到 + 提前离店 = 异常
@@ -665,21 +647,6 @@ const calendarCells = computed(() => {
   }
   return cells
 })
-
-// 选中日的打卡明细：门店 + 时段 + 分类结果，不露打卡时刻（见 6.6.7）
-const selectedDayTasks = computed(() => {
-  if (!selectedDay.value) return []
-  return (monthTasks.value[selectedDay.value] || []).map(t => ({
-    store: t.storeName,
-    span: `${t.startTime}-${t.endTime}`,
-    result: resultOf(t),
-    status: t.status
-  }))
-})
-function pickDay(cell) {
-  if (!cell.day) return
-  selectedDay.value = cell.date
-}
 </script>
 
 <style scoped>
@@ -1325,40 +1292,4 @@ function pickDay(cell) {
 .legend-dot.dot-ok   { background: #4caf50; }
 .legend-dot.dot-warn { background: #fbc02d; }
 
-/* 选中日期 */
-.day-cell.isSelected { background: #fdeef2; border-radius: 10px; }
-.day-cell.isSelected .day-num { color: #a40035; font-weight: 700; }
-
-/* 当日打卡明细（点日期格出现） */
-.day-detail {
-  margin-top: 12px;
-  padding: 12px 14px;
-  background: #faf8f9;
-  border: 1px solid #f0eef0;
-  border-radius: 10px;
-}
-.dd-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-bottom: 8px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid #f0eef0;
-}
-.dd-head strong { font-size: 14px; color: #1a1a1a; }
-.dd-hint { font-size: 11px; color: #a8a3a5; }
-.dd-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 0;
-}
-.dd-where { font-size: 12.5px; color: #333; }
-.dd-result { flex: none; font-size: 11.5px; padding: 2px 8px; border-radius: 10px; }
-.dd-result.ok   { color: #3d8b40; background: #eaf5eb; }
-.dd-result.warn { color: #a86a12; background: #fff7e8; }
-.dd-result.miss { color: #a40035; background: #fdeef2; }
-.dd-empty { padding: 10px 0; font-size: 12.5px; color: #8a8a95; }
-.dd-note { margin: 8px 0 0; font-size: 10.5px; color: #b0aaac; }
 </style>

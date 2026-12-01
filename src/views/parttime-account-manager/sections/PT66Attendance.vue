@@ -20,7 +20,7 @@
           { src: mAttendanceShot, label: '打卡页：门店带任务与时段，日期、地点、时段取自任务不可改；未到时间整块提示，不露倒计时' },
           { src: mAttendanceLeaveShot, label: '顺序打卡：到店未完成时，「离店打卡」始终锁住为「待到店打卡」' },
           { src: mAttendanceEmptyShot, label: '当日无任务：不进打卡流程，给「去看可选任务」主按钮 + 弱化的「查看打卡记录」入口，记录与当天有没有任务脱钩' },
-          { src: mAttendanceEmptyRecordShot, label: '从空态点「查看打卡记录」进入：纯月历，与当天有没有任务无关；状态点仅示意结构，不接真实记录' },
+          { src: mAttendanceEmptyRecordShot, label: '打卡记录月历：每格一个状态点，红未打卡/绿正常/黄异常，只给结论供自查；不点开明细、不露打卡时刻' },
           { src: mAttendanceOfflineShot, label: '提前下线：标「提前离店」，只说一句结果，不显示派给了谁' }
         ]"
       />
@@ -153,7 +153,7 @@
       <ul class="doc-ul">
         <li>按钮上<strong>不显示实时时间</strong>，只有「到店打卡 / 离店打卡」。</li>
         <li>「打卡状态」<strong>不拼时间</strong>，只给分类结果；等待卡片不显示倒计时。</li>
-        <li><strong>月历可点日期看当天结果</strong>：每格一个状态点（未打卡 / 正常 / 异常），<strong>点开只给门店 + 任务时段 + 分类结果</strong>，仍不出现具体打卡时刻 —— 员工自查工时不用逐笔问人事。时段是排班的「开始–结束」，是唯一允许的时:分表达（6.6.9）。</li>
+        <li><strong>月历只给状态点</strong>：每格一个状态点（未打卡 / 正常 / 异常），<strong>不点开明细</strong>，不显示门店、任务时段或逐笔记录，也不出现具体打卡时刻 —— 只给结论，员工自查工时不用逐笔问人事；分类口径见 6.6.6。</li>
       </ul>
     </div>
 
