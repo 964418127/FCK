@@ -46,6 +46,53 @@ export const PRIORITIES = [
   { key: 'P3', label: 'P3 低优先', tone: 'gray' }
 ]
 
+/**
+ * 五类事务场景（文档 5.2）：固定枚举，顺序即人事队列的大类主题优先级。
+ * rank 越小越优先：调班顶班 > 请假 > 离职 > 薪酬；特殊联系不参与大类排序（单列兜底）。
+ * 薪酬组内部再按 P1–P3 智能优先级排序（原机制保留，不与大类混为一层）。
+ */
+export const SCENES = [
+  { key: 'shift', label: '调班&顶班', rank: 1 },
+  { key: 'leave', label: '请假', rank: 2 },
+  { key: 'resign', label: '离职', rank: 3 },
+  { key: 'salary', label: '薪酬', rank: 4 },
+  { key: 'special', label: '特殊联系', rank: 99 }
+]
+
+export function sceneLabel (key) {
+  const s = SCENES.find(s => s.key === key)
+  return s ? s.label : (key || '薪酬')
+}
+
+export function sceneRank (key) {
+  const s = SCENES.find(s => s.key === key)
+  return s ? s.rank : 4
+}
+
+/** 特殊联系：每月限 1 次，按员工 × 自然月 */
+export const SPECIAL_MONTHLY_QUOTA = 1
+
+/**
+ * 人事队列排序（两层）：
+ * 第一层 — 大类主题（调班顶班 > 请假 > 离职 > 薪酬），同主题内按提出时间先后；
+ * 第二层 — 薪酬组内部按 P1 > P2 > P3、再按提出时间。
+ * 特殊联系单列（rank 99），排在所有大类之后，内部按时间。
+ */
+export function sortForHrQueue (tickets) {
+  const pRank = { P1: 1, P2: 2, P3: 3 }
+  return tickets.slice().sort((a, b) => {
+    const ra = sceneRank(a.scene)
+    const rb = sceneRank(b.scene)
+    if (ra !== rb) return ra - rb
+    if (a.scene === 'salary') {
+      const pa = pRank[a.priority] || 9
+      const pb = pRank[b.priority] || 9
+      if (pa !== pb) return pa - pb
+    }
+    return a.createdAt < b.createdAt ? -1 : 1
+  })
+}
+
 export function statusLabel (key) {
   const s = TICKET_STATUS.find(s => s.key === key)
   return s ? s.label : key
@@ -75,10 +122,14 @@ export function evaluatePriority ({ deviate = 0, amount = 0, repeat = false } = 
   return { level: 'P3', reason: '预核查维持原结论，金额影响较小' }
 }
 
-/** 本月已用额度：按员工 × 自然月计（工单成立才计入） */
+/**
+ * 本月已用「薪酬工单」额度：按员工 × 自然月计（工单成立才计入）。
+ * 只统计薪酬场景 —— 事务单（请假 / 调班顶班 / 离职 / 特殊联系）不占薪酬工单额度。
+ */
 export function monthlyUsedOf (tickets, employeeId, month) {
   return tickets.filter(t =>
     t.employeeId === employeeId &&
+    (t.scene || 'salary') === 'salary' &&
     typeof t.createdAt === 'string' && t.createdAt.startsWith(month)
   ).length
 }
@@ -115,6 +166,7 @@ export function buildSeedTickets () {
       employeeId: 'E-204',
       employeeName: '林小满',
       position: '非全日制推拿师',
+      scene: 'salary',
       salaryItem: '保底补差',
       period: '2026-11-01 ~ 2026-11-15',
       createdAt: '2026-11-26 10:18',
@@ -148,6 +200,7 @@ export function buildSeedTickets () {
       employeeId: 'E-301',
       employeeName: '陈一舟',
       position: '全职客户经理',
+      scene: 'salary',
       salaryItem: '客次提成单价',
       period: '2026-11 月度',
       createdAt: '2026-11-25 15:02',
@@ -180,6 +233,7 @@ export function buildSeedTickets () {
       employeeId: 'E-107',
       employeeName: '蓝田',
       position: '全职推拿师',
+      scene: 'salary',
       salaryItem: '投诉扣款',
       period: '2026-10 月度',
       createdAt: '2026-10-22 09:40',
@@ -207,6 +261,7 @@ export function buildSeedTickets () {
       employeeId: 'E-301',
       employeeName: '陈一舟',
       position: '全职客户经理',
+      scene: 'salary',
       salaryItem: '新客奖励',
       period: '2026-10 月度',
       createdAt: '2026-10-20 11:12',
@@ -237,6 +292,56 @@ export function buildSeedTickets () {
         at: '2026-10-21 17:05',
         text: '经核：10 月新客登记 5 位，其中 1 位未完成首单，按规则不发放奖励。维持原结论，本答复即工单最终结论。'
       }
+    },
+    /* ---- 以下为非薪酬场景（文档 5.2 五类中的另四类）：走通用事项字段，无薪酬三件套 ---- */
+    {
+      id: 'HR-202611-01',
+      scene: 'shift',
+      employeeId: 'E-204',
+      employeeName: '林小满',
+      position: '非全日制推拿师',
+      title: '本周六班次想调换',
+      content: '本周六 11-28 下午的班临时有冲突，想和同门店周日上午的班对调，麻烦协调。',
+      createdAt: '2026-11-27 09:12',
+      status: 'pending',
+      priority: null,
+      messages: []
+    },
+    {
+      id: 'HR-202611-02',
+      scene: 'leave',
+      employeeId: 'E-107',
+      employeeName: '蓝田',
+      position: '全职推拿师',
+      title: '12 月 3 日请假一天',
+      content: '12-03 想请一天班次假，这个月已经休了 2 天，麻烦看下当天名额。',
+      leaveQuotaNote: '班次假 4 天/月 · 本月已休 2 天 · 12-03 当天无名额 → 需审核',
+      createdAt: '2026-11-27 10:35',
+      status: 'processing',
+      priority: null,
+      messages: [
+        { from: 'hr', at: '2026-11-27 10:52', text: '你好，这天的休假名额确实已经满了。我看你本月还剩 2 天班次假，请假审批走假勤系统那边，这边帮你确认一下处理时限。' },
+        { from: 'emp', at: '2026-11-27 11:05', text: '好的，主要是 3 号家里有事，麻烦尽量当天给个说法。' }
+      ]
+    },
+    {
+      id: 'HR-202611-03',
+      scene: 'special',
+      employeeId: 'E-301',
+      employeeName: '陈一舟',
+      position: '全职客户经理',
+      title: '门店储物柜长期没人清理',
+      content: '更衣室储物柜里堆了很多之前离职同事留下的东西，一直没人清，想问问谁负责处理。',
+      createdAt: '2026-11-26 16:40',
+      status: 'closed',
+      priority: null,
+      closedAt: '2026-11-27 09:20',
+      closeReason: 'manual',
+      messages: [
+        { from: 'hr', at: '2026-11-27 09:05', text: '收到，这个问题归门店行政管，我已经转到对应负责人，这两天会安排清理。' },
+        { from: 'emp', at: '2026-11-27 09:12', text: '好的，谢谢。' }
+      ],
+      reply: { by: '顾清岚', at: '2026-11-27 09:20', text: '已协调门店行政安排清理。' }
     }
   ]
 }
@@ -257,8 +362,18 @@ export function buildSeedTickets () {
 export function matchScript (text) {
   const t = String(text || '')
   if (/常乐豆/.test(t)) return 'bean'
+  // 「别的场景导致薪酬受影响」算薪酬，不归那个场景（文档 5.3 的唯一例外）：
+  // 「请假扣的钱对不对」「调班后工资怎么算」「离职结钱」—— 触发原因在别处，本质是薪酬
+  if (/请假|休假|调班|顶班|换班|离职|辞职/.test(t) && /扣|工资|薪酬|提成|收入|结.*钱|钱/.test(t)) return 'piecework'
   if (/这个月|本月|预估|有多少|多少/.test(t) && /提成|收入|工资|薪酬/.test(t)) return 'estimate'
   if (/客次|提成/.test(t)) return 'piecework'
+  // 薪酬域外：五类场景各走自己的脚本（文档 5.2）；社保/参保类仍走保障说明分支
+  if (/社保|公积金|参保/.test(t)) return 'social'
+  // 特殊联系要在「其他/别的事」前判，避免被泛词吞掉
+  if (/特殊联系|其他事|别的事|还有个事|另外.*问/.test(t)) return 'special'
+  if (/请假|休假|假期/.test(t)) return 'leave'
+  if (/调班|顶班|换班|对调|想调|调一下|换个班/.test(t)) return 'shift'
+  if (/离职|辞职|不干了/.test(t)) return 'resign'
   return null
 }
 
@@ -416,6 +531,165 @@ export const DIALOG_SCRIPTS = {
       },
       f4: { from: 'agent', text: '好的，还有其他薪酬问题随时问我。', end: true }
     }
+  },
+  'social': {
+    // 前置分流演示：薪酬域边缘问题 —— 在场结论直接答，域外事项引导转人事（对应文档 6.5 事务单）
+    id: 'social',
+    entry: 's1',
+    nodes: {
+      s1: { from: 'user', text: '这个月给我买社保了吗', next: 's2' },
+      s2: {
+        from: 'agent',
+        text: '帮你查了这个月的工资条：社保和公积金都正常代扣了 ——',
+        card: {
+          type: 'account',
+          rows: [
+            { label: '社保（个人部分）', value: '320 元' },
+            { label: '公积金（个人部分）', value: '280 元' },
+            { label: '状态', value: '已从本月工资代扣' }
+          ]
+        },
+        options: [
+          { label: '公司交的那部分呢', next: 's3' },
+          { label: '好的', next: 's4' }
+        ]
+      },
+      s3: {
+        from: 'agent',
+        text: '公司缴纳的部分不在工资条里，我这边查不到，也做不了这方面的说明。这类事可以直接转给人事核实：',
+        card: {
+          type: 'service',
+          rows: [
+            { label: '处理类型', value: '薪酬 · 参保核实' },
+            { label: '事项说明', value: '核实本人本月社保、公积金的缴纳情况（公司缴纳部分）' }
+          ]
+        },
+        options: [
+          { label: '提交给人事处理', next: 's5' },
+          { label: '不用了', next: 's4' }
+        ]
+      },
+      s5: {
+        from: 'agent',
+        text: '已提交给人事，会有人事同事核实后在这里答复你，进展可以在「我的事项与工单」查看。',
+        end: true,
+        ticketLink: true
+      },
+      s4: { from: 'agent', text: '好的，还有其他问题随时问我。', end: true }
+    }
+  },
+
+  /* 请假（文档 5.2）：进入即展示剩余假期；标准内自动审核、超出才需人工 */
+  'leave': {
+    id: 'leave',
+    entry: 'l1',
+    nodes: {
+      l1: { from: 'user', text: '我想请假', next: 'l2' },
+      l2: {
+        from: 'agent',
+        text: '先帮你把假看一遍。你当前的假期情况：',
+        card: {
+          type: 'leave',
+          rows: [
+            { label: '班次假', value: '4 天/月 · 本月已休 2 天 · 剩 2 天' },
+            { label: '临时假', value: '按小时申请' },
+            { label: '特殊情况请假', value: '按需提交' }
+          ],
+          note: '标准以内的假自动通过；当天没有休假名额、或超出月标准的部分才会转人事审核。'
+        },
+        options: [
+          { label: '12 月 3 日请一天班次假', next: 'l3' },
+          { label: '先不了', next: 'l4' }
+        ]
+      },
+      l3: {
+        from: 'agent',
+        text: '12-03 这天本门店的休假名额已经满了，属于要审核的情况。审核由你归属的人事经理在假勤系统里处理，我这边帮你把事由转过去、并开一条沟通通道，人事接受咨询后可以在这里跟你确认。',
+        options: [
+          { label: '转给人事', next: 'l5' },
+          { label: '换个日期', next: 'l4' }
+        ]
+      },
+      l5: {
+        from: 'agent',
+        text: '已提交给人事，12-03 的请假事由和名额情况一并带过去了，人事接受咨询后会在这条通道里跟你沟通。进展可在「我的事项与工单」查看。',
+        end: true,
+        ticketLink: true
+      },
+      l4: { from: 'agent', text: '好的，需要请假随时说，我先帮你看假期。', end: true }
+    }
+  },
+
+  /* 调班&顶班：人事接单后开通道，只聊本场景 */
+  'shift': {
+    id: 'shift',
+    entry: 'h1',
+    nodes: {
+      h1: { from: 'user', text: '我这周六的班想调一下', next: 'h2' },
+      h2: {
+        from: 'agent',
+        text: '调班 / 顶班需要人事协调排班。你把想调的时间和原因说一下，我整理成事项转给人事，人事接受咨询后会开一条沟通通道跟你对接。',
+        options: [
+          { label: '11-28 下午的班想和周日对调', next: 'h3' },
+          { label: '先不了', next: 'h4' }
+        ]
+      },
+      h3: {
+        from: 'agent',
+        text: '已转给人事：11-28 下午班次申请与周日对调。人事接受咨询后会在这条通道里和你确认，通道只聊本次调班。进展可在「我的事项与工单」查看。',
+        end: true,
+        ticketLink: true
+      },
+      h4: { from: 'agent', text: '好的，需要调班随时说。', end: true }
+    }
+  },
+
+  /* 特殊联系（原「其他」）：月限 1 次、进入即提示，引导员工发内容（含图片） */
+  'special': {
+    id: 'special',
+    entry: 'sp1',
+    nodes: {
+      sp1: { from: 'user', text: '我有个别的事想找人事', next: 'sp2' },
+      sp2: {
+        from: 'agent',
+        text: '特殊联系每月可以提交 1 次（本月还剩 1 次），用来处理前面几类都不覆盖的事。提交后人事会接受咨询，并开一条沟通通道跟你聊。\n把你遇到的问题说清楚，有截图可以直接发（图片会一并转给人事）。',
+        options: [
+          { label: '门店储物柜一直没人清理，想问问谁管', next: 'sp3' },
+          { label: '先不了', next: 'sp4' }
+        ]
+      },
+      sp3: {
+        from: 'agent',
+        text: '已提交给人事（本次已用掉本月 1 次特殊联系）。人事接受咨询后会开一条新通道跟你沟通，进展可在「我的事项与工单」查看。',
+        end: true,
+        ticketLink: true
+      },
+      sp4: { from: 'agent', text: '好的，需要时再来找我。', end: true }
+    }
+  },
+
+  /* 离职：事实与日期告知，需人事办理的转通道 */
+  'resign': {
+    id: 'resign',
+    entry: 'r1',
+    nodes: {
+      r1: { from: 'user', text: '我想离职，怎么办', next: 'r2' },
+      r2: {
+        from: 'agent',
+        text: '离职流程里有几步是你能直接了解的：你的入离职事实、实际离职日期以人事记录为准。需要人事办理的部分（手续、结算安排）我帮你转给人事，人事接受咨询后开沟通通道对接。',
+        options: [
+          { label: '帮我转给人事', next: 'r3' },
+          { label: '先了解下', next: 'r4' }
+        ]
+      },
+      r3: {
+        from: 'agent',
+        text: '已提交给人事，离职事由已带过去。人事接受咨询后会在这条通道里跟你对接，通道只聊本次离职。进展可在「我的事项与工单」查看。',
+        end: true,
+        ticketLink: true
+      },
+      r4: { from: 'agent', text: '离职相关的事实和日期以人事记录为准；需要办理时再来找我转人事。', end: true }
+    }
   }
 }
 
@@ -472,8 +746,8 @@ export function buildTicketFromCtx (ctx, tickets, now = TODAY) {
 /* 咨询会话与生命周期                                                    */
 /* ------------------------------------------------------------------ */
 
-/** 会话自动结束标准：最近咨询无工单 → 末次咨询起 24h；有工单 → 工单结案起 24h（未结案不自动结束） */
-export const AUTO_END_HOURS = 24
+/** 会话自动结束标准：无工单 → 末次咨询起 30 分钟内无新对话即结束；有工单 → 工单结案起 30 分钟（未结案不自动结束） */
+export const AUTO_END_MINUTES = 30
 
 export function tsOf (s) {
   if (typeof s === 'number') return s
@@ -482,17 +756,22 @@ export function tsOf (s) {
 
 /** 时间推进工具（演示用）：把 'YYYY-MM-DD HH:mm' 加 n 小时，格式不变 */
 export function addHours (s, n) {
+  return addMinutes(s, n * 60)
+}
+
+/** 同上，加 n 分钟 */
+export function addMinutes (s, n) {
   const d = new Date(tsOf(s))
-  d.setHours(d.getHours() + n)
+  d.setMinutes(d.getMinutes() + n)
   const p = (x) => String(x).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
 /**
  * 会话的自动结束判定（纯函数，不修改入参）：
- * - 已「继续对话」的会话：从继续时刻（resumedAt）起重新保留 24h，覆盖原基准
- * - 无工单会话：最后一次咨询（updatedAt）起 24h 后结束
- * - 有工单会话：工单结案（reply.at）起 24h 后结束；工单未结案时永不自动结束
+ * - 已「继续对话」的会话：从继续时刻（resumedAt）起重新保留 30 分钟，覆盖原基准
+ * - 无工单会话：最后一次咨询（updatedAt）起 30 分钟内无新对话即结束
+ * - 有工单会话：工单结案（reply.at）起 30 分钟后结束；工单未结案时永不自动结束
  * - status 已标记 ended 的（人工收口）直接返回已结束
  * 返回 { ended, basis, deadline, reason }，basis=resume|chat|ticket|ticket-open|manual
  */
@@ -519,7 +798,7 @@ export function sessionEndInfo (session, tickets = [], now = TODAY) {
     base = (ticket.reply && ticket.reply.at) || session.updatedAt
     reason = 'timeout-after-closed'
   }
-  const deadline = addHours(base, AUTO_END_HOURS)
+  const deadline = addMinutes(base, AUTO_END_MINUTES)
   return { ended: tsOf(now) >= tsOf(deadline), basis, deadline, reason }
 }
 
@@ -575,12 +854,12 @@ function snapshotScript (scriptId, uptoNodeId, at, id, extra = {}) {
   }
 }
 
-/** 种子历史会话：一条进行中（主脚本走到归因）、一条超时结束（常乐豆，2 天前） */
+/** 种子历史会话：一条进行中（主脚本走到归因，须在演示「当前时刻」16:00 的 30 分钟保留期内）、一条超时结束（常乐豆，2 天前） */
 export function buildSeedSessions () {
   return [
-    snapshotScript('piecework', 'a2', '2026-11-27 15:20', 'C-001'),
+    snapshotScript('piecework', 'a2', '2026-11-27 15:38', 'C-001'),
     snapshotScript('bean', 'b3', '2026-11-25 10:12', 'C-002', {
-      status: 'ended', endReason: 'timeout-no-ticket', endedAt: '2026-11-26 10:12'
+      status: 'ended', endReason: 'timeout-no-ticket', endedAt: '2026-11-25 10:42'
     })
   ]
 }

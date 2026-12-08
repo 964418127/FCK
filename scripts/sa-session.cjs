@@ -79,14 +79,14 @@ async function main () {
   console.log('正常侧无演示控件:', (await page.$$('.demo-bar')).length === 0)
   await page.screenshot({ path: path.join(OUT, 'session-history.png') })
 
-  // 6) ?dev=1 历史页：推进时间展示 24h 自动结束
+  // 6) ?dev=1 历史页：推进时间展示 30 分钟无对话自动结束
   await page.goto('http://localhost:5199/mobile-salary-agent/history?dev=1', { waitUntil: 'domcontentloaded' })
   await wait(1000)
   console.log('?dev=1 显示演示控件:', (await page.$$('.demo-bar')).length === 1)
-  await clickByText('.db-btn', '+24 小时')
+  await clickByText('.db-btn', '+30 分钟')
   t = await text()
-  console.log('+24h 后 C-001 进入历史:', t.includes('C-001'))
-  await page.screenshot({ path: path.join(OUT, 'session-history-24h.png') })
+  console.log('+30 分钟后 C-001 进入历史:', t.includes('C-001'))
+  await page.screenshot({ path: path.join(OUT, 'session-history-30m.png') })
 
   // 7) 点开 C-001 = 查看记录（只读）：无选项、有「继续对话」主按钮、顶部历史提示
   await clickByText('.session-card', 'C-001')

@@ -1,5 +1,5 @@
 <!--
-  移动端 · 薪酬咨询助手（员工侧 · 对话演示页）
+  移动端 · 人事服务（员工侧 · 对话演示页，薪酬域内含咨询求证）
   单独入口，不嵌业务页。演示完整链路：快捷求证 → 答复（求证链四步卡）→ 不服归因
   → 取证引导三问 → 复核轮次 → Agent 判定成单（额度确认弹层，成立才扣次）。
   员工全程没有「提交工单」按钮：工单是 Agent 判定成立、员工确认的。
@@ -10,29 +10,27 @@
   <div class="m-page chat-page">
     <header class="page-header">
       <el-icon class="back-icon" @click="goBack"><ArrowLeft /></el-icon>
-      <h1>薪酬咨询助手</h1>
+      <h1>人事服务</h1>
     </header>
 
     <div class="chat-scroll" ref="scrollEl">
-      <!-- ============ 欢迎态 ============ -->
+      <!-- ============ 欢迎态：是助手发来的第一条消息，不是表单 ============ -->
       <div v-if="!dialog" class="welcome">
-        <div class="hero-card">
-          <div class="hero-row">
-            <span class="hero-dot"></span>
-            <span class="hero-badge">只查自己的 · 最近 3 个月</span>
+        <div class="msg-row agent">
+          <div class="agent-head">
+            <span class="agent-avatar">事</span>
+            <span class="agent-name">人事服务助手</span>
           </div>
-          <p class="hero-t1">你好，我是薪酬咨询助手</p>
-          <p class="hero-t2">只回答你本人已发放工资条的求证，每一笔都走完整还原链。</p>
-          <ul class="hero-rules">
-            <li><b>能查</b>：本人最近 3 个月已发放的薪酬结论，以及本月算薪前的业务预估</li>
-            <li><b>不查</b>：试算未来月份收入、他人薪酬、3 个月之前的月份</li>
-          </ul>
-          <p class="hero-keep">咨询记录保留 24 小时；无工单的咨询到时自动结束，有工单的咨询在工单结案后保留 24 小时。历史对话可在左下角「+」里查看。</p>
-          <p class="hero-quota">本月工单可提交 <b>{{ monthlyLeft }}/2</b> 次，提交工单会占用次数。</p>
-        </div>
-        <p class="chips-title">你可以这样问（点一下填进输入框）</p>
-        <div class="chips">
-          <button v-for="q in quickQuestions" :key="q.label" @click="fillDraft(q.label)">{{ q.label }}</button>
+          <div class="bubble agent hello-bubble">
+            <p class="hello-p">你好，我是人事服务助手。薪酬疑问可以帮你查证，请假、调班顶班、离职这些事也能在这里办。</p>
+            <div class="hello-list">
+              <div class="hl-row"><b>薪酬</b><span>近 3 个月已发放薪酬、本月算薪前预估</span></div>
+              <div class="hl-row"><b>请假</b><span>先看假期余额，标准内直接过，超出转人事</span></div>
+              <div class="hl-row"><b>调班顶班 / 离职</b><span>说明情况转人事，接受后开沟通</span></div>
+              <div class="hl-row"><b>特殊联系</b><span>前几类不覆盖的事，每月 1 次</span></div>
+            </div>
+            <p class="hello-note">只查你本人的 · 30 分钟无新消息自动结束 · 本月薪酬工单剩 {{ monthlyLeft }}/2 次</p>
+          </div>
         </div>
       </div>
 
@@ -63,8 +61,8 @@
           <!-- 助手气泡 -->
           <template v-else>
             <div class="agent-head">
-              <span class="agent-avatar">薪</span>
-              <span class="agent-name">薪酬咨询助手</span>
+              <span class="agent-avatar">事</span>
+              <span class="agent-name">人事服务助手</span>
             </div>
             <div class="bubble agent">
               <p v-for="(line, li) in splitLines(m.text)" :key="li">{{ line }}</p>
@@ -96,6 +94,25 @@
                 </div>
                 <p class="est-note">{{ m.card.note }}</p>
               </div>
+
+              <!-- 假期一览卡：请假分支进入时展示剩余各类假期 -->
+              <div v-if="m.card && m.card.type === 'leave'" class="leave-card">
+                <p class="lv-head">我的假期</p>
+                <div v-for="r in m.card.rows" :key="r.label" class="ac-row">
+                  <span>{{ r.label }}</span>
+                  <b>{{ r.value }}</b>
+                </div>
+                <p v-if="m.card.note" class="lv-note">{{ m.card.note }}</p>
+              </div>
+
+              <!-- 转人事处理卡：域外事项引导，提交动作走下方选项 -->
+              <div v-if="m.card && m.card.type === 'service'" class="service-card">
+                <p class="sv-head">转人事处理</p>
+                <div v-for="r in m.card.rows" :key="r.label" class="ac-row">
+                  <span>{{ r.label }}</span>
+                  <b>{{ r.value }}</b>
+                </div>
+              </div>
             </div>
 
             <!-- 成单后的工单入口 -->
@@ -108,8 +125,8 @@
         <!-- 思考中：发出消息后短暂显示，接近真实 Agent 的交互节奏 -->
         <div v-if="isThinking" class="msg-row agent thinking-row">
           <div class="agent-head">
-            <span class="agent-avatar">薪</span>
-            <span class="agent-name">薪酬咨询助手</span>
+            <span class="agent-avatar">事</span>
+            <span class="agent-name">人事服务助手</span>
           </div>
           <div class="bubble agent thinking-bubble">
             <span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
@@ -137,7 +154,7 @@
           v-model="draft"
           class="cp-input"
           type="text"
-          placeholder="输入你的薪酬问题"
+          placeholder="输入你想咨询的问题"
           @click="demoOpen = true"
           @input="demoOpen = false"
           @keyup.enter="onSend"
@@ -148,20 +165,20 @@
       </template>
     </div>
 
-    <!-- 模拟对话浮层：点击输入框弹出，盖在输入区上方；演示辅具，明确标识避免业务误解 -->
+    <!-- 点击输入框弹出的选项浮层：欢迎态给「模拟问题」，对话中给脚本可选回复 -->
     <div v-if="demoOpen && showDemo && !isViewingHistory" class="demo-mask" @click.self="demoOpen = false">
       <div class="demo-sheet">
         <div class="demo-sheet-head">
           <span class="demo-flag">模拟对话</span>
-          <span class="demo-tip">演示脚本可选回复，点选即发送</span>
+          <span class="demo-tip">{{ currentOptions.length ? '点选即发送' : '点一句直接发起对话' }}</span>
           <span class="demo-close" @click="demoOpen = false">×</span>
         </div>
         <div class="demo-opts">
           <button
-            v-for="(o, oi) in currentOptions"
+            v-for="(o, oi) in (currentOptions.length ? currentOptions : demoQuestions)"
             :key="oi"
             class="demo-opt"
-            @click="pickDemo(oi)"
+            @click="currentOptions.length ? pickDemo(oi) : pickQuick(oi)"
           >{{ o.label }}</button>
         </div>
       </div>
@@ -205,6 +222,22 @@
       </div>
     </div>
 
+    <!-- 退出确认：有未结束的对话才弹，三选一；不强迫结束 -->
+    <div v-if="showExitConfirm" class="sheet-mask" @click.self="showExitConfirm = false">
+      <div class="sheet">
+        <div class="sheet-bar"></div>
+        <p class="sheet-title">要先结束这次对话吗？</p>
+        <p class="exit-note">不结束也可以直接退出——这条对话会留着，下次进来接着聊。结束的话记录会存进「历史对话」，下次进来是全新对话。</p>
+        <div class="sheet-act exit-acts">
+          <button class="act-btn ghost" @click="showExitConfirm = false">继续对话</button>
+          <button class="act-btn ghost" @click="exitKeep">直接退出</button>
+        </div>
+        <div class="sheet-act exit-acts">
+          <button class="act-btn primary" @click="endAndExit">结束并退出</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 成单确认弹层 -->
     <div v-if="dialogPendingConfirm" class="sheet-mask" @click.self="cancelCreateTicket">
       <div class="sheet">
@@ -231,22 +264,24 @@
 import { ref, computed, nextTick, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ArrowLeft, ArrowRight, Clock, Tickets, Plus, ChatDotRound, Promotion, Picture } from '@element-plus/icons-vue'
-import { dialog, dialogPendingConfirm, currentEndInfo, isViewingHistory, isThinking, pickOption, sendText, uploadShot, confirmCreateTicket, cancelCreateTicket, newDialog, loadSession, continueSession, resumeLastSession, monthlyLeft } from '../../mock/salaryAgentTicketsStore.js'
+import { dialog, dialogPendingConfirm, currentEndInfo, isViewingHistory, isThinking, pickOption, sendText, uploadShot, confirmCreateTicket, cancelCreateTicket, newDialog, loadSession, continueSession, enterFreshIfFirst, endSession, monthlyLeft } from '../../mock/salaryAgentTicketsStore.js'
 
 const router = useRouter()
 const route = useRoute()
 
-// 进入页面：从历史指定会话则加载它；否则恢复最近一条进行中会话；没有则欢迎态
+// 进入页面：从历史指定会话则加载它；否则首次进入给欢迎态（种子会话只当历史），此后恢复进行中会话
 onMounted(() => {
   const sid = route.query.session
   if (sid) loadSession(sid)
-  else resumeLastSession()
+  else enterFreshIfFirst()
 })
 
 const quickQuestions = [
   { label: '查一下我 11 月上半月的客次提成' },
-  { label: '常乐豆本月结算了多少' },
-  { label: '我这个月提成有多少了' }
+  { label: '我想请假' },
+  { label: '我这周六的班想调一下' },
+  { label: '我想离职，怎么办' },
+  { label: '我有个别的事想找人事' }
 ]
 
 const draft = ref('')
@@ -256,6 +291,21 @@ const showUpload = ref(false) // 模拟上传截图弹层
 const mockShots = ['排班表截图.png', '订单明细截图.png', '工资条截图.png']
 
 function fillDraft (text) { draft.value = text }
+/**
+ * 点浮层里的模拟问题：直接当作用户这句话发出去，走真实对话流程。
+ */
+function askQuick (text) {
+  const t = String(text || '').trim()
+  if (!t) return
+  sendText(t)
+  draft.value = ''
+  showTools.value = false
+  demoOpen.value = false
+}
+function pickQuick (i) {
+  const q = demoQuestions[i]
+  if (q) { demoOpen.value = false; askQuick(q.label) }
+}
 function onSend () {
   const text = draft.value.trim()
   if (!text) return
@@ -287,11 +337,15 @@ const currentOptions = computed(() => {
   }
   return []
 })
-/** 模拟对话条只在进行中、非思考态、有候选时出现 */
-const showDemo = computed(() =>
-  !!dialog.value && !isThinking.value && !dialog.value.ended &&
-  !currentEndInfo.value.ended && currentOptions.value.length > 0
-)
+/** 欢迎态没有脚本选项时，浮层给「模拟问题」，点一句直接发起对话 */
+const demoQuestions = quickQuestions
+/** 浮层出现条件：欢迎态给模拟问题；对话中给脚本选项（进行中、非思考态） */
+const showDemo = computed(() => {
+  if (isViewingHistory.value) return false
+  if (!dialog.value) return true // 欢迎态
+  return !isThinking.value && !dialog.value.ended &&
+    !currentEndInfo.value.ended && currentOptions.value.length > 0
+})
 
 const scrollEl = ref(null)
 async function scrollToBottom () {
@@ -301,7 +355,26 @@ async function scrollToBottom () {
 watch(() => (dialogState.value ? dialogState.value.messages.length : 0), scrollToBottom)
 watch(isThinking, v => { if (v) scrollToBottom() })
 
-function goBack () { router.push('/mobile-menu') }
+/** 返回：有未结束的对话先问「是否结束」，没有就直接退出 */
+const showExitConfirm = ref(false)
+function goBack () {
+  const ongoing = !!dialog.value && !dialog.value.ended && !currentEndInfo.value.ended &&
+    dialog.value.messages && dialog.value.messages.length
+  if (ongoing) { showExitConfirm.value = true; return }
+  router.push('/mobile-menu')
+}
+/** 结束并退出：把当前会话标记为已结束（进历史），并清掉当前会话，下次进来是全新对话 */
+function endAndExit () {
+  if (dialog.value) endSession(dialog.value.id)
+  newDialog()
+  showExitConfirm.value = false
+  router.push('/mobile-menu')
+}
+/** 直接退出：不结束对话，保留在原处，下次进来接着聊 */
+function exitKeep () {
+  showExitConfirm.value = false
+  router.push('/mobile-menu')
+}
 function goTickets () { router.push('/mobile-salary-agent/tickets') }
 function goHistory () { router.push('/mobile-salary-agent/history') }
 function doContinue () {
@@ -326,19 +399,15 @@ function doContinue () {
 
 .chat-scroll { flex: 1; padding: 14px 12px 12px; overflow-y: auto; }
 
-/* 欢迎态 */
-.hero-card { background: #fff; border-radius: 12px; padding: 16px 14px; }
-.hero-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.hero-dot { width: 8px; height: 8px; border-radius: 50%; background: #a40035; }
-.hero-badge { font-size: 12px; color: #a40035; background: #fceff2; padding: 3px 10px; border-radius: 10px; }
-.hero-t1 { font-size: 17px; font-weight: 500; color: #262626; margin: 0 0 6px; }
-.hero-t2 { font-size: 13px; color: #595959; margin: 0 0 10px; line-height: 1.6; }
-.hero-rules { margin: 0; padding: 0; list-style: none; }
-.hero-rules li { font-size: 12px; color: #8c8c8c; line-height: 1.9; }
-.hero-rules b { color: #a40035; font-weight: 500; margin-right: 4px; }
-.chips-title { font-size: 12px; color: #8c8c8c; margin: 16px 2px 8px; }
-.chips { display: flex; flex-direction: column; gap: 8px; }
-.chips button { text-align: left; background: #fff; border: 1px solid #f0d5dc; color: #434343; font-size: 13px; padding: 12px 14px; border-radius: 12px; }
+/* 欢迎态：助手的第一条消息（紧凑排版） */
+.welcome { display: flex; flex-direction: column; }
+.hello-bubble { padding: 12px 14px; }
+.hello-p { margin: 0 0 10px; line-height: 1.6; }
+.hello-list { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: #fafafa; border-radius: 8px; }
+.hl-row { display: flex; align-items: baseline; gap: 8px; font-size: 12px; line-height: 1.5; color: #595959; }
+.hl-row b { flex: none; color: #a40035; font-weight: 500; }
+.hl-row span { flex: 1; }
+.hello-note { margin: 8px 0 0; font-size: 11px; color: #bfbfbf; line-height: 1.5; }
 
 /* 消息流 */
 .msg-row { display: flex; flex-direction: column; margin-bottom: 14px; }
@@ -378,6 +447,12 @@ function doContinue () {
 /* 预估卡 */
 .estimate-card { margin-top: 10px; border-top: 1px solid #f5f5f5; padding-top: 10px; }
 .est-note { margin: 8px 0 0; font-size: 11px; color: #854f0b; background: #faeeda; border-radius: 8px; padding: 6px 10px; }
+/* 转人事处理卡：与账户级三数卡同构，头部标明动作性质 */
+.service-card { margin-top: 10px; border: 1px solid #f0d5dc; border-radius: 10px; padding: 10px 12px; background: #fdf7f9; }
+.sv-head { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #a40035; }
+.leave-card { margin-top: 10px; border-top: 1px solid #f5f5f5; padding-top: 10px; }
+.lv-head { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: #0c447c; }
+.lv-note { margin: 8px 0 0; font-size: 11px; color: #854f0b; background: #faeeda; border-radius: 8px; padding: 6px 10px; line-height: 1.5; }
 
 /* 思考中气泡 */
 .thinking-bubble { display: flex; align-items: center; gap: 4px; }
@@ -447,6 +522,8 @@ function doContinue () {
 .cb-row b.p1 { color: #a40035; }
 .cb-row b.warn { color: #ba7517; }
 .sheet-note { font-size: 12px; color: #8c8c8c; line-height: 1.6; margin: 10px 0 14px; }
+.exit-note { font-size: 13px; color: #595959; line-height: 1.7; margin: 10px 0 16px; }
+.sheet-act.exit-acts { margin-top: 8px; }
 .sheet-act { display: flex; gap: 10px; }
 .sheet-act .act-btn { flex: 1; }
 .act-btn { border-radius: 10px; padding: 12px 0; font-size: 14px; }

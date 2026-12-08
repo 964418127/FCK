@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 产品规划 v4 · 模块详述</title>
+<style>
+:root{
+  --brand:#a40035;--brand-deep:#7d0029;--brand-soft:#fbeef1;
+  --ink:#2b2321;--ink-2:#6b5e5a;--ink-3:#9a8d89;
+  --bg:#faf8f7;--card:#fff;--line:#ebe3e0;
+  --blue:#416b8c;--blue-soft:#eef4f8;--green:#2f7d5b;--green-soft:#eaf5ef;
+  --amber:#a96d18;--amber-soft:#fbf2e4;--gray-soft:#f2eeec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:258px;background:#fff;border-right:1px solid var(--line);padding:32px 0;z-index:20;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;padding:0 24px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;flex:none}
+.brand-txt strong{display:block;font-size:14px;font-weight:650;letter-spacing:.2px}
+.brand-txt span{display:block;font-size:11px;color:var(--ink-3);margin-top:2px}
+.nav-label{padding:0 24px;font-size:11px;color:var(--ink-3);letter-spacing:1px;margin-bottom:8px}
+.nav{overflow-y:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 24px;color:var(--ink-2);text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:.18s}
+.nav a:hover{background:var(--bg)}
+.nav a.active{color:var(--brand);border-left-color:var(--brand);background:var(--brand-soft);font-weight:650}
+.nav a .num{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ink-3);width:18px;flex:none}
+.nav a.active .num{color:var(--brand)}
+main{margin-left:258px}
+.chapter{max-width:1160px;margin:0 auto;padding:78px 64px 68px;min-height:100vh;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+.chapter:last-child{border-bottom:none}
+.ch-tag{display:inline-block;font-size:11px;letter-spacing:2px;color:var(--brand);font-weight:650;margin-bottom:14px}
+h1{font-size:clamp(36px,4.4vw,56px);line-height:1.22;font-weight:750;letter-spacing:-.7px}
+h2{font-size:clamp(27px,3.1vw,38px);line-height:1.28;font-weight:750;letter-spacing:-.4px;margin-bottom:8px}
+h3{font-size:17px;font-weight:650;line-height:1.4}
+.lead{font-size:18px;color:var(--ink-2);margin-top:20px;max-width:820px}
+.section-sub{font-size:14px;color:var(--ink-3);margin-bottom:30px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+.card h3{margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.card p{font-size:14px;color:var(--ink-2)}
+.card ul{margin:8px 0 0 18px;font-size:13px;color:var(--ink-2)}
+.card li{margin:4px 0}
+.kicker{font-size:12px;color:var(--ink-3);letter-spacing:1px;margin-bottom:6px}
+.pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:650;white-space:nowrap}
+.pill.red{background:var(--brand-soft);color:var(--brand)}
+.pill.gray{background:var(--gray-soft);color:var(--ink-2)}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.callout{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;padding:18px 22px;margin-top:24px;font-size:14px;color:var(--brand-deep)}
+.callout strong{font-weight:700}
+.callout.neutral{border-left-color:var(--blue);background:var(--blue-soft);color:#315570}
+.callout.green{border-left-color:var(--green);background:var(--green-soft);color:#245c43}
+figure{margin:28px 0}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:12px;text-align:center}
+.svg-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;overflow-x:auto}
+.svg-wrap svg{display:block;width:100%;height:auto;min-width:680px}
+.note{display:none;margin-top:34px;background:#fffdf5;border:1px dashed #d9c98a;border-radius:12px;padding:18px 22px;font-size:13px;color:#6b5e3a}
+body.show-notes .note{display:block}
+.note b{color:#8a6d1f}
+.hint{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;font-size:12px;padding:9px 15px;border-radius:30px;z-index:30;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.15);user-select:none;border:0}
+.hint kbd{background:rgba(255,255,255,.2);border-radius:4px;padding:1px 6px;font-family:inherit;margin:0 2px}
+.cover-lead{font-size:clamp(18px,2vw,23px);color:var(--brand);font-weight:600;margin-top:26px;max-width:860px}
+.meta-line{margin-top:42px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);display:flex;gap:28px;flex-wrap:wrap}
+.meta-line span{display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--ink-3);font-weight:650;letter-spacing:.4px;background:#fdfbfa}
+td strong{font-weight:650}
+tr:last-child td{border-bottom:none}
+/* 模块章节专用 */
+.mod-block{margin-top:26px}
+.mod-block>.kicker{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:1px}
+.mod-block>.kicker i{width:8px;height:8px;border-radius:50%;flex:none}
+.mod-block.gap>.kicker{color:var(--amber)}.mod-block.gap>.kicker i{background:var(--amber)}
+.mod-block.end>.kicker{color:var(--green)}.mod-block.end>.kicker i{background:var(--green)}
+.mod-block.detail>.kicker{color:var(--brand)}.mod-block.detail>.kicker i{background:var(--brand)}
+.mod-block.accept>.kicker{color:var(--blue)}.mod-block.accept>.kicker i{background:var(--blue)}
+.gap-list{margin:12px 0 0 0;list-style:none}
+.gap-list li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:10px;font-size:13.5px;color:var(--ink-2)}
+.gap-list li b{color:var(--ink)}
+.func-detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-top:14px}
+.func-detail h3{margin-bottom:8px}
+.func-detail p{font-size:13.5px;color:var(--ink-2)}
+.func-detail .expr{margin-top:10px;background:var(--blue-soft);border-radius:8px;padding:10px 14px;font-size:12.5px;color:#315570}
+.func-detail .expr b{color:var(--blue)}
+.accept-table td{font-size:13px}
+.assump{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;color:var(--ink-2)}
+.assump b{color:var(--ink)}
+.closing{margin-top:34px;background:var(--brand);color:#fff;border-radius:16px;padding:30px 34px}
+.closing .kicker{color:rgba(255,255,255,.65)}
+.closing h3{font-size:24px;line-height:1.45;font-weight:650;margin-top:8px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:24px}
+.flow .step{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;position:relative}
+.flow .step:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:16px;z-index:2}
+.flow .step b{display:block;font-size:13px;margin-bottom:4px}
+.flow .step span{font-size:11px;color:var(--ink-3)}
+@media(max-width:980px){.sidebar{display:none}main{margin-left:0}.chapter{padding:52px 24px}.g2,.g3{grid-template-columns:1fr}.svg-wrap svg{min-width:640px}}
+@media print{.sidebar,.hint{display:none}main{margin-left:0}.chapter{min-height:auto;page-break-after:always}.note{display:none}.svg-wrap svg{min-width:0}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">策</div>
+    <div class="brand-txt"><strong>2027 产品规划</strong><span>v4 · 模块详述版</span></div>
+  </div>
+  <div class="nav-label">章节目录</div>
+  <nav class="nav" id="nav">
+    <a href="#ch1" class="active"><span class="num">01</span>主张 · 双向抵近</a>
+    <a href="#ch2"><span class="num">02</span>背景与断点总览</a>
+    <a href="#ch3"><span class="num">03</span>员工关系升级</a>
+    <a href="#ch4"><span class="num">04</span>经营合作模型管理</a>
+    <a href="#ch5"><span class="num">05</span>门店配置与全成本测算</a>
+    <a href="#ch6"><span class="num">06</span>排班撮合升级</a>
+    <a href="#ch7"><span class="num">07</span>模块化薪酬与结算升级</a>
+    <a href="#ch8"><span class="num">08</span>合规数据治理</a>
+    <a href="#ch9"><span class="num">09</span>AI 赋能人事工作落地</a>
+    <a href="#ch10"><span class="num">10</span>依赖·指标·假设</a>
+  </nav>
+</aside>
+<main>
+
+<section class="chapter" id="ch1">
+  <span class="ch-tag">2027 PRODUCT PLANNING · v0.4</span>
+  <h1>从上往下分解，<br>从下往上支持</h1>
+  <div class="cover-lead">这条产品线管员工入职之后的事。2027 年要交付六个模块，每个模块在本规划里写清四件事：现状哪里断了、年终做成什么样、关键功能是什么、验收怎么判。</div>
+  <div class="meta-line">
+    <span><i class="dot"></i>负责人 Lacus7</span>
+    <span><i class="dot"></i>版本 v0.4 · 规划稿</span>
+    <span><i class="dot"></i>2026 年 12 月</span>
+  </div>
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 320" role="img" aria-label="双向抵近框架">
+      <defs>
+        <style>
+          .w-t{font:650 15px system-ui,sans-serif;fill:#2b2321}.w-s{font:12px system-ui,sans-serif;fill:#6b5e5a}.w-b{fill:#fff;stroke:#ebe3e0}.w-r{fill:#fbeef1;stroke:#a40035}.w-a{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#w-ah)}.w-g{stroke:#2f7d5b;stroke-width:1.5;fill:none;stroke-dasharray:5 4;marker-end:url(#w-ahg)}
+        </style>
+        <marker id="w-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker>
+        <marker id="w-ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2f7d5b" stroke-width="1.5"/></marker>
+      </defs>
+      <rect x="270" y="20" width="360" height="60" rx="12" class="w-r"/>
+      <text x="450" y="45" text-anchor="middle" class="w-t" style="fill:#a40035">最大企业目标 · 宏观指标</text>
+      <text x="450" y="66" text-anchor="middle" class="w-s">利润 = 客单价 × 订单数 −（变动成本 + 固定成本）</text>
+      <line x1="450" y1="80" x2="450" y2="106" class="w-a"/>
+      <text x="466" y="99" class="w-s">从上往下分解</text>
+      <rect x="120" y="108" width="660" height="58" rx="12" class="w-b"/>
+      <text x="450" y="132" text-anchor="middle" class="w-t">策略层：员工调配策略优化 · 区域经营需求缺口满足策略</text>
+      <text x="450" y="154" text-anchor="middle" class="w-s">员工画像预测 · 什么人何时休假最佳 · 什么员工该招 / 不能招</text>
+      <line x1="450" y1="166" x2="450" y2="192" class="w-a"/>
+      <text x="466" y="185" class="w-s">分解为工具</text>
+      <rect x="120" y="194" width="150" height="86" rx="12" class="w-b"/>
+      <text x="195" y="224" text-anchor="middle" class="w-t">模块化薪酬</text><text x="195" y="248" text-anchor="middle" class="w-s">公式配置</text>
+      <rect x="282" y="194" width="150" height="86" rx="12" class="w-b"/>
+      <text x="357" y="224" text-anchor="middle" class="w-t">员工关系</text><text x="357" y="248" text-anchor="middle" class="w-s">多段合作模型</text>
+      <rect x="444" y="194" width="150" height="86" rx="12" class="w-b"/>
+      <text x="519" y="224" text-anchor="middle" class="w-t">事件编排</text><text x="519" y="248" text-anchor="middle" class="w-s">原子行为组合</text>
+      <rect x="606" y="194" width="174" height="86" rx="12" class="w-b"/>
+      <text x="693" y="224" text-anchor="middle" class="w-t">排班 · 假勤 · AI</text><text x="693" y="248" text-anchor="middle" class="w-s">直接挂宏观指标</text>
+      <path d="M 130 280 C 100 300 60 260 90 180 C 108 132 160 100 270 60" class="w-g"/>
+      <text x="72" y="240" class="w-s" style="fill:#2f7d5b">从下往上支持</text>
+      <rect x="270" y="282" width="360" height="30" rx="15" fill="#eaf5ef"/>
+      <text x="450" y="298" text-anchor="middle" class="w-s" style="fill:#2f7d5b">工具释放的人力与事实数据 → 回流策略层 → 抵近目标</text>
+    </svg>
+    <figcaption>双向抵近：向下分解到工具与模块，向上以释放的人力与事实数据回流策略层</figcaption>
+  </figure>
+  <div class="note"><b>开场讲稿：</b>这版规划的正文的重量在"未来"。背景只占两章——企业目标和现状断点；从第三章起，六个 P0 模块每章写四件事：现状哪里断了、年终做成什么样、关键功能详述、验收标准。听的人可以随时打断问任何模块"做到什么程度算完"，答案就在那一章里。</div>
+</section>
+
+<section class="chapter" id="ch2">
+  <span class="ch-tag">CHAPTER 02</span>
+  <h2>背景与断点总览</h2>
+  <p class="section-sub">一页讲清三个前提：企业目标、经营模型变化、现状在哪里断了。之后全部篇幅写未来。</p>
+  <div class="grid g3">
+    <div class="card">
+      <div class="kicker">目标一 · 客单价</div>
+      <p style="font-size:15px"><strong style="font-size:26px;color:var(--brand)">−3.5%</strong><br>整体客单价降价，但营收要持平或上涨——降基线价引流，靠项目结构升级与优秀服务者单价更高拉回实际客单价，营收靠单量涨。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">目标二 · 床位人员配置比</div>
+      <p style="font-size:15px"><strong style="font-size:26px;color:var(--brand)">0.54 → 0.6</strong><br>在岗推拿师 ÷ 床位数，提在岗覆盖而非裁人。单量涨 + 在岗提 + 好师傅单价更高，共同指向"把有限的人排对地方"。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">经营模型变化</div>
+      <p style="font-size:15px"><strong style="font-size:22px">直营 → 直营 + 合作小店</strong><br>品牌出场地、装修、标准与人事服务，合作方承包经营。经营主体、用工主体、结算主体、成本结构四组关系同时变化。</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:190px">P0 模块</th><th>现状断点（为什么现在做不了）</th><th style="width:110px">优先级依据</th></tr></thead>
+      <tbody>
+        <tr><td><strong>员工关系升级</strong></td><td>员工的多段合作关系（不同门店 / 用工类型 / 主体 / 周期）系统表达不了，社保购买主体靠人工判断，错误直接传导进薪酬计算——1 错到处都错</td><td><span class="pill red">地基</span></td></tr>
+        <tr><td><strong>经营合作模型管理</strong></td><td>合作小店没有产品模型：合作形态、服务协议、四元主体关系（经营/用工/结算/服务）全部空白</td><td><span class="pill red">新形态前提</span></td></tr>
+        <tr><td><strong>门店配置与全成本测算</strong></td><td>全非配比靠经验；全成本五项没有归集工具；排班/假勤/产出数据没有形成决策反馈</td><td><span class="pill amber">指标直挂</span></td></tr>
+        <tr><td><strong>排班撮合升级</strong></td><td>名额算法已有但不消费经营与行为分析；月 96h 校验缺失；假期审核靠人肉把关；员工端无时段推荐</td><td><span class="pill amber">指标直挂</span></td></tr>
+        <tr><td><strong>模块化薪酬与结算升级</strong></td><td>4 种用工模板 + 通用参数已立，但合作小店的服务费分账、用工主体与结算主体分离结算未覆盖</td><td><span class="pill blue">底座增量</span></td></tr>
+        <tr><td><strong>合规数据治理</strong></td><td>合规能力是散件（流水页、数据来源章），无校验拦截、无风险预警、整改无闭环</td><td><span class="pill red">降本兜底</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout neutral">
+    <strong>依赖顺序：</strong>员工关系升级 → 合作模型管理 →（配置测算、薪酬结算并行）→ 排班撮合 → 合规治理贯穿全程。先把地基和数据修对，撮合才有稳定的输入。按依赖推进，不按季度硬排。
+  </div>
+  <div class="note"><b>讲稿：</b>这页是全规划的"为什么"。三个前提两个数字加一个经营模型变化；断点表回答"为什么现在做不了"；依赖链决定先后。之后每章都只回答一个问题：这个模块 2027 年做到什么程度。</div>
+</section>
+
+<section class="chapter" id="ch3">
+  <span class="ch-tag">MODULE 01 · P0</span>
+  <h2>员工关系升级</h2>
+  <p class="section-sub">薪酬系统进化倒逼的基建升级：正确解释员工与企业的合作周期关系。合规降本的第一刀。</p>
+
+  <div class="mod-block gap">
+    <div class="kicker"><i></i>现状断点</div>
+    <ul class="gap-list">
+      <li><b>多段合作表达不了：</b>员工档案只有单一劳动合同主体字段，一个员工先后或同时在多家门店、以全日制/非全日制、与不同主体合作的关系，系统没有模型承载。</li>
+      <li><b>社保主体靠人工选：</b>购买社保公积金时主体由人工判断，选错无人拦截——这正是"社保购买混乱、基数差错"的直接来源。</li>
+      <li><b>错误传导无阻断：</b>合作关系的错误进入薪酬计算后没有一致性校验，算错的钱发出去才发现。</li>
+      <li><b>变更无留痕：</b>合作关系改了什么、谁改的、改之前是什么样，没有可追溯的记录，仲裁举证困难。</li>
+    </ul>
+  </div>
+
+  <div class="mod-block end">
+    <div class="kicker"><i></i>2027 终点状态</div>
+    <div class="card" style="margin-top:12px">
+      <p>系统对任何一个员工、任何一个历史时点，都能回答：<strong>"这个员工此刻与哪个主体、以什么用工类型、在哪个门店合作，这段关系从哪天到哪天。"</strong>社保公积金购买主体不再人工选择，由合作关系段推导；薪酬计算引用主体时自动校验；一切变更留痕可举证。</p>
+    </div>
+  </div>
+
+  <div class="mod-block detail">
+    <div class="kicker"><i></i>关键功能详述</div>
+    <div class="func-detail">
+      <h3>① 合作关系段管理</h3>
+      <p>把员工与企业的合作拆成"段"：一段 = 门店 × 用工类型 × 用工主体 × 起止日期。入职开段，转店、转用工类型、主体变更都开新段，段与段首尾相接或并行（多段并行即多份非全合作）。员工档案页新增<strong>「合作关系时间轴」</strong>卡：横向时间轴逐段展示，当前段高亮、历史段可点开看详情。</p>
+      <div class="expr"><b>页面表达：</b>时间轴上的每一段可展开查看"该段期间社保公积金购买主体、薪酬结算主体、适用的薪酬模板"，让 HR 一眼看清"这个月这个人该按谁、按什么算"。</div>
+    </div>
+    <div class="func-detail">
+      <h3>② 主体推导引擎</h3>
+      <p>规则引擎：由合作段自动推导社保公积金购买主体与薪酬结算主体，推导规则可配置（例如"非全日制段不触发社保公积金，仅工伤保险按城市规则包"——口径以合规口径统一后为准）。推导结果在社保公积金月度汇总页可见，与人工登记的主体做<strong>差异比对</strong>。</p>
+      <div class="expr"><b>页面表达：</b>月度汇总页每行新增"主体来源"列——显示"关系段推导"或"人工指定"，两者不一致的行标红。</div>
+    </div>
+    <div class="func-detail">
+      <h3>③ 薪酬计算前主体一致性校验</h3>
+      <p>薪酬计算入口处强校验：工资单的结算主体、社保公积金的购买主体、当月合作段推导结果三者一致才放行计算；不一致即阻断，给出差异说明和"去修正关系段 / 走特批"两条路。</p>
+      <div class="expr"><b>页面表达：</b>阻断时弹出校验面板，逐项列出"关系段推导主体 / 工资单主体 / 社保主体"三个值，差异处高亮——让错误停在发放之前，而不是仲裁之后。</div>
+    </div>
+    <div class="func-detail">
+      <h3>④ 合作关系变更留痕</h3>
+      <p>段的每次变更（新建、修改、终止）记录操作人、时间、变更前后快照，不可删改。支持按员工导出完整关系史——仲裁举证、合规审计直接出材料。</p>
+    </div>
+  </div>
+
+  <div class="mod-block accept">
+    <div class="kicker"><i></i>验收标准</div>
+    <div class="table-wrap accept-table" style="margin-top:12px">
+      <table>
+        <thead><tr><th style="width:70px">编号</th><th>验收条件</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>任选一名有多段合作历史的员工，可查询其任意历史月份的"合作段快照"，段内主体、用工类型、门店与当时事实一致</td></tr>
+          <tr><td>A2</td><td>社保公积金购买主体与关系段推导不一致时，薪酬计算被拦截并给出三项差异说明；修正后放行</td></tr>
+          <tr><td>A3</td><td>任一员工的合作关系变更记录完整可导出，含操作人与变更前后快照</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note"><b>讲稿：</b>这个模块解决"1 错到处都错"的源头。判断做完的标准很朴素：系统敢承诺"任一时点能回答这个员工跟谁、以什么方式合作"，社保主体敢从关系段推导而不是人工选，错误在发放前被拦住。这三条做到了，仲裁败诉的第一大类成因就消灭了。</div>
+</section>
+
+<section class="chapter" id="ch4">
+  <span class="ch-tag">MODULE 02 · P0</span>
+  <h2>经营合作模型管理</h2>
+  <p class="section-sub">接住"直营 + 合作小店"双经营模型：新形态来了，配置上线，不推倒重来。</p>
+
+  <div class="mod-block gap">
+    <div class="kicker"><i></i>现状断点</div>
+    <ul class="gap-list">
+      <li><b>合作形态无模型：</b>系统默认"门店 = 经营主体 = 用工主体 = 结算主体"全等，合作小店"品牌供场地与标准、合作方承包经营"的关系无处表达。</li>
+      <li><b>服务协议无登记：</b>品牌服务费确定要收，但服务项、费用归属在系统里没有登记位。</li>
+      <li><b>四元主体解耦不了：</b>用工主体、结算主体、经营主体、服务主体在现有数据里绑死在一起，分离结算没有前提。</li>
+    </ul>
+  </div>
+
+  <div class="mod-block end">
+    <div class="kicker"><i></i>2027 终点状态</div>
+    <div class="card" style="margin-top:12px">
+      <p>新增一家合作小店，从主体关系到服务协议<strong>全部以配置完成、不改代码</strong>；直营与合作小店在同一套系统里并存，门店台账能区分两种形态并分别出账。</p>
+    </div>
+  </div>
+
+  <div class="mod-block detail">
+    <div class="kicker"><i></i>关键功能详述</div>
+    <div class="func-detail">
+      <h3>① 合作形态配置</h3>
+      <p>合作形态成为可配置对象。形态定义包含：经营主体归属（品牌 / 承包方）、用工主体默认归属、是否使用品牌招聘服务、是否使用品牌人事服务、成本归集口径。首个落地形态即"合作小店"。</p>
+      <div class="expr"><b>页面表达：</b>合作形态配置页以卡片式表单呈现，每个形态一张卡，直观表达"这个形态下品牌管什么、承包方管什么"。</div>
+    </div>
+    <div class="func-detail">
+      <h3>② 门店主体四元组绑定</h3>
+      <p>每家门店配置四个主体的绑定关系：<strong>经营主体（谁经营）/ 用工主体（员工跟谁签）/ 结算主体（钱跟谁算）/ 服务主体（品牌服务由谁提供）</strong>。直营门店四元组同一；合作小店按形态默认值带出、可逐店调整。</p>
+      <div class="expr"><b>页面表达：</b>门店详情新增"主体关系"区块，四元组四格并排展示，任何一格与形态默认值不同即标注"个性化配置"，防止静默偏离。</div>
+    </div>
+    <div class="func-detail">
+      <h3>③ 品牌服务协议登记</h3>
+      <p>品牌向合作小店提供的服务（品牌授权、供应链物资、人员招聘服务、人事服务）逐项登记：服务项、受益门店、计费口径占位（固定 / 按人头 / 按营收比例——计费方式业务待定，先留字段）、起止周期。登记即成为服务费分账核算的数据源（见模块 05）。</p>
+      <div class="expr"><b>页面表达：</b>协议登记页一店一协议一表，服务项逐行罗列，计费口径列为下拉占位，状态分"草拟 / 生效 / 终止"。</div>
+    </div>
+    <div class="func-detail">
+      <h3>④ 主体关系变更留痕</h3>
+      <p>四元组任何变更记录操作人与前后快照；合作小店解约、转直营等形态切换走变更流程而非直接改数据。</p>
+    </div>
+  </div>
+
+  <div class="mod-block accept">
+    <div class="kicker"><i></i>验收标准</div>
+    <div class="table-wrap accept-table" style="margin-top:12px">
+      <table>
+        <thead><tr><th style="width:70px">编号</th><th>验收条件</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>模拟新增一家合作小店：完成形态配置、四元组绑定、服务协议登记后，该门店在排班、假勤、薪酬各域可用——全程无代码变更</td></tr>
+          <tr><td>A2</td><td>门店台账可按直营 / 合作小店分形态筛选并分别汇总</td></tr>
+          <tr><td>A3</td><td>任一门店的主体关系变更可追溯前后快照</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note"><b>讲稿：</b>这个模块的验收标准就一句狠话：新增一家合作小店全程不改代码。四元主体绑定是给后面所有模块供数的——用工主体给社保校验，结算主体给薪酬分离结算，服务协议给服务费分账。它不产出指标，但它错了后面全错。</div>
+</section>
+
+<section class="chapter" id="ch5">
+  <span class="ch-tag">MODULE 03 · P0</span>
+  <h2>门店人员配置与全成本测算</h2>
+  <p class="section-sub">把"什么门店配多少全非"从经验判断变成可测算、可对比的数据决策，并供出配比决策的事实数据。</p>
+
+  <div class="mod-block gap">
+    <div class="kicker"><i></i>现状断点</div>
+    <ul class="gap-list">
+      <li><b>配比靠经验：</b>门店全非配比没有测算工具——非全有工时红线（日 4h / 周 24h / 月 96h）产出有限，全职购买社保公积金意味着固定成本，这笔账现在在业务手里拍。</li>
+      <li><b>全成本没有归集：</b>全成本五项（品牌服务费、人员薪酬、租金、供应链消耗、杂费）分散在不同系统，单店账拼不出来。</li>
+      <li><b>作业数据不回流：</b>排班、假勤、实际产出数据已在本线产生，但没有形成"配比决策的原料"视图。</li>
+    </ul>
+  </div>
+
+  <div class="mod-block end">
+    <div class="kicker"><i></i>2027 终点状态</div>
+    <div class="card" style="margin-top:12px">
+      <p>任一直营门店可生成<strong>当前配比与单店全成本账</strong>；筹备中的合作小店可测算"假如这样配"的方案并多方案对比；配比调整时能预见对床位配置比、人力成本、在岗覆盖的影响——<strong>配比决策从拍脑袋变成看数据</strong>。</p>
+    </div>
+  </div>
+
+  <div class="mod-block detail">
+    <div class="kicker"><i></i>关键功能详述</div>
+    <div class="func-detail">
+      <h3>① 门店岗位需求模型</h3>
+      <p>按门店定义岗位骨架：推拿师、客户经理各需多少、分几个等级、营业时段怎么分布。岗位需求是配比测算与名额投放的共同输入。</p>
+      <div class="expr"><b>页面表达：</b>门店详情新增"岗位需求"卡，矩阵形式呈现"岗位 × 时段 × 需求人数 × 全/非全要求"，与床位数的比例（配置比）实时显示。</div>
+    </div>
+    <div class="func-detail">
+      <h3>② 全日制 / 非全日制配比测算</h3>
+      <p>输入门店业务量假设（订单数、时段分布），按约束测算可行配比：非全受 4/24/96 工时红线约束、全职计入社保公积金成本。输出每档配比的<strong>预估人力成本与在岗覆盖</strong>。</p>
+      <div class="expr"><b>页面表达：</b>测算页左侧输入业务假设、右侧输出配比方案；工时红线触界的配比直接标"不可行"及触界原因（哪个月超 96h）。</div>
+    </div>
+    <div class="func-detail">
+      <h3>③ 单店全成本测算</h3>
+      <p>全成本五项归集：<strong>人员薪酬（本线出）+ 品牌服务费（模块 02 登记的协议）+ 租金 + 供应链消耗 + 杂费（外部供数）</strong>。外部三项走数据接入，本线负责归集呈现，不自建租金与供应链系统。</p>
+      <div class="expr"><b>页面表达：</b>单店全成本页五项分栏，外部数据未到时显示"待供数"而非留空——缺口可见，账不残缺。</div>
+    </div>
+    <div class="func-detail">
+      <h3>④ 配置方案对比</h3>
+      <p>同一门店保存多套配置方案，逐项对比：预估人力成本、在岗配置比、工时红线余量、社保公积金成本差。P1 阶段升级为仿真：引入历史业务数据预测各方案的实际产出。</p>
+      <div class="expr"><b>页面表达：</b>对比视图方案并排，差异项高亮；床位配置比一栏与 0.6 目标线并列显示。</div>
+    </div>
+    <div class="func-detail">
+      <h3>⑤ 员工作业情况数据反馈</h3>
+      <p>把本线已有的排班事实、假勤事实、实际产出汇总为门店维度的"作业情况视图"——这是招聘与排班双方共看的一张数：什么门店在什么时段人力缺口真实存在、现有员工实际产出水平如何。</p>
+      <div class="expr"><b>页面表达：</b>门店作业视图按"排班饱和度 × 假勤率 × 人均产出"三列呈现趋势，作为配比调整的决策依据呈现给业务与招聘侧。</div>
+    </div>
+  </div>
+
+  <div class="mod-block accept">
+    <div class="kicker"><i></i>验收标准</div>
+    <div class="table-wrap accept-table" style="margin-top:12px">
+      <table>
+        <thead><tr><th style="width:70px">编号</th><th>验收条件</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>任一直营门店可一键生成当前配比 + 全成本五项账单；租金/供应链/杂费外部供数接入前，缺口标注可见</td></tr>
+          <tr><td>A2</td><td>输入一套业务假设，测算输出可行配比方案；工时红线触界的方案被明确标出不可行原因</td></tr>
+          <tr><td>A3</td><td>同一门店两套配置方案可逐项对比，床位配置比对照 0.6 目标显示</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note"><b>讲稿：</b>这章直接挂两个指标：床位配置比和单店全成本。注意全成本页的设计原则——外部数据没到显示"待供数"而不是空白，让缺口可见，这是诚实记账。作业数据反馈视图是本线对配比决策的独特贡献：排班、假勤、产出三样事实，别人没有。</div>
+</section>
+
+<section class="chapter" id="ch6">
+  <span class="ch-tag">MODULE 04 · P0</span>
+  <h2>排班撮合升级</h2>
+  <p class="section-sub">撮合效率的主场：什么人通过排班出现在成单最高的时段和门店。四个升级点各有一个现状断点。</p>
+
+  <div class="mod-block gap">
+    <div class="kicker"><i></i>现状断点</div>
+    <ul class="gap-list">
+      <li><b>名额投放精度有限：</b>名额来源算法（按在岗 / 签约 / 业务量 / 实时需求 G3）已可用，但不消费经营数据分析与用户行为分析——"门店什么时候最需要什么员工"靠不了更准的解法。</li>
+      <li><b>月 96h 校验缺失：</b>非全日 4h、周 24h 已硬拦，月 96h 累计校验原型未实现——合规约束三缺一。</li>
+      <li><b>假期审核人肉把关：</b>假勤系统过于基础，人事被迫识别员工"是否真的需要请假"以维持经营必需人员——浪费时间且劳动合规上本没有必须拒绝的理由。</li>
+      <li><b>员工端无推荐：</b>系统知道哪里的时段撮合价值高，但员工只看到名额，不知道哪个选择对自己最优。</li>
+    </ul>
+  </div>
+
+  <div class="mod-block end">
+    <div class="kicker"><i></i>2027 终点状态</div>
+    <div class="card" style="margin-top:12px">
+      <p>名额投放由经营与行为分析驱动；月 96h 校验补齐；假期场景下<strong>排班分配成为激励杠杆——愿上班者获得优质时段</strong>；员工端收到<strong>可解释的最佳时段推荐</strong>。排班从"管名额"升级为"撮合人、时段、门店、用工类型四个变量"。</p>
+    </div>
+  </div>
+
+  <div class="mod-block detail">
+    <div class="kicker"><i></i>关键功能详述</div>
+    <div class="func-detail">
+      <h3>① 用工类型维度排班</h3>
+      <p>排班模型显式引入用工类型变量：同一时段的名额需求可声明"全日制优先 / 非全可补"，非全名额自动受 4/24/96 三条红线约束。跨店非全的间隔规则（≥30min）在名额分配时预检。</p>
+      <div class="expr"><b>页面表达：</b>排班结果表中每格显示用工类型徽标；触红线的候选人在分配时即被过滤并显示原因（第几层红线、还差多少）。</div>
+    </div>
+    <div class="func-detail">
+      <h3>② 月 96h 合规校验</h3>
+      <p>补齐月度累计 96h 拦截：按自然月累计该员工全部非全合作段的排班工时，达到 96h 后新排班硬拦。与日 4h / 周 24h 形成三层防线，校验口径与非全社保口径统一后保持一致（见假设四）。</p>
+      <div class="expr"><b>页面表达：</b>员工排班面板新增"本月非全工时"进度条，96h 红线临近时提前预警——拦在事前而非事后修正。</div>
+    </div>
+    <div class="func-detail">
+      <h3>③ 经营与行为分析驱动名额投放</h3>
+      <p>名额来源算法增加分析驱动的档位：接入门店历史经营数据与用户行为数据（什么时段客单集中、什么项目需求上升），生成"时段 × 门店"的撮合价值评估，名额投放向高撮合价值倾斜。AI 部分详见第 09 章决策位一。</p>
+      <div class="expr"><b>页面表达：</b>时段需求页每个时段新增"撮合价值"标记（高/中/低 + 依据摘要），投放调整时可解释"为什么这个时段名额增加了"。</div>
+    </div>
+    <div class="func-detail">
+      <h3>④ 假期审核改造：愿上班者得优质时段</h3>
+      <p>取消"识别员工是否真的需要请假"的人肉把关（劳动合规上没有必须拒绝请假的理由）。假勤只做事实记录；员工请假后照常触发缺口规则 G0–G3 补位。激励侧另行生效：<strong>优质时段（高撮合价值时段）的分配优先级向出勤稳定、意愿高的员工倾斜</strong>，规则可配置、分配留痕。该合规判断需业务与法务侧背书（见第 10 章假设）。</p>
+      <div class="expr"><b>页面表达：</b>员工端"我的时段"页展示个人优质时段获得记录与规则说明——让"多上班 → 好时段"的因果员工可见；管理端配置倾斜规则的权重与观察周期。</div>
+    </div>
+    <div class="func-detail">
+      <h3>⑤ 排班时段推荐</h3>
+      <p>员工端推荐：基于撮合价值评估与员工个人情况（技能档位、历史产出、工时余量），推荐对其收入最优、对企业撮合价值最高的时段选择。推荐必须可解释——每条推荐附依据摘要。这是"利员工（提高收入）+ 利企业（客户需求被满足）"双向价值在员工侧的触点。</p>
+      <div class="expr"><b>页面表达：</b>移动端排班页新增"为你推荐"卡片区：推荐卡片上写清"这个时段为什么适合你"（撮合价值高 / 与你档位匹配 / 工时余量充足）。</div>
+    </div>
+  </div>
+
+  <div class="mod-block accept">
+    <div class="kicker"><i></i>验收标准</div>
+    <div class="table-wrap accept-table" style="margin-top:12px">
+      <table>
+        <thead><tr><th style="width:70px">编号</th><th>验收条件</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>月 96h 校验上线：任一非全员工月累计达 96h 后新排班被硬拦，与日 4h / 周 24h 三层防线齐备</td></tr>
+          <tr><td>A2</td><td>名额投放调整可解释：每个时段的撮合价值标记与调整依据可查看</td></tr>
+          <tr><td>A3</td><td>优质时段分配按配置规则执行且全程留痕；员工端可查看个人获得记录</td></tr>
+          <tr><td>A4</td><td>员工端推荐上线且每条推荐带依据摘要</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note"><b>讲稿：</b>四个升级点对应四个断点，每条都给了验收线。特别讲两个设计原则：一是推荐必须可解释——员工看到"为什么推荐这个时段"，信任才建立得起来；二是假期改造的前提是合规判断（没有必须拒绝请假的理由），这条要法务背书，写进了假设。排班分配做激励杠杆是这章最大的一次定位升级：从把关到引导。</div>
+</section>
+
+<section class="chapter" id="ch7">
+  <span class="ch-tag">MODULE 05 · P0</span>
+  <h2>模块化薪酬与结算升级</h2>
+  <p class="section-sub">在 4 种用工模板 + 通用参数的底座上，补齐合作小店形态：分离结算、服务费分账、社保规则包。</p>
+
+  <div class="mod-block gap">
+    <div class="kicker"><i></i>现状断点</div>
+    <ul class="gap-list">
+      <li><b>合作形态无模板：</b>4 种用工模板覆盖现有直营场景，合作小店"品牌服务费进谁的账、按什么归集"没有模板承载。</li>
+      <li><b>主体分离结算未覆盖：</b>现有"1 门店 = 1 主体"结算隐含用工主体与结算主体同一——合作小店两者分离时算不过来。</li>
+      <li><b>服务费无分账：</b>模块 02 登记的服务协议需要落成可核算的分账结果，当前没有通路。</li>
+      <li><b>社保规则包人工维护：</b>城市 × 用工类型的社保公积金规则散落，新增城市靠人工配置，正是基数差错的温床之一。</li>
+    </ul>
+  </div>
+
+  <div class="mod-block end">
+    <div class="kicker"><i></i>2027 终点状态</div>
+    <div class="card" style="margin-top:12px">
+      <p>一种新合作形态上线 = <strong>配薪酬模板 + 配规则包</strong>，不改代码；用工主体与结算主体分离的工资单可正确出账；品牌服务费按协议自动分账核算；社保公积金规则按"城市 × 用工类型"成包管理。</p>
+    </div>
+  </div>
+
+  <div class="mod-block detail">
+    <div class="kicker"><i></i>关键功能详述</div>
+    <div class="func-detail">
+      <h3>① 合作形态薪酬模板</h3>
+      <p>在现有模板体系上新增合作形态模板：模板声明该形态下薪酬项构成（员工薪酬项 + 品牌服务费归集项）、适用的主体关系引用（从模块 02 四元组取）。模板全局库化管理，门店引入即自有。</p>
+      <div class="expr"><b>页面表达：</b>模板详情页新增"主体引用"区块，显示模板数据来自哪个主体的哪段合作关系——与员工关系升级的段模型对齐。</div>
+    </div>
+    <div class="func-detail">
+      <h3>② 用工主体与结算主体分离结算</h3>
+      <p>工资单模型支持：员工与用工主体签约、劳动成果的结算账落在结算主体。工资单页同时呈现两个主体与关系段引用；跨主体结算在财务凭证中分别出账。</p>
+      <div class="expr"><b>页面表达：</b>工资单头部双主体展示（用工主体 / 结算主体），点开可见关系段引用；凭证页按主体分组出账。</div>
+    </div>
+    <div class="func-detail">
+      <h3>③ 品牌服务费分账核算</h3>
+      <p>消费模块 02 的服务协议登记数据，按计费口径生成品牌服务费账：先支持"按登记金额核算"，固定费 / 按人头 / 按营收比例三种计费口径留扩展位（业务确定后启用）。分账结果进单店全成本账（模块 03）。</p>
+      <div class="expr"><b>页面表达：</b>服务费核算页一店一月一行，显示"协议来源 / 计费口径 / 应收金额 / 入账状态"，未启用口径的行显示"口径待定"。</div>
+    </div>
+    <div class="func-detail">
+      <h3>④ 社保公积金规则包</h3>
+      <p>社保公积金规则按"城市 × 用工类型"成包：基数千元位、比例、个人/公司分摊、特殊险种（如非全工伤保险——口径统一后落入包内）全部收进包管理。规则包带版本与生效期，历史月份按当时版本回溯。</p>
+      <div class="expr"><b>页面表达：</b>规则包列表按城市分组，包内差异项（与上一版本）标红——政策变化一眼可见，这也是"会变的数不进公式"的延伸。</div>
+    </div>
+  </div>
+
+  <div class="mod-block accept">
+    <div class="kicker"><i></i>验收标准</div>
+    <div class="table-wrap accept-table" style="margin-top:12px">
+      <table>
+        <thead><tr><th style="width:70px">编号</th><th>验收条件</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>模拟一家合作小店：配模板 + 配规则包后跑通首月工资单（含分离结算与服务费分账），全程无代码变更</td></tr>
+          <tr><td>A2</td><td>任一历史月份工资单可回溯当时生效的社保规则包版本</td></tr>
+          <tr><td>A3</td><td>品牌服务费月度核算与模块 02 协议登记数据一致，差异可解释</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note"><b>讲稿：</b>这章是底座增量，重点讲"回溯"：规则包带版本，历史月份按当时版本回溯——这是合规举证的刚需，也是政策变化不慌的底气。验收还是那句话：模拟合作小店跑通首月工资单，全程不改代码。</div>
+</section>
+
+<section class="chapter" id="ch8">
+  <span class="ch-tag">MODULE 06 · P0</span>
+  <h2>合规数据治理</h2>
+  <p class="section-sub">错误在校验层被拦住，而不是在仲裁时被发现。贯穿全程的降本兜底。</p>
+
+  <div class="mod-block gap">
+    <div class="kicker"><i></i>现状断点</div>
+    <ul class="gap-list">
+      <li><b>错误靠人发现：</b>社保基数差错、主体错配、薪酬与社保口径不一致，目前靠人工翻流水发现——发现即已发生，追回靠协商。</li>
+      <li><b>无风险预警：</b>已知错型没有固化为校验规则，同样的错换个门店再犯一遍。</li>
+      <li><b>整改无闭环：</b>发现的问题口头流转，改没改、谁复核的，无记录。</li>
+      <li><b>围墙错位：</b>现有 Agent 围墙是"防说出去"，不是"防发生"——防发生的校验层不存在。</li>
+    </ul>
+  </div>
+
+  <div class="mod-block end">
+    <div class="kicker"><i></i>2027 终点状态</div>
+    <div class="card" style="margin-top:12px">
+      <p>每类已知合规错型都有对应的<strong>校验规则在业务流内拦截</strong>；未拦截的风险以预警形式浮现；每个预警走"整改 → 复核 → 关闭"的闭环留痕。仲裁赔付与补缴成本按季度可追踪下降。</p>
+    </div>
+  </div>
+
+  <div class="mod-block detail">
+    <div class="kicker"><i></i>关键功能详述</div>
+    <div class="func-detail">
+      <h3>① 合规主数据治理</h3>
+      <p>以模块 01 的员工关系升级为地基：合作段、主体映射、社保规则包三类主数据是校验的对象。治理动作 = 把散落在各页的历史数据按新模型迁移清洗，迁移前后差异报表留档。</p>
+      <div class="expr"><b>页面表达：</b>治理工作台按数据域分栏，每域显示"总量 / 已清洗 / 差异待核"三个数——治理进度可见，不是黑箱。</div>
+    </div>
+    <div class="func-detail">
+      <h3>② 社保—薪酬关联校验</h3>
+      <p>固化已知错型为校验规则，业务流内拦截：基数与规则包不符、购买主体与关系段推导不符（模块 01 校验的延伸）、薪酬项引用社保基数与当月实际缴纳不符等。规则清单可持续扩充——每新增一个错型，规则库多一条。</p>
+      <div class="expr"><b>页面表达：</b>校验规则库页列出全部规则（编号 / 拦截点 / 命中数 / 近期命中趋势），命中数异常上涨的规则标警——规则库本身也要被运营。</div>
+    </div>
+    <div class="func-detail">
+      <h3>③ 合规风险预警</h3>
+      <p>校验拦流程内错误，预警拦"流程正确但风险存在"：如某门店连续数月工时贴近红线、某主体下社保断缴、补偿金计算引用的月均工资异常。预警规则先行（规则式可解释），AI 增强（识别人工难察觉的模式）。</p>
+      <div class="expr"><b>页面表达：</b>预警中心按严重度分级，每条预警带"依据说明 + 建议动作"，不允许出现无解释的红点。</div>
+    </div>
+    <div class="func-detail">
+      <h3>④ 整改闭环工作台</h3>
+      <p>每个预警 / 拦截异常生成整改事项：指派负责人 → 整改 → 复核 → 关闭，全程留痕。月度合规报告由闭环数据自动汇总——仲裁应诉时整改记录即是尽责证明。</p>
+    </div>
+  </div>
+
+  <div class="mod-block accept">
+    <div class="kicker"><i></i>验收标准</div>
+    <div class="table-wrap accept-table" style="margin-top:12px">
+      <table>
+        <thead><tr><th style="width:70px">编号</th><th>验收条件</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>首批校验规则覆盖已知错型清单（与业务方逐条确认），每条在业务流内真实拦截</td></tr>
+          <tr><td>A2</td><td>任一预警可追溯完整闭环：产生依据 → 整改人 → 复核记录 → 关闭时间</td></tr>
+          <tr><td>A3</td><td>合规月报自动生成，仲裁赔付与补缴成本按季度呈现趋势</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note"><b>讲稿：</b>合规这章的设计哲学一句话：错误在校验层被拦住，而不是在仲裁时被发现。三个抓手——主数据治理给校验供干净的对象，规则库持续运营（命中数也是要看的），整改闭环既是管理动作也是仲裁时的尽责证明。这条线多组共建，本线牵头规则与数据模型。</div>
+</section>
+
+<section class="chapter" id="ch9">
+  <span class="ch-tag">CHAPTER 09</span>
+  <h2>AI 赋能人事工作落地</h2>
+  <p class="section-sub">表面是减负，深层是把人事从基础事务中解放、转向策略层。落点是三个决策位，各自有产品载体。</p>
+  <div class="grid g3">
+    <div class="card">
+      <div class="kicker">决策位一 · 排班名额确认</div>
+      <h3>算得更准</h3>
+      <p>载体：模块 04 功能③。<strong>经营数据分析 + 用户行为分析</strong>喂进名额投放——知道门店什么时候、最需要什么服务员工。名额算法服务已有，AI 补的是精度。</p>
+      <p style="margin-top:8px"><span class="pill blue">人事角色：投放执行 → 精度运营</span></p>
+    </div>
+    <div class="card">
+      <div class="kicker">决策位二 · 特殊假期审核</div>
+      <h3>从审批到激励</h3>
+      <p>载体：模块 04 功能④。不拦请假（劳动合规上没有必须拒绝的理由），对常请假员工调整排班策略，<strong>愿上班者获得优质时段</strong>。AI 识别请假模式与排班影响，辅助生成调整建议。</p>
+      <p style="margin-top:8px"><span class="pill blue">人事角色：审批员 → 策略执行者</span></p>
+    </div>
+    <div class="card">
+      <div class="kicker">决策位三 · 门店全非配比</div>
+      <h3>数据决策</h3>
+      <p>载体：模块 03 功能⑤。本线反馈员工作业情况（排班、假勤、实际产出），形成经营调整的数据策略基础——招聘与排班双方共看一张数。AI 辅助从作业数据提炼配比调整建议。</p>
+      <p style="margin-top:8px"><span class="pill blue">人事角色：拍脑袋 → 数据决策</span></p>
+    </div>
+  </div>
+  <div class="callout green">
+    <strong>更深的目标：</strong>当前人事岗位在薪酬咨询、排班调班、审核排假上占用大量工时。三个决策位全部落地后，释放的时间投向<strong>员工调配策略优化</strong>与<strong>区域经营需求缺口满足策略的落地</strong>。ROI 不记"省了几个人"，记<strong>"人事注意力从事务层转移到策略层"</strong>——从上往下分解、从下往上支持，双向抵近。
+  </div>
+  <div class="note"><b>讲稿：</b>AI 章不单独开项目，三个决策位的产品载体分别在模块 03 和 04 里，这里讲的是它们共同的意义：人事注意力从审批、咨询、识别里出来，投向调配策略和区域缺口策略。衡量口径写进第 10 章指标表——事务工时占比下降 + 策略层产出数。</div>
+</section>
+
+<section class="chapter" id="ch10">
+  <span class="ch-tag">CHAPTER 10</span>
+  <h2>依赖 · 指标 · 假设</h2>
+  <p class="section-sub">依赖链决定节奏；指标都能算、能追到模块；四个假设摆明面上，会上确认。</p>
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 150" role="img" aria-label="P0依赖链">
+      <defs>
+        <style>.d-t{font:650 13.5px system-ui,sans-serif;fill:#2b2321}.d-s{font:11.5px system-ui,sans-serif;fill:#6b5e5a}.d-b{fill:#fff;stroke:#ebe3e0}.d-a{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#d-ah)}</style>
+        <marker id="d-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker>
+      </defs>
+      <rect x="30" y="40" width="140" height="70" rx="12" class="d-b"/>
+      <text x="100" y="68" text-anchor="middle" class="d-t">员工关系升级</text><text x="100" y="90" text-anchor="middle" class="d-s">地基中的地基</text>
+      <line x1="170" y1="75" x2="196" y2="75" class="d-a"/>
+      <rect x="198" y="40" width="140" height="70" rx="12" class="d-b"/>
+      <text x="268" y="68" text-anchor="middle" class="d-t">合作模型管理</text><text x="268" y="90" text-anchor="middle" class="d-s">四元主体</text>
+      <line x1="338" y1="75" x2="364" y2="75" class="d-a"/>
+      <rect x="366" y="40" width="140" height="70" rx="12" class="d-b"/>
+      <text x="436" y="68" text-anchor="middle" class="d-t">配置测算</text><text x="436" y="90" text-anchor="middle" class="d-s">配比 · 全成本</text>
+      <line x1="506" y1="75" x2="532" y2="75" class="d-a"/>
+      <rect x="534" y="40" width="140" height="70" rx="12" class="d-b"/>
+      <text x="604" y="68" text-anchor="middle" class="d-t">排班撮合</text><text x="604" y="90" text-anchor="middle" class="d-s">撮合效率主场</text>
+      <line x1="674" y1="75" x2="700" y2="75" class="d-a"/>
+      <rect x="702" y="40" width="168" height="70" rx="12" class="d-b"/>
+      <text x="786" y="68" text-anchor="middle" class="d-t">薪酬结算升级</text><text x="786" y="90" text-anchor="middle" class="d-s">与配置测算并行推进</text>
+      <rect x="366" y="118" width="504" height="24" rx="12" fill="#eaf5ef"/>
+      <text x="618" y="130" text-anchor="middle" class="d-s" style="fill:#2f7d5b">合规数据治理贯穿全程</text>
+    </svg>
+    <figcaption>P0 依赖链：先把地基修对，撮合才有稳定的输入；按依赖推进，不按季度硬排</figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:170px">指标</th><th>建议口径</th><th style="width:250px">由哪些模块拉动</th></tr></thead>
+      <tbody>
+        <tr><td><strong>在岗配置比</strong></td><td>在岗推拿师 ÷ 床位数，按门店月度追踪，0.54 → 0.6</td><td>排班撮合升级 · 配置测算</td></tr>
+        <tr><td><strong>撮合效率</strong></td><td>高撮合价值时段的名额满足率 + 缺口补位时长</td><td>排班撮合升级 · AI 决策位一</td></tr>
+        <tr><td><strong>新模式适配周期</strong></td><td>新合作形态从立项到"排班可排、薪酬可算"的天数</td><td>合作模型管理 · 薪酬结算升级</td></tr>
+        <tr><td><strong>结算准确率</strong></td><td>跨主体结算差错笔数 / 总笔数</td><td>主体分离结算 · 员工关系升级</td></tr>
+        <tr><td><strong>合规成本</strong></td><td>仲裁赔付 + 补缴金额，按季度追踪下降</td><td>员工关系升级 · 合规数据治理</td></tr>
+        <tr><td><strong>人事注意力转移</strong></td><td>事务工时占比下降 + 策略层产出（调配优化方案数）</td><td>AI 赋能三个决策位</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="assump"><b>假设一 · 承包方用工：</b>合作小店默认按"承包方经营 + 承包方用工 + 品牌提供人事服务"设计；系统支持用工主体与结算主体分离，若实际品牌直签，改配置适配、不改架构。</div>
+    <div class="assump"><b>假设二 · 服务费计费待定：</b>确定要收、方式以后定；先做服务项登记 + 按登记金额核算，三种计费口径留扩展位。</div>
+    <div class="assump"><b>假设三 · 全成本外部供数：</b>租金、供应链、杂费由外部系统供数，本线归集测算，不自建租金与供应链系统；供数未到时缺口标注可见。</div>
+    <div class="assump"><b>假设四 · 口径待统一：</b>①非全月 96h 按自然月累计、跨店合并计算，待合规口径确认；②非全"不购买社保公积金"与"单独缴纳工伤保险"两种口径需统一后落规则包；③"没有必须拒绝员工请假的理由"的合规判断需业务与法务背书后，假期审核改造才全面铺开。</div>
+  </div>
+  <div class="closing">
+    <div class="kicker">一句话收口</div>
+    <h3>六个模块，一条依赖链，六个可算的指标，四个明面上的假设。<br>从上往下分解，从下往上支持——经营模型会继续进化，而底座不该重来。</h3>
+  </div>
+  <div class="note"><b>收尾讲稿：</b>最后落责任：六个指标每个都能算、都能追到具体模块和负责人。四个假设——尤其月 96h 口径、非全社保口径、假期合规判断——会上确认掉，对应功能即可全面铺开。收口还是双向抵近：底座不重来。</div>
+</section>
+
+</main>
+<button class="hint" id="hint">演讲者备注 <kbd>P</kbd></button>
+<script>
+(function(){
+  var links=Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function activate(id){
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id);});
+  }
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){if(entry.isIntersecting){activate(entry.target.id);}});
+    },{rootMargin:'-20% 0px -65% 0px',threshold:0});
+    sections.forEach(function(s){if(s)obs.observe(s);});
+  }
+  links.forEach(function(a){a.addEventListener('click',function(){activate(a.getAttribute('href').slice(1));});});
+  function toggleNotes(){
+    var on=document.body.classList.toggle('show-notes');
+    document.getElementById('hint').innerHTML=on?'隐藏备注 <kbd>P</kbd>':'演讲者备注 <kbd>P</kbd>';
+  }
+  document.getElementById('hint').addEventListener('click',toggleNotes);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='p'||e.key==='P'){toggleNotes();}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 <template>
   <div class="doc-screens">
     <div class="ds-label">{{ label }}</div>
-    <div class="ds-row" :class="{ single: images.length === 1, phone: mode === 'phone' }">
+    <div class="ds-row" :class="{ single: images.length === 1, phone: mode === 'phone', large: large }">
       <div v-for="(img, i) in images" :key="i" class="ds-item">
         <el-image
           :src="img.src"
@@ -34,6 +34,7 @@ const props = defineProps({
   images: { type: Array, required: true }, // [{ src, label? }]
   label: { type: String, default: '功能页面示例' },
   mode: { type: String, default: 'desktop' }, // desktop | phone（移动端截图用竖版窄图）
+  large: { type: Boolean, default: false }, // 移动端截图放大档（文字多、需要看清时用）
   height: { type: Number, default: 0 } // 不传则用默认高度（桌面 200 / 移动 400）；弹窗类截图可传大一点，避免被裁掉下半截
 })
 const imgHeight = computed(() => props.height || 0)
@@ -58,5 +59,10 @@ const srcList = computed(() => props.images.map(i => i.src))
 .ds-row.phone .ds-item { flex: 0 0 208px; max-width: 208px; }
 .ds-row.phone .ds-img { height: 400px; }
 .ds-row.phone .ds-img :deep(img) { object-fit: cover; object-position: top center; }
+/* 大图档：移动端截图文字多、需要看清时用（phoneLarge） */
+.ds-row.phone.large .ds-item { flex: 0 0 300px; max-width: 300px; }
+.ds-row.phone.large .ds-img { height: 640px; }
+.ds-row.phone.large.single .ds-item { flex: 0 0 340px; max-width: 340px; }
+.ds-row.phone.large.single .ds-img { height: 720px; }
 .ds-cap { font-size: 11.5px; color: hsl(var(--muted-foreground)); }
 </style>

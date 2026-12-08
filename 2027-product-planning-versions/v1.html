@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 产品规划 · 用排班效率撬动利润</title>
+<style>
+:root{
+  --brand:#a40035; --brand-deep:#7d0029; --brand-soft:#fbeef1;
+  --ink:#2b2321; --ink-2:#6b5e5a; --ink-3:#9a8d89;
+  --bg:#faf8f7; --card:#ffffff; --line:#ebe3e0;
+  --up:#5a7a8c; --up-soft:#eef3f6; --green:#2f7d5b; --green-soft:#eaf5ef;
+  --amber:#b5761f; --amber-soft:#fbf2e4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:246px;background:#fff;border-right:1px solid var(--line);padding:34px 0;z-index:20;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 26px 24px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;flex:none}
+.brand-txt strong{display:block;font-size:14px;font-weight:600;letter-spacing:.2px}
+.brand-txt span{display:block;font-size:11px;color:var(--ink-3);margin-top:1px}
+.nav-label{padding:0 26px;font-size:11px;color:var(--ink-3);letter-spacing:1px;margin-bottom:8px}
+.nav{overflow-y:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 26px;color:var(--ink-2);text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:.18s}
+.nav a:hover{background:var(--bg)}
+.nav a.active{color:var(--brand);border-left-color:var(--brand);background:var(--brand-soft);font-weight:600}
+.nav a .num{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ink-3);width:18px;flex:none}
+.nav a.active .num{color:var(--brand)}
+main{margin-left:246px}
+.chapter{max-width:1120px;margin:0 auto;padding:76px 64px 64px;min-height:100vh;border-bottom:1px solid var(--line)}
+.chapter:last-child{border-bottom:none}
+.ch-tag{display:inline-block;font-size:11px;letter-spacing:2px;color:var(--brand);font-weight:600;margin-bottom:14px}
+h1{font-size:clamp(34px,4.2vw,52px);line-height:1.25;font-weight:700;letter-spacing:-.5px}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.3;font-weight:700;letter-spacing:-.3px;margin-bottom:8px}
+.lead{font-size:17px;color:var(--ink-2);margin-top:18px;max-width:760px}
+.section-sub{font-size:14px;color:var(--ink-3);margin-bottom:30px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+.card h3{font-size:16px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.card p{font-size:14px;color:var(--ink-2)}
+.kicker{font-size:12px;color:var(--ink-3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.big-num{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.big-num.red{color:var(--brand)}
+.unit{font-size:16px;font-weight:500;color:var(--ink-2)}
+.pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600}
+.pill.red{background:var(--brand-soft);color:var(--brand)}
+.pill.gray{background:#f2eeec;color:var(--ink-2)}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.arrow-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.arrow{color:var(--ink-3);font-size:18px}
+.callout{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;padding:18px 22px;margin-top:24px}
+.callout strong{color:var(--brand-deep)}
+figure{margin:26px 0}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:12px;text-align:center}
+.svg-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;overflow-x:auto}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.note{display:none;margin-top:34px;background:#fffdf5;border:1px dashed #d9c98a;border-radius:12px;padding:18px 22px;font-size:13px;color:#6b5e3a}
+body.show-notes .note{display:block}
+.note b{color:#8a6d1f}
+.hint{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;font-size:12px;padding:9px 15px;border-radius:30px;z-index:30;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.15);user-select:none}
+.hint kbd{background:rgba(255,255,255,.2);border-radius:4px;padding:1px 6px;font-family:inherit;margin:0 2px}
+.cover-lead{font-size:clamp(18px,2vw,24px);color:var(--brand);font-weight:600;margin-top:26px}
+.meta-line{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);display:flex;gap:28px}
+.meta-line span{display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--ink-3);font-weight:600;letter-spacing:.5px}
+td strong{font-weight:600}
+tr:last-child td{border-bottom:none}
+.timeline{position:relative;padding-left:8px}
+.tl-item{display:grid;grid-template-columns:80px 1fr;gap:20px;padding-bottom:26px;position:relative}
+.tl-item:not(:last-child):before{content:"";position:absolute;left:39px;top:34px;bottom:0;width:1px;background:var(--line)}
+.tl-q{font-size:19px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;padding-top:2px}
+.tl-body{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.tl-body h4{font-size:15px;font-weight:600;margin-bottom:5px}
+.tl-body p{font-size:13px;color:var(--ink-2)}
+@media(max-width:900px){.sidebar{display:none}main{margin-left:0}.chapter{padding:48px 24px}.g2,.g3{grid-template-columns:1fr}}
+@media print{.sidebar,.hint{display:none}main{margin-left:0}.chapter{min-height:auto;page-break-after:always}.note{display:none}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">策</div>
+    <div class="brand-txt"><strong>2027 产品规划</strong><span>员工入职之后 · 排班/假勤/离职</span></div>
+  </div>
+  <div class="nav-label">章节目录</div>
+  <nav class="nav" id="nav">
+    <a href="#ch1" class="active"><span class="num">01</span>主张</a>
+    <a href="#ch2"><span class="num">02</span>企业目标</a>
+    <a href="#ch3"><span class="num">03</span>利润公式</a>
+    <a href="#ch4"><span class="num">04</span>边界</a>
+    <a href="#ch5"><span class="num">05</span>三个杠杆</a>
+    <a href="#ch6"><span class="num">06</span>承接 vs 主动</a>
+    <a href="#ch7"><span class="num">07</span>年度节奏</a>
+    <a href="#ch8"><span class="num">08</span>收尾</a>
+  </nav>
+</aside>
+
+<main>
+
+<!-- 01 主张 -->
+<section class="chapter" id="ch1">
+  <span class="ch-tag">01 · 主张</span>
+  <h1>用排班效率<br>撬动利润</h1>
+  <div class="cover-lead">产品线服务员工入职之后的排班 / 假勤 / 离职——在降客单价的背景下，靠效率把利润做上来。</div>
+
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 260" role="img" aria-label="以效率为支点的杠杆，撬动利润">
+      <defs><style>.lbl{font:15px system-ui,sans-serif;fill:#2b2321}.sub{font:13px system-ui,sans-serif;fill:#6b5e5a}.brd{stroke:#ebe3e0;stroke-width:1;fill:#fff}.redx{fill:#a40035}.softx{fill:#fbeef1}</style></defs>
+      <rect x="30" y="30" width="840" height="200" rx="14" fill="#faf8f7" stroke="#ebe3e0"/>
+      <!-- lever beam -->
+      <line x1="180" y1="120" x2="760" y2="88" stroke="#a40035" stroke-width="6" stroke-linecap="round"/>
+      <!-- fulcrum -->
+      <path d="M455 118 L435 168 L475 168 Z" class="redx"/>
+      <circle cx="455" cy="112" r="9" class="redx"/>
+      <!-- left load -->
+      <rect x="120" y="76" width="130" height="40" rx="10" class="brd"/>
+      <text x="185" y="100" text-anchor="middle" class="lbl">有限员工资源</text>
+      <!-- right load -->
+      <rect x="700" y="44" width="150" height="40" rx="10" class="softx" stroke="#a40035"/>
+      <text x="775" y="68" text-anchor="middle" class="lbl" style="fill:#a40035">利润</text>
+      <!-- labels -->
+      <text x="455" y="196" text-anchor="middle" class="sub">支点：效率（排班 / 假勤 / 离职）</text>
+      <text x="185" y="140" text-anchor="middle" class="sub">资源固定</text>
+    </svg>
+    <figcaption>员工资源是固定的，能被撬动的只有支点——效率</figcaption>
+  </figure>
+
+  <div class="meta-line">
+    <span><i class="dot"></i>负责人 Lacus7</span>
+    <span>版本 v0.1 · 草稿</span>
+    <span>2026-12-07</span>
+  </div>
+
+  <div class="note"><b>开场讲稿：</b>先抛出主张。今天不讲"我们做了多少功能"，讲一条因果链——公司要降客单价，但营收不能掉，钱从哪里来？答案在效率，而效率正是我们这条产品线能撬动的唯一变量。后面七章就是把这条链拆开讲清楚。</div>
+</section>
+
+<!-- 02 企业目标 -->
+<section class="chapter" id="ch2">
+  <span class="ch-tag">02 · 企业目标</span>
+  <h2>降客单价，不等于降营收</h2>
+  <p class="section-sub">先把两个目标讲透，否则后面所有动作都会做歪</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="kicker">目标 A · 客单价</div>
+      <div class="big-num red">−3.5<span class="unit">%</span></div>
+      <p style="margin-top:10px">整体客单价下降 3.5%——<strong>是"以价换量"的钩子，不是砍营收目标</strong>。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">目标 B · 床位人员配置比</div>
+      <div class="big-num">0.54 <span class="unit">→</span> <span class="red">0.6</span></div>
+      <p style="margin-top:10px">在岗推拿师 / 床位数，往上提配置。<strong>不是裁人提人效，是把在岗排满排对。</strong></p>
+    </div>
+  </div>
+
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 210" role="img" aria-label="降客单价到营收增长的传导链">
+      <defs><style>.t{font:14px system-ui,sans-serif;fill:#2b2321}.ts{font:12px system-ui,sans-serif;fill:#6b5e5a}.box{stroke:#ebe3e0;stroke-width:1;fill:#fff}.rx{fill:#fbeef1;stroke:#a40035}.ar{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#ah2)}</style>
+      <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker></defs>
+      <rect x="25" y="55" width="140" height="62" rx="10" class="box"/>
+      <text x="95" y="80" text-anchor="middle" class="t">降基线价</text><text x="95" y="99" text-anchor="middle" class="ts">引流钩子</text>
+      <line x1="168" y1="86" x2="200" y2="86" class="ar"/>
+      <rect x="203" y="55" width="140" height="62" rx="10" class="box"/>
+      <text x="273" y="80" text-anchor="middle" class="t">结构对冲</text><text x="273" y="99" text-anchor="middle" class="ts">高端占比 6%→8.6%</text>
+      <line x1="346" y1="86" x2="378" y2="86" class="ar"/>
+      <rect x="381" y="55" width="140" height="62" rx="10" class="box"/>
+      <text x="451" y="80" text-anchor="middle" class="t">技法溢价</text><text x="451" y="99" text-anchor="middle" class="ts">好师傅单价更高</text>
+      <line x1="524" y1="86" x2="556" y2="86" class="ar"/>
+      <rect x="559" y="55" width="140" height="62" rx="10" class="box"/>
+      <text x="629" y="80" text-anchor="middle" class="t">客单价拉回</text><text x="629" y="99" text-anchor="middle" class="ts">实际价反超</text>
+      <line x1="702" y1="86" x2="734" y2="86" class="ar"/>
+      <rect x="737" y="55" width="140" height="62" rx="10" class="rx"/>
+      <text x="807" y="80" text-anchor="middle" class="t" style="fill:#a40035">单量涨·营收涨</text><text x="807" y="99" text-anchor="middle" class="ts">做平或做涨</text>
+      <text x="450" y="160" text-anchor="middle" class="ts">降的是基线价 · 拉回靠结构 · 增长靠单量</text>
+    </svg>
+    <figcaption>客单价的"降"是手段，"营收持平或上涨"才是目标</figcaption>
+  </figure>
+
+  <div class="callout"><strong>口径提醒：</strong>业务正在梳理的五步草稿图（客群→店型→价位→项目→师傅）只代表拆解思路，是业务描述词、不是已定事实。我们取它的"把配多少人换成配什么能力"这一层意思。</div>
+
+  <div class="note"><b>讲稿：</b>这两个目标看起来矛盾，其实是配套动作。降客单价是主动让利换客流，真正要保证的是营收不掉。营收怎么补？靠高端项目占比提升、好师傅的技法溢价把客单价拉回来，再靠单量做大。所以"量"是关键——而量正是排班效率决定的。</div>
+</section>
+
+<!-- 03 利润公式 -->
+<section class="chapter" id="ch3">
+  <span class="ch-tag">03 · 利润公式</span>
+  <h2>效率，是我们唯一能撬动的乘数</h2>
+  <p class="section-sub">四个变量里，三个不归我们，只有一个归我们</p>
+
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 300" role="img" aria-label="利润公式的四变量拆解">
+      <defs><style>.fm{font:22px system-ui,sans-serif;fill:#2b2321;font-weight:600}.t{font:14px system-ui,sans-serif;fill:#2b2321}.ts{font:12px system-ui,sans-serif;fill:#6b5e5a}.box{stroke:#ebe3e0;stroke-width:1;fill:#fff}.hot{fill:#fbeef1;stroke:#a40035;stroke-width:1.5}.sub{font:12px system-ui,sans-serif;fill:#a40035;font-weight:600}</style></defs>
+      <rect x="30" y="24" width="840" height="66" rx="12" fill="#2b2321"/>
+      <text x="450" y="65" text-anchor="middle" class="fm" style="fill:#fff">利润 =（客单价 × 订单数 − 订单×提成 − 固定成本）× 效率</text>
+
+      <rect x="30" y="118" width="195" height="118" rx="10" class="box"/>
+      <text x="127" y="146" text-anchor="middle" class="t">客单价</text>
+      <text x="127" y="172" text-anchor="middle" class="ts">业务定价</text>
+      <text x="127" y="200" text-anchor="middle" class="ts">不归我们</text>
+
+      <rect x="245" y="118" width="195" height="118" rx="10" class="box"/>
+      <text x="342" y="146" text-anchor="middle" class="t">订单 × 提成</text>
+      <text x="342" y="172" text-anchor="middle" class="ts">薪酬规则</text>
+      <text x="342" y="200" text-anchor="middle" class="ts">不归我们</text>
+
+      <rect x="460" y="118" width="195" height="118" rx="10" class="box"/>
+      <text x="557" y="146" text-anchor="middle" class="t">固定成本</text>
+      <text x="557" y="172" text-anchor="middle" class="ts">租金 · 消耗品</text>
+      <text x="557" y="200" text-anchor="middle" class="ts">刚性 · 单量摊薄</text>
+
+      <rect x="675" y="118" width="195" height="118" rx="10" class="hot"/>
+      <text x="772" y="146" text-anchor="middle" class="t" style="fill:#a40035">效率</text>
+      <text x="772" y="172" text-anchor="middle" class="sub">我们的杠杆</text>
+      <text x="772" y="200" text-anchor="middle" class="sub">排班/假勤/离职</text>
+
+      <text x="450" y="272" text-anchor="middle" class="ts">固定成本是刚性的——单量越大摊得越薄，效率杠杆比预想更大</text>
+    </svg>
+    <figcaption>客单价、提成、固定成本都不是我们的抓手，效率是</figcaption>
+  </figure>
+
+  <div class="grid g3">
+    <div class="card"><h3>收入侧</h3><p>客单价 × 订单数。客单价不归我们，但<strong>订单数</strong>受排班影响。</p></div>
+    <div class="card"><h3>成本侧</h3><p>订单×提成 + 固定成本。提成规则不归我们，固定成本刚性——<strong>只能靠单量摊薄</strong>。</p></div>
+    <div class="card" style="border-color:var(--brand)"><h3>效率侧 <span class="pill red">我们</span></h3><p>有限员工资源分配到撮合价值最高的时段 × 门店，这就是排班 / 假勤 / 离职。</p></div>
+  </div>
+
+  <div class="note"><b>讲稿：</b>这是全场最关键的一页。把利润拆成四个变量，前三个——客单价、提成、固定成本——要么归业务定价，要么归薪酬，要么是刚性的，我们都碰不了。唯一能被产品线撬动的是效率。更妙的是固定成本刚性：单量越大，租金消耗品摊得越薄，所以效率的作用比公式看起来还大。</div>
+</section>
+
+<!-- 04 边界 -->
+<section class="chapter" id="ch4">
+  <span class="ch-tag">04 · 边界</span>
+  <h2>我们不造单价，只消费单价</h2>
+  <p class="section-sub">把责任范围钉死，避免越界，也避免漏接</p>
+
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 250" role="img" aria-label="从招聘认证到利润的完整价值链与边界">
+      <defs><style>.t{font:14px system-ui,sans-serif;fill:#2b2321}.ts{font:12px system-ui,sans-serif;fill:#6b5e5a}.box{stroke:#dfe6ea;stroke-width:1;fill:#eef3f6}.hot{fill:#fbeef1;stroke:#a40035;stroke-width:1.5}.ar{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#ah4)}.bnd{stroke:#a40035;stroke-width:1.4;stroke-dasharray:5 4;fill:none}</style>
+      <marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker></defs>
+      <!-- upstream band -->
+      <rect x="20" y="24" width="470" height="150" rx="14" fill="#f5f8fa" stroke="#dfe6ea"/>
+      <text x="40" y="48" font-size="12" fill="#5a7a8c" font-weight="600">上游 · 招聘认证（边界到此为止）</text>
+      <rect x="38" y="66" width="130" height="52" rx="9" class="box"/>
+      <text x="103" y="96" text-anchor="middle" class="t">招聘·认证</text>
+      <line x1="171" y1="92" x2="195" y2="92" class="ar"/>
+      <rect x="198" y="66" width="130" height="52" rx="9" class="box"/>
+      <text x="263" y="88" text-anchor="middle" class="t">技法×等级</text><text x="263" y="106" text-anchor="middle" class="ts">认证的产出</text>
+      <line x1="331" y1="92" x2="355" y2="92" class="ar"/>
+      <rect x="358" y="66" width="120" height="52" rx="9" class="box"/>
+      <text x="418" y="88" text-anchor="middle" class="t">服务单价</text><text x="418" y="106" text-anchor="middle" class="ts">等级的直接结果</text>
+
+      <!-- boundary line -->
+      <line x1="510" y1="14" x2="510" y2="190" class="bnd"/>
+      <text x="510" y="205" text-anchor="middle" font-size="12" fill="#a40035" font-weight="600">消费边界</text>
+
+      <!-- our line -->
+      <rect x="528" y="24" width="352" height="150" rx="14" fill="#fdf6f8" stroke="#f0d6de"/>
+      <text x="548" y="48" font-size="12" fill="#a40035" font-weight="600">本产品线 · 消费单价</text>
+      <rect x="546" y="66" width="150" height="52" rx="9" class="hot"/>
+      <text x="621" y="88" text-anchor="middle" class="t" style="fill:#a40035">排班/假勤/离职</text><text x="621" y="106" text-anchor="middle" class="ts">用单价算撮合价值</text>
+      <line x1="699" y1="92" x2="723" y2="92" class="ar"/>
+      <rect x="726" y="66" width="136" height="52" rx="9" class="hot"/>
+      <text x="794" y="88" text-anchor="middle" class="t" style="fill:#a40035">效率 → 利润</text><text x="794" y="106" text-anchor="middle" class="ts">把人排到高价值处</text>
+      <text x="450" y="238" text-anchor="middle" class="ts">招聘认证定单价 → 单价定价值 → 我们提效率 → 效率撬利润</text>
+    </svg>
+    <figcaption>上游产出单价，我们消费单价；认证不是我们的事，把人排好才是</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card"><h3><span class="pill gray">上游</span> 招聘 / 认证</h3><p>边界是"提供和认证"。员工具备什么技法、什么等级，是认证的产出；等级的直接结果就是员工服务单价。<strong>到此为止。</strong></p></div>
+    <div class="card" style="border-color:var(--brand)"><h3><span class="pill red">本线</span> 排班 / 假勤 / 离职</h3><p>拿着单价去算每个时段、每家门店的撮合价值，把有限的人排到最可能成单的地方。<strong>不造单价。</strong></p></div>
+  </div>
+
+  <div class="note"><b>讲稿：</b>这条边界必须划清，否则会被问"你们是不是要做招聘"。答案是不做。招聘负责把人招进来、认证出他有什么技法什么等级，等级直接决定服务单价。我们这条线拿这个单价当输入，去排班、管假勤、管离职。我们是单价的消费方，不是生产方。划清这条线，也防止我们自己漏接"把人排好"这个真正的责任。</div>
+</section>
+
+<!-- 05 三个杠杆 -->
+<section class="chapter" id="ch5">
+  <span class="ch-tag">05 · 三个杠杆</span>
+  <h2>三块业务，同一个指向：效率</h2>
+  <p class="section-sub">排班 / 假勤 / 离职，各自撬动效率的一个面</p>
+
+  <div class="grid g3">
+    <div class="card" style="border-top:4px solid var(--brand)">
+      <span class="pill red">杠杆一</span>
+      <h3 style="margin-top:12px">排班</h3>
+      <p><strong>做什么：</strong>用单价算撮合价值，把高能力的人排到高峰时段、高价项目。</p>
+      <p style="margin-top:10px"><strong>撬什么：</strong>订单数（高成单时段）+ 客单价结构（高价货配好师傅）。</p>
+      <p style="margin-top:10px"><strong>主场：</strong>排班策略 v5 的规则快照与简单编排。</p>
+    </div>
+    <div class="card" style="border-top:4px solid var(--brand)">
+      <span class="pill red">杠杆二</span>
+      <h3 style="margin-top:12px">假勤</h3>
+      <p><strong>做什么：</strong>床位人员配置比从 0.54 提到 0.6，把有限的人排满排对。</p>
+      <p style="margin-top:10px"><strong>撬什么：</strong>在岗供给——人多不一定有用，在岗且在对的时段才有用。</p>
+      <p style="margin-top:10px"><strong>主场：</strong>出勤方案与排班联动，减少空岗错岗。</p>
+    </div>
+    <div class="card" style="border-top:4px solid var(--brand)">
+      <span class="pill red">杠杆三</span>
+      <h3 style="margin-top:12px">离职</h3>
+      <p><strong>做什么：</strong>资源池稳定与补充，减少关键岗位缺口对排班的冲击。</p>
+      <p style="margin-top:10px"><strong>撬什么：</strong>供给的稳定性——离职处理越快，缺口期越短，效率损失越小。</p>
+      <p style="margin-top:10px"><strong>主场：</strong>离职流程与次月补偿金链路的顺畅。</p>
+    </div>
+  </div>
+
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 200" role="img" aria-label="三个杠杆汇入效率">
+      <defs><style>.t{font:14px system-ui,sans-serif;fill:#2b2321}.ts{font:12px system-ui,sans-serif;fill:#6b5e5a}.hot{fill:#fbeef1;stroke:#a40035}.ar{stroke:#a40035;stroke-width:1.8;fill:none;marker-end:url(#ah5)}</style>
+      <marker id="ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#a40035" stroke-width="1.8"/></marker></defs>
+      <rect x="60" y="40" width="160" height="48" rx="10" class="hot"/><text x="140" y="69" text-anchor="middle" class="t" style="fill:#a40035">排班 · 配对时段</text>
+      <rect x="60" y="100" width="160" height="48" rx="10" class="hot"/><text x="140" y="129" text-anchor="middle" class="t" style="fill:#a40035">假勤 · 排满在岗</text>
+      <rect x="60" y="160" width="160" height="48" rx="10" class="hot"/><text x="140" y="189" text-anchor="middle" class="t" style="fill:#a40035">离职 · 稳定供给</text>
+      <line x1="222" y1="64" x2="400" y2="100" class="ar"/>
+      <line x1="222" y1="124" x2="400" y2="124" class="ar"/>
+      <line x1="222" y1="184" x2="400" y2="148" class="ar"/>
+      <rect x="410" y="82" width="150" height="84" rx="12" fill="#a40035"/>
+      <text x="485" y="118" text-anchor="middle" font-size="20" fill="#fff" font-weight="700">效率</text>
+      <text x="485" y="142" text-anchor="middle" font-size="12" fill="#fbeef1">唯一乘数</text>
+      <line x1="562" y1="124" x2="620" y2="124" class="ar"/>
+      <rect x="628" y="90" width="200" height="68" rx="12" fill="#2b2321"/>
+      <text x="728" y="119" text-anchor="middle" font-size="16" fill="#fff" font-weight="600">利润</text>
+      <text x="728" y="141" text-anchor="middle" font-size="12" fill="#c9bfbc">收入涨 + 成本摊薄</text>
+    </svg>
+    <figcaption>三块业务是同一个效率杠杆的三个作用面</figcaption>
+  </figure>
+
+  <div class="note"><b>讲稿：</b>这三块不是三个独立项目，是同一个杠杆的三个作用面。排班负责把人对到时段和货上，假勤负责把在岗排满，离职负责让供给稳定。三个一起用力，效率这个乘数才会真正起来。注意离职的价值不是"办手续快"，是"缩短缺口期、减少效率损失"。</div>
+</section>
+
+<!-- 06 承接 vs 主动 -->
+<section class="chapter" id="ch6">
+  <span class="ch-tag">06 · 承接 vs 主动</span>
+  <h2>承接业务目标，也补业务没提的闭环</h2>
+  <p class="section-sub">产品部门不能只当传声筒——有些事业务不会提，但没人做闭环就转不起来</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="kicker">承接 · 业务要什么我们做什么</div>
+      <table>
+        <tr><th>动作</th><th>支撑的目标</th></tr>
+        <tr><td><strong>排班配对</strong></td><td>把人排到高价值时段门店 → 单量、营收</td></tr>
+        <tr><td><strong>假勤提配</strong></td><td>在岗配置 0.54→0.6 → 服务覆盖</td></tr>
+        <tr><td><strong>单价消费</strong></td><td>用技法等级定价做排班决策 → 客单价结构</td></tr>
+      </table>
+    </div>
+    <div class="card" style="border-color:var(--brand)">
+      <div class="kicker" style="color:var(--brand)">主动 · 业务没提但闭环需要</div>
+      <table>
+        <tr><th>补位</th><th>为什么必须做</th></tr>
+        <tr><td><strong>技法等级数据落地</strong></td><td>认证给了，但排班怎么用起来——不落地单价就是空中楼阁</td></tr>
+        <tr><td><strong>收益可见化</strong></td><td>让员工看见"能力→单价→收入"，这是运营拉动的开关</td></tr>
+        <tr><td><strong>闭环回流</strong></td><td>能力覆盖变化反馈到下一轮排班优化，持续优化匹配度</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 170" role="img" aria-label="从认证到效率再到回流的闭环">
+      <defs><style>.t{font:13px system-ui,sans-serif;fill:#2b2321}.ar{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#ah6)}.ar2{stroke:#a40035;stroke-width:1.8;fill:none;marker-end:url(#ah6)}.box{stroke:#ebe3e0;fill:#fff}.hot{fill:#fbeef1;stroke:#a40035}</style>
+      <marker id="ah6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+      <rect x="40" y="55" width="150" height="56" rx="10" class="box"/><text x="115" y="87" text-anchor="middle" class="t">认证定单价</text>
+      <line x1="193" y1="83" x2="225" y2="83" class="ar"/>
+      <rect x="228" y="55" width="150" height="56" rx="10" class="box"/><text x="303" y="87" text-anchor="middle" class="t">单价定价值</text>
+      <line x1="381" y1="83" x2="413" y2="83" class="ar"/>
+      <rect x="416" y="55" width="150" height="56" rx="10" class="hot"/><text x="491" y="87" text-anchor="middle" class="t" style="fill:#a40035">排班提效率</text>
+      <line x1="569" y1="83" x2="601" y2="83" class="ar"/>
+      <rect x="604" y="55" width="150" height="56" rx="10" class="hot"/><text x="679" y="87" text-anchor="middle" class="t" style="fill:#a40035">收益可见</text>
+      <path d="M679 113 L679 140 L115 140 L115 113" class="ar2"/>
+      <text x="397" y="158" text-anchor="middle" font-size="12" fill="#a40035">员工主动覆盖更有利的服务能力 → 回流优化单价与排班</text>
+    </svg>
+    <figcaption>主动补位的是那条回流线，它让"持续优化"真正成立</figcaption>
+  </figure>
+
+  <div class="note"><b>讲稿：</b>这一页回答"产品部门的价值在哪"。左边是承接——业务要什么我们做什么，这是本分。右边是主动——有些事业务不会提，比如让员工看见能力能换钱、把能力变化回流到下一轮排班。这些没人做，闭环就断了，持续优化就是空话。产品部门要主动补的，正是这条回流线。</div>
+</section>
+
+<!-- 07 年度节奏 -->
+<section class="chapter" id="ch7">
+  <span class="ch-tag">07 · 年度节奏</span>
+  <h2>一年四步，把效率杠杆立起来</h2>
+  <p class="section-sub">按收窄后的口径重排 · 是节奏，不是严格排期</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-q">Q1</div>
+      <div class="tl-body"><h4>排班 · 能力×时段规则落地 <span class="pill red">主推</span></h4><p>把技法等级转成撮合价值，让"什么人排什么时段什么货"成为可配置规则；排班策略 v5 门店试点验证"简单"这个卖点。</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-q">Q2</div>
+      <div class="tl-body"><h4>假勤 · 在岗配置 0.54→0.6 专项</h4><p>出勤方案与排班联动，把在岗配置提上去；减少空岗错岗，让有限的人真正排满排对。</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-q">Q3</div>
+      <div class="tl-body"><h4>离职 · 资源池稳定与补充</h4><p>离职流程与次月补偿金链路贯通，缩短关键岗位缺口期，降低对排班效率的冲击。</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-q">Q4</div>
+      <div class="tl-body"><h4>闭环 · 收益可见 + 回流优化 <span class="pill amber">主动补位</span></h4><p>让员工看见"能力→单价→收入"，把能力覆盖变化回流到下一轮排班优化，闭环成型。</p></div>
+    </div>
+  </div>
+
+  <div class="note"><b>讲稿：</b>这是节奏不是排期。一季度先把排班的能力×时段规则立起来，这是主线；二季度攻在岗配置；三季度补离职链路；四季度做闭环。前三个季度是承接，四季度是产品主动补位的部分。到年底，整个效率飞轮就算转起来了。</div>
+</section>
+
+<!-- 08 收尾 -->
+<section class="chapter" id="ch8">
+  <span class="ch-tag">08 · 收尾</span>
+  <h2>一句话收束</h2>
+
+  <figure class="svg-wrap" style="border:none;background:var(--brand);padding:56px 48px">
+    <svg viewBox="0 0 820 180" role="img" aria-label="价值锚点">
+      <text x="410" y="60" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">降客单价的背景下，</text>
+      <text x="410" y="104" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">把有限的人排到撮合价值最高的地方。</text>
+      <text x="410" y="148" text-anchor="middle" font-size="18" fill="#f3c9d6">靠单量和摊薄固定成本，把利润做上来。</text>
+    </svg>
+  </figure>
+
+  <div class="grid g3" style="margin-top:30px">
+    <div class="card"><div class="kicker">企业目标</div><p>客单价 −3.5%、床位配置比 0.6</p></div>
+    <div class="card"><div class="kicker">我们的杠杆</div><p>效率 = 排班 / 假勤 / 离职</p></div>
+    <div class="card" style="border-color:var(--brand)"><div class="kicker" style="color:var(--brand)">价值锚点</div><p><strong>用效率把利润做上来</strong></p></div>
+  </div>
+
+  <div class="meta-line">
+    <span><i class="dot"></i>负责人 Lacus7</span>
+    <span>版本 v0.1 · 草稿</span>
+    <span>2026-12-07</span>
+  </div>
+
+  <div class="note"><b>收尾讲稿：</b>回到开头那句话。公司降客单价不是要降营收，是要用价格换规模。规模能不能换到利润，取决于我们把有限的人排得有多准。这就是我们这条产品线的全部价值——用排班效率撬动利润。请各位对这条因果链拍砖，哪里不对，我们改。</div>
+</section>
+
+</main>
+
+<div class="hint" id="hint">按 <kbd>P</kbd> 显示演讲备注</div>
+
+<script>
+// 演讲备注切换
+document.addEventListener('keydown',function(e){
+  if(e.key==='p'||e.key==='P'){
+    document.body.classList.toggle('show-notes');
+    var on=document.body.classList.contains('show-notes');
+    document.getElementById('hint').innerHTML=on?'按 <kbd>P</kbd> 隐藏演讲备注':'按 <kbd>P</kbd> 显示演讲备注';
+  }
+});
+document.getElementById('hint').addEventListener('click',function(){
+  document.body.classList.toggle('show-notes');
+  var on=document.body.classList.contains('show-notes');
+  this.innerHTML=on?'按 <kbd>P</kbd> 隐藏演讲备注':'按 <kbd>P</kbd> 显示演讲备注';
+});
+// 章节滚动高亮
+var links=[].slice.call(document.querySelectorAll('#nav a'));
+var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+var obs=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){
+      var idx=secs.indexOf(en.target);
+      links.forEach(function(a,i){a.classList.toggle('active',i===idx)});
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px',threshold:0});
+secs.forEach(function(s){if(s)obs.observe(s)});
+</script>
+</body>
+</html>

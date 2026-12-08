@@ -12,6 +12,8 @@ import { orchChapters, orchFeatureChapters } from '../docs/orchestrationChapters
 import { parttimeChapters, parttimeFeatureChapters } from '../docs/parttimeChapters.js'
 import { generalParamChapters, generalParamFeatureChapters } from '../docs/generalParamChapters.js'
 import { hrScheduleChapters, hrScheduleFeatureChapters } from '../docs/hrScheduleChapters.js'
+import { hrServiceAgentChapters, hrServiceAgentFeatureChapters } from '../docs/hrServiceAgentChapters.js'
+import { policyRepoChapters, policyRepoFeatureChapters } from '../docs/policyRepoChapters.js'
 import { salaryAgentChapters, salaryAgentFeatureChapters, salaryAgentAppendixChapters } from '../docs/salaryAgentChapters.js'
 
 // Vite 编译时把所有章节 SFC 转成静态映射（SSR 也能解析）
@@ -20,6 +22,14 @@ const leaveReformChapterModules = import.meta.glob('../views/leave-reform-guide/
 const parttimeChapterModules = {
   ...import.meta.glob('../views/parttime-account-manager/*.vue'),
   ...import.meta.glob('../views/parttime-account-manager/sections/*.vue')
+}
+const hrServiceAgentChapterModules = {
+  ...import.meta.glob('../views/hr-service-agent/*.vue'),
+  ...import.meta.glob('../views/hr-service-agent/sections/*.vue')
+}
+const policyRepoChapterModules = {
+  ...import.meta.glob('../views/policy-repo/*.vue'),
+  ...import.meta.glob('../views/policy-repo/sections/*.vue')
 }
 const resignChapterModules = {
   ...import.meta.glob('../views/resign-flow-guide/*.vue'),
@@ -852,7 +862,15 @@ export const routes = [
         name: 'salary-agent-tickets',
         component: () => import('../views/SalaryTicketList.vue'),
         meta: {
-          title: '薪酬工单列表'
+          title: '事务工单'
+        }
+      },
+      {
+        path: 'policy-repo-maintain',
+        name: 'policy-repo-maintain',
+        component: () => import('../views/PolicyRepoList.vue'),
+        meta: {
+          title: '政策资料仓库'
         }
       }
     ]
@@ -895,7 +913,15 @@ export const routes = [
     name: 'mobile-salary-agent-hr',
     component: () => import('../views/mobile-salary-agent/HrTickets.vue'),
     meta: {
-      title: '薪酬工单处理（人事）'
+      title: '人事事务处理（人事）'
+    }
+  },
+  {
+    path: '/mobile-salary-agent/hr-chat',
+    name: 'mobile-salary-agent-hr-chat',
+    component: () => import('../views/mobile-salary-agent/HrChat.vue'),
+    meta: {
+      title: '工单沟通（人事）'
     }
   },
   {
@@ -1460,6 +1486,44 @@ export const routes = [
         name: ch.routeName,
         component: hrScheduleChapterModules[`../views/hr-schedule/${ch.file}`],
         meta: { title: `排班策略 / 六、功能详细说明 / ${ch.no} ${ch.title}` }
+      })),
+      // 人事服务 Agent2：索引 + 七章 + 6.1–6.10
+      {
+        path: 'hr-service-agent',
+        name: 'doc-hr-service-agent-index',
+        component: () => import('../views/hr-service-agent/HrServiceAgentGuide.vue'),
+        meta: { title: '人事服务 Agent2 / 产品需求说明' }
+      },
+      ...hrServiceAgentChapters.map(ch => ({
+        path: `hr-service-agent/${ch.id}`,
+        name: ch.routeName,
+        component: hrServiceAgentChapterModules[`../views/hr-service-agent/${ch.file}`],
+        meta: { title: `人事服务 Agent2 / ${ch.order}、${ch.title}` }
+      })),
+      ...hrServiceAgentFeatureChapters.map(ch => ({
+        path: `hr-service-agent/${ch.id}`,
+        name: ch.routeName,
+        component: hrServiceAgentChapterModules[`../views/hr-service-agent/${ch.file}`],
+        meta: { title: `人事服务 Agent2 / 六、功能详细说明 / ${ch.no} ${ch.title}` }
+      })),
+      // 政策资料仓库：通用支撑侧功能，独立文档 + Web 维护原型
+      {
+        path: 'policy-repo',
+        name: 'doc-policy-repo-index',
+        component: () => import('../views/policy-repo/PolicyRepoGuide.vue'),
+        meta: { title: '政策资料仓库 / 产品需求说明' }
+      },
+      ...policyRepoChapters.map(ch => ({
+        path: `policy-repo/${ch.id}`,
+        name: ch.routeName,
+        component: policyRepoChapterModules[`../views/policy-repo/${ch.file}`],
+        meta: { title: `政策资料仓库 / ${ch.order}、${ch.title}` }
+      })),
+      ...policyRepoFeatureChapters.map(ch => ({
+        path: `policy-repo/${ch.id}`,
+        name: ch.routeName,
+        component: policyRepoChapterModules[`../views/policy-repo/${ch.file}`],
+        meta: { title: `政策资料仓库 / 六、功能详细说明 / ${ch.no} ${ch.title}` }
       }))
     ]
   },

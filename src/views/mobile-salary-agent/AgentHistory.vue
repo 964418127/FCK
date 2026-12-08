@@ -1,5 +1,5 @@
 <!--
-  移动端 · 薪酬咨询助手（员工侧 · 历史对话）
+  移动端 · 人事服务（员工侧 · 历史对话）
   这里全部是「已结束」的咨询（进行中的就是当前对话，不进历史）。
   点一条 = 查看当时的记录（只读）；要继续，到对话页底部功能区点「继续对话」更新状态。
   时间推进控件是演示辅具，仅在 ?dev=1 时出现，正常员工侧不露。
@@ -15,13 +15,13 @@
     <div class="content-container">
       <div class="rule-card">
         <p class="rc-title">已结束的咨询</p>
-        <p>这里只保留已结束的咨询。无工单的咨询 24 小时后结束；有工单的咨询在工单结案后保留 24 小时。点开可查看当时记录，需要继续时在对话页点「继续对话」。</p>
+        <p>这里只保留已结束的咨询。咨询超过 30 分钟没有新对话会自动结束；有工单的咨询在人事答复后保留 30 分钟。点开可查看当时记录，需要继续时在对话页点「继续对话」。</p>
       </div>
 
-      <!-- 演示辅具：仅 ?dev=1 出现，用于推进时间展示 24h 自动结束 -->
+      <!-- 演示辅具：仅 ?dev=1 出现，用于推进时间展示 30 分钟无对话自动结束 -->
       <div v-if="showDev" class="demo-bar">
         <span class="db-label">演示时间 {{ demoNow }}</span>
-        <button class="db-btn" @click="advanceDemoHours(24)">+24 小时</button>
+        <button class="db-btn" @click="advanceDemoMinutes(30)">+30 分钟</button>
         <button class="db-btn ghost" @click="resetDemoTime">恢复</button>
       </div>
 
@@ -33,7 +33,7 @@
 
       <div v-if="!historySessions.length" class="empty-card">
         <p>还没有已结束的咨询。</p>
-        <p class="empty-sub">咨询结束 24 小时后，记录会出现在这里。</p>
+        <p class="empty-sub">咨询结束后，记录会出现在这里。</p>
       </div>
 
       <button v-for="s in historySessions" :key="s.id" class="session-card" @click="openSession(s)">
@@ -60,7 +60,7 @@
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
-import { historySessions, demoNow, advanceDemoHours, resetDemoTime, loadSession } from '../../mock/salaryAgentTicketsStore.js'
+import { historySessions, demoNow, advanceDemoMinutes, resetDemoTime, loadSession } from '../../mock/salaryAgentTicketsStore.js'
 
 const router = useRouter()
 const route = useRoute()

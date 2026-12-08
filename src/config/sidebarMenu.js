@@ -184,10 +184,11 @@ export const sidebarMenu = [
 
   {
     index: 'salary-agent',
-    label: '薪酬咨询助手',
+    label: '人事服务',
     icon: Reading,
     children: [
-      { index: 'salary-agent-tickets', label: '薪酬工单列表', icon: Tickets }
+      { index: 'salary-agent-tickets', label: '事务工单', icon: Tickets },
+      { index: 'policy-repo-maintain', label: '政策资料仓库', icon: Reading }
     ]
   },
 

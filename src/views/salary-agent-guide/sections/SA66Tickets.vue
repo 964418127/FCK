@@ -41,7 +41,11 @@
           </tr>
           <tr>
             <td><strong>IM 一致性</strong></td>
-            <td>员工绕道 IM 找人事的，拦截口径与助手一致：回到【薪酬咨询助手】完成复核，由助手判断是否转人工（6.5）—— 两条通道口径不一，员工会拿 IM 当后门</td>
+            <td>员工绕道 IM 找人事的，拦截口径与助手一致：回到【人事服务】完成分流（6.5）—— 两条通道口径不一，员工会拿 IM 当后门</td>
+          </tr>
+          <tr>
+            <td><strong>与事务单的边界</strong></td>
+            <td>事务单（6.5）承接薪酬域外与围墙外事项，不限次、不走本闸门、不占本额度；已发放工资的争议只走本节工单，不借事务单绕开取证复核</td>
           </tr>
         </tbody>
       </table>
@@ -176,6 +180,7 @@
         <h2>工单流转与人事处理</h2>
         <DocCopyButton section-id="sa-66-flow" />
       </div>
+      <div class="func-entry"><strong>功能入口：</strong>移动端 → 人事 → <strong>人事事务处理</strong>（办单）；员工侧 → 人事服务 → <strong>我的事项与工单</strong>（查看）</div>
       <p class="doc-p">
         工单成立后进入人事侧流程。预核查卡在人事之前，让人事收到的不是情绪，而是已经复核过一遍的争议包。
       </p>
@@ -197,20 +202,35 @@
           </tr>
           <tr>
             <td><strong>人事移动端入口</strong></td>
-            <td>人事在移动端有工单事件处理入口：按优先级队列排列，点进去是三件套 —— 员工主张与证据 / Agent 预核查报告 / 处理动作。
-                人事不能盲审：报告先看，答复再写</td>
+            <td>人事在移动端有「人事事务处理」入口：五类场景统一队列，搜索（工号 / 姓名）+ 分类筛选（五类）+ 状态筛选（待处理 / 处理中 / 已结案）三者叠加；按大类主题分组（调班顶班 → 请假 → 离职 → 薪酬，特殊联系单列），薪酬组内再按 P1–P3。点进去是工单详情：员工主张与证据 / Agent 预核查报告 / 处理动作。人事不能盲审：报告先看，处理再动</td>
           </tr>
           <tr>
-            <td><strong>PC 端工单列表</strong></td>
-            <td>全量工单数据列表（状态 / 岗位 / 优先级 / 预核查结论 / 结案率），供人事管理者管单 —— 移动端办单、PC 端管单</td>
+            <td><strong>接受咨询（原「接单」）</strong></td>
+            <td>待处理工单的动作是<strong>「接受咨询并开始处理」</strong>，不用「接单」措辞 —— 这是接受一次咨询，不是抢一个单子。接受后工单转「处理中」、沟通通道开启</td>
           </tr>
           <tr>
-            <td><strong>一次答复即结案</strong></td>
-            <td>人事答复后本单完结；员工仍不服的走次月新工单（受额度约束）—— 不允许一个工单拉扯一个月</td>
+            <td><strong>工单详情与聊天分离</strong></td>
+            <td>工单详情<strong>不内嵌聊天输入框</strong>：只展示事项内容、处理依据与沟通概况（最后一条消息 + 消息条数），另给「进入沟通」入口。点进去是独立的 IM 聊天页 —— 详情页是「看材料的地方」，聊天页是「对话的地方」，两者不混在一起</td>
+          </tr>
+          <tr>
+            <td><strong>聊天页规则</strong></td>
+            <td>顶部常驻事由标题与员工信息，下方一条边界提示「本通道仅就这件事沟通，其他问题请另提」；消息按双方左右分布；工单关闭后通道转只读。通道 scoped，只聊本单事由（5.3）</td>
+          </tr>
+          <tr>
+            <td><strong>关闭与自动关闭</strong></td>
+            <td>人事可随时<strong>手动关闭</strong>；或点「标记处理完成」，从标记时刻起 <strong>24 小时自动关闭</strong>。关闭即本单收口，员工仍不服的走次月新工单</td>
+          </tr>
+          <tr>
+            <td><strong>PC 端列表</strong></td>
+            <td>全量事项与工单列表（场景 / 状态 / 优先级 / 事项摘要），支持按场景、状态、月份、员工筛选，供人事管理者查单与对账。定位是「管单」不是「办单」：<strong>操作在移动端</strong>，PC 端只读不办理</td>
+          </tr>
+          <tr>
+            <td><strong>次月新工单</strong></td>
+            <td>通道关闭后员工仍不服的走次月新工单（受额度约束）—— 月度 2 次按「成单」计，不按通道内回复轮次计，不允许一张工单无限挂着</td>
           </tr>
           <tr>
             <td><strong>结案后保留</strong></td>
-            <td>工单结案起，对应咨询会话保留 24 小时后自动结束（会话规则见 6.5）</td>
+            <td>工单结案起，对应咨询会话保留 30 分钟后自动结束（会话规则见 6.5）</td>
           </tr>
         </tbody>
       </table>
@@ -218,37 +238,66 @@
         <strong>额度耗尽的兜底：</strong>当月 2 次用完仍不服的，当月只能继续与助手求证、不能升级，次数自然月重置 ——
         不出现策略死路。涉及工资条系统性错误的群体性疑问，走人事侧主动兜底：人事主动联系员工的通道始终开放（6.5）。
       </div>
-    </div>
 
-    <div id="sa-66-bounds" class="section">
-      <div class="section-header">
-        <h2>边界与禁区</h2>
-        <DocCopyButton section-id="sa-66-bounds" />
-      </div>
-      <table class="data-table">
-        <thead>
-          <tr><th style="width: 200px;">条目</th><th>口径</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>常乐豆类疑问不开放工单升级</strong></td>
-            <td>账户级三数是最高围墙（劳动纠纷 + 去明细化背景，6.2 / 6.3）：员工连三数都不服、要工单升级的，
-                人事介入反而要暴露明细才能答复 —— 常乐豆类疑问维持 L3 账户级封顶，不进工单链路</td>
-          </tr>
-          <tr>
-            <td><strong>Agent 不裁规则</strong></td>
-            <td>复核发现真偏差的，工单如实流转；规则本身的解释权与调整权在人事与薪酬侧，Agent 的预核查只还原计算、不裁定规则是否合理</td>
-          </tr>
-          <tr>
-            <td><strong>不承诺处理时限</strong></td>
-            <td>成单话术与工单页都不承诺人事答复时限，避免把 SLA 写进员工预期</td>
-          </tr>
-          <tr>
-            <td><strong>定时批次与人事手动加班次不进本链路</strong></td>
-            <td>薪酬工单链路只承接「对已发放工资条的争议」；未发放月份、试算类疑问没有工单资格（本月预估露出见 6.1）</td>
-          </tr>
-        </tbody>
-      </table>
+      <h3 id="sa-66-1" style="margin-top:24px;">6.6.1 人事侧队列：一屏看完，点格子即筛</h3>
+      <p class="doc-p">
+        队列顶部是<strong>指标看板</strong>——全部 / 待处理 / 处理中 / 已结案四格横排，数字跟着当前筛选范围变；
+        点任意一格即按该状态筛选，再点取消。看板下方是常驻搜索（工号 / 姓名），
+        右上角「筛选」进抽屉选状态、分类、提交日期（含自定义起止）。
+        列表按大类主题分组：<strong>调班顶班 → 请假 → 离职 → 薪酬</strong>，特殊联系单列；薪酬组内再按 P1–P3。
+      </p>
+      <DocScreens mode="phone" large :images="[{ src: imgHrList, label: '人事事务处理：指标看板 + 常驻搜索 + 按大类主题分组的队列' }]" />
+
+      <h3 id="sa-66-2" style="margin-top:24px;">6.6.2 筛选抽屉：里面只放条件，数字在外面</h3>
+      <p class="doc-p">
+        抽屉是<strong>纯条件区</strong>，不放任何统计数字 —— 数字统一由页面上的看板和「共 N 单」承担。
+        已选条件在页面上以标签显示，点 × 单独移除，也可一键清空。
+      </p>
+      <DocScreens mode="phone" large :images="[
+        { src: imgHrFilter, label: '筛选抽屉：状态 / 分类 / 提交日期（含自定义起止），纯条件不带数字' },
+        { src: imgHrFiltered, label: '筛选后：页面显示结果数与状态分布，条件以标签形式可移除' }
+      ]" />
+
+      <h3 id="sa-66-3" style="margin-top:24px;">6.6.3 工单详情：看材料的地方，不是聊天的地方</h3>
+      <p class="doc-p">
+        详情弹层只承载<strong>材料</strong>：员工提交的说明、假期与名额（Agent 已带出）、
+        沟通概况（最后一条消息 + 条数）。<strong>不内嵌聊天输入框</strong> ——
+        聊天单独成页，避免把「看材料」和「对话」混在一起。
+        待处理工单的动作是<strong>「接受咨询并开始处理」</strong>，不用「接单」措辞。
+      </p>
+      <DocScreens mode="phone" large :images="[
+        { src: imgHrDetailPending, label: '事务类工单详情：材料 + 沟通概况 + 「接受咨询并开始处理」' },
+        { src: imgHrDetailSalary, label: '薪酬类工单详情：员工主张与证据 + 助手预核查报告' }
+      ]" />
+
+      <h3 id="sa-66-4" style="margin-top:24px;">6.6.4 独立聊天页：通道只聊本单事由</h3>
+      <p class="doc-p">
+        从详情点「进入沟通」进独立 IM 页。顶部常驻事由与员工信息，下方一条边界提示
+        「本通道仅就这件事沟通，其他问题请另提」；员工在左、人事在右，底部输入框可多轮发送。
+        工单关闭后通道转只读。
+      </p>
+      <DocScreens mode="phone" large :images="[
+        { src: imgHrChat, label: '独立聊天页：事由边界条 + 双方消息 + 多轮输入' },
+        { src: imgHrChatSent, label: '人事回复：发出后进入通道，员工侧同步可见' }
+      ]" />
+
+      <h3 id="sa-66-5" style="margin-top:24px;">6.6.5 已结案：只读留痕</h3>
+      <p class="doc-p">
+        已结案工单可查看完整的沟通记录与最终结论，通道只读；
+        结案原因分「手动关闭」与「标记处理完成后 24 小时自动关闭」两种，都在详情里标注。
+      </p>
+      <DocScreens mode="phone" large :images="[{ src: imgHrClosed, label: '已结案详情：完整沟通记录 + 关闭原因' }]" />
+
+      <h3 id="sa-66-6" style="margin-top:24px;">6.6.6 员工侧：我提交的事项在哪看</h3>
+      <p class="doc-p">
+        员工在【我的事项与工单】查自己的全部事项：顶部双额度（本月薪酬工单 x/2、特殊联系 x/1），
+        列表按场景标签区分；薪酬单显示主张 / 核算，事务单显示事项标题；有沟通时显示消息条数。
+      </p>
+      <DocScreens mode="phone" large :images="[
+        { src: imgMyTickets, label: '我的事项与工单：双额度 + 场景标签 + 事项列表' },
+        { src: imgMyTicketDetail, label: '事务详情：说明 / 沟通记录 / 处理结果' },
+        { src: imgMyTicketSalary, label: '薪酬详情：你的主张 / 证据 / 助手复核 / 人事答复' }
+      ]" />
     </div>
   </DocShell>
 </template>
@@ -256,6 +305,18 @@
 <script setup>
 import DocShell from '../../../docs/components/DocShell.vue'
 import DocCopyButton from '../../../docs/components/DocCopyButton.vue'
+import DocScreens from '../../../docs/components/DocScreens.vue'
+import imgHrList from '../../../docs/assets/pages/sa-90-hr-list.png'
+import imgHrFilter from '../../../docs/assets/pages/sa-91-hr-filter.png'
+import imgHrFiltered from '../../../docs/assets/pages/sa-92-hr-filtered.png'
+import imgHrDetailPending from '../../../docs/assets/pages/sa-93-hr-detail-pending.png'
+import imgHrDetailSalary from '../../../docs/assets/pages/sa-94-hr-detail-salary.png'
+import imgHrChat from '../../../docs/assets/pages/sa-95-hr-chat.png'
+import imgHrChatSent from '../../../docs/assets/pages/sa-96-hr-chat-sent.png'
+import imgHrClosed from '../../../docs/assets/pages/sa-97-hr-closed.png'
+import imgMyTickets from '../../../docs/assets/pages/sa-86-my-tickets.png'
+import imgMyTicketDetail from '../../../docs/assets/pages/sa-87-my-ticket-detail.png'
+import imgMyTicketSalary from '../../../docs/assets/pages/sa-88-my-ticket-salary.png'
 
 const tocItems = [
   { id: 'sa-66-principle', label: '升级总原则' },
@@ -263,6 +324,12 @@ const tocItems = [
   { id: 'sa-66-evidence', label: '取证引导' },
   { id: 'sa-66-gate', label: '复核闸门与成单' },
   { id: 'sa-66-flow', label: '工单流转与人事处理' },
+  { id: 'sa-66-1', label: '6.6.1 人事侧队列', indent: true },
+  { id: 'sa-66-2', label: '6.6.2 筛选抽屉', indent: true },
+  { id: 'sa-66-3', label: '6.6.3 工单详情', indent: true },
+  { id: 'sa-66-4', label: '6.6.4 独立聊天页', indent: true },
+  { id: 'sa-66-5', label: '6.6.5 已结案', indent: true },
+  { id: 'sa-66-6', label: '6.6.6 员工侧查看', indent: true },
   { id: 'sa-66-bounds', label: '边界与禁区' }
 ]
 

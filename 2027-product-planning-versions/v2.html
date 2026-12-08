@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 产品规划 v2 · 让经营模型进化，不再推倒重来</title>
+<style>
+:root{
+  --brand:#a40035;--brand-deep:#7d0029;--brand-soft:#fbeef1;
+  --ink:#2b2321;--ink-2:#6b5e5a;--ink-3:#9a8d89;
+  --bg:#faf8f7;--card:#fff;--line:#ebe3e0;
+  --blue:#416b8c;--blue-soft:#eef4f8;--green:#2f7d5b;--green-soft:#eaf5ef;
+  --amber:#a96d18;--amber-soft:#fbf2e4;--gray-soft:#f2eeec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:252px;background:#fff;border-right:1px solid var(--line);padding:32px 0;z-index:20;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;padding:0 24px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;flex:none}
+.brand-txt strong{display:block;font-size:14px;font-weight:650;letter-spacing:.2px}
+.brand-txt span{display:block;font-size:11px;color:var(--ink-3);margin-top:2px}
+.nav-label{padding:0 24px;font-size:11px;color:var(--ink-3);letter-spacing:1px;margin-bottom:8px}
+.nav{overflow-y:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 24px;color:var(--ink-2);text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:.18s}
+.nav a:hover{background:var(--bg)}
+.nav a.active{color:var(--brand);border-left-color:var(--brand);background:var(--brand-soft);font-weight:650}
+.nav a .num{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ink-3);width:18px;flex:none}
+.nav a.active .num{color:var(--brand)}
+main{margin-left:252px}
+.chapter{max-width:1160px;margin:0 auto;padding:78px 64px 68px;min-height:100vh;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+.chapter:last-child{border-bottom:none}
+.ch-tag{display:inline-block;font-size:11px;letter-spacing:2px;color:var(--brand);font-weight:650;margin-bottom:14px}
+h1{font-size:clamp(36px,4.4vw,56px);line-height:1.22;font-weight:750;letter-spacing:-.7px}
+h2{font-size:clamp(27px,3.1vw,38px);line-height:1.28;font-weight:750;letter-spacing:-.4px;margin-bottom:8px}
+h3{font-size:17px;font-weight:650;line-height:1.4}
+.lead{font-size:18px;color:var(--ink-2);margin-top:20px;max-width:820px}
+.section-sub{font-size:14px;color:var(--ink-3);margin-bottom:30px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+.card h3{margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.card p{font-size:14px;color:var(--ink-2)}
+.card ul{margin:8px 0 0 18px;font-size:13px;color:var(--ink-2)}
+.card li{margin:4px 0}
+.kicker{font-size:12px;color:var(--ink-3);letter-spacing:1px;margin-bottom:6px}
+.big-num{font-size:42px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}
+.big-num.red{color:var(--brand)}
+.unit{font-size:16px;font-weight:500;color:var(--ink-2)}
+.pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:650;white-space:nowrap}
+.pill.red{background:var(--brand-soft);color:var(--brand)}
+.pill.gray{background:var(--gray-soft);color:var(--ink-2)}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.callout{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;padding:18px 22px;margin-top:24px;font-size:14px;color:var(--brand-deep)}
+.callout strong{font-weight:700}
+.callout.neutral{border-left-color:var(--blue);background:var(--blue-soft);color:#315570}
+figure{margin:28px 0}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:12px;text-align:center}
+.svg-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;overflow-x:auto}
+.svg-wrap svg{display:block;width:100%;height:auto;min-width:680px}
+.note{display:none;margin-top:34px;background:#fffdf5;border:1px dashed #d9c98a;border-radius:12px;padding:18px 22px;font-size:13px;color:#6b5e3a}
+body.show-notes .note{display:block}
+.note b{color:#8a6d1f}
+.hint{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;font-size:12px;padding:9px 15px;border-radius:30px;z-index:30;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.15);user-select:none;border:0}
+.hint kbd{background:rgba(255,255,255,.2);border-radius:4px;padding:1px 6px;font-family:inherit;margin:0 2px}
+.cover-lead{font-size:clamp(18px,2vw,23px);color:var(--brand);font-weight:600;margin-top:26px;max-width:860px}
+.meta-line{margin-top:42px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);display:flex;gap:28px;flex-wrap:wrap}
+.meta-line span{display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--ink-3);font-weight:650;letter-spacing:.4px;background:#fdfbfa}
+td strong{font-weight:650}
+tr:last-child td{border-bottom:none}
+.value-line{border-top:4px solid var(--brand)}
+.value-line.blue{border-top-color:var(--blue)}
+.value-line.green{border-top-color:var(--green)}
+.value-line .line-no{font-size:12px;letter-spacing:1px;color:var(--ink-3);margin-bottom:8px}
+.value-line h3{font-size:20px;margin-bottom:6px}
+.value-line .target{font-size:13px;color:var(--brand);font-weight:650;margin-bottom:14px}
+.value-line.blue .target{color:var(--blue)}
+.value-line.green .target{color:var(--green)}
+.module-card{position:relative;padding:24px 26px 24px 78px}
+.module-no{position:absolute;left:24px;top:24px;width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:14px;font-weight:750}
+.module-card h3{padding-right:90px}
+.module-card .funcs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.func{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--ink-2)}
+.module-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.module-meta b{color:var(--ink-2);font-weight:650}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:24px}
+.flow .step{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;position:relative}
+.flow .step:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:16px;z-index:2}
+.flow .step b{display:block;font-size:13px;margin-bottom:4px}
+.flow .step span{font-size:11px;color:var(--ink-3)}
+.assump{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;color:var(--ink-2)}
+.assump b{color:var(--ink)}
+.closing{margin-top:34px;background:var(--brand);color:#fff;border-radius:16px;padding:30px 34px}
+.closing .kicker{color:rgba(255,255,255,.65)}
+.closing h3{font-size:24px;line-height:1.45;font-weight:650;margin-top:8px}
+@media(max-width:980px){.sidebar{display:none}main{margin-left:0}.chapter{padding:52px 24px}.g2,.g3{grid-template-columns:1fr}.svg-wrap svg{min-width:640px}}
+@media print{.sidebar,.hint{display:none}main{margin-left:0}.chapter{min-height:auto;page-break-after:always}.note{display:none}.svg-wrap svg{min-width:0}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">策</div>
+    <div class="brand-txt"><strong>2027 产品规划</strong><span>直营 + 合作小店 · 业务对齐稿</span></div>
+  </div>
+  <div class="nav-label">章节目录</div>
+  <nav class="nav" id="nav">
+    <a href="#ch1" class="active"><span class="num">01</span>主张</a>
+    <a href="#ch2"><span class="num">02</span>企业目标与指标</a>
+    <a href="#ch3"><span class="num">03</span>经营模型进化</a>
+    <a href="#ch4"><span class="num">04</span>产品线边界</a>
+    <a href="#ch5"><span class="num">05</span>三条价值线</a>
+    <a href="#ch6"><span class="num">06</span>年度范围</a>
+    <a href="#ch7"><span class="num">07</span>P0 模块与功能</a>
+    <a href="#ch8"><span class="num">08</span>指标·依赖·假设</a>
+  </nav>
+</aside>
+<main>
+
+<section class="chapter" id="ch1">
+  <span class="ch-tag">2027 PRODUCT PLANNING · v0.2</span>
+  <h1>让经营模型进化，<br>不再推倒重来</h1>
+  <div class="cover-lead">支撑“品牌直营 + 合作小店”双模型，跑通定合作、测配置、排班、结算、合规——把有限的人，排到最值钱的时段与门店。</div>
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 250" role="img" aria-label="2027产品规划五环闭环">
+      <defs>
+        <style>
+          .hero-t{font:600 15px system-ui,sans-serif;fill:#2b2321}.hero-s{font:12px system-ui,sans-serif;fill:#6b5e5a}.hero-b{fill:#fff;stroke:#ebe3e0}.hero-r{fill:#fbeef1;stroke:#a40035}.hero-a{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#hero-ah)}
+        </style>
+        <marker id="hero-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker>
+      </defs>
+      <rect x="25" y="44" width="150" height="76" rx="12" class="hero-b"/>
+      <text x="100" y="74" text-anchor="middle" class="hero-t">合作模型</text><text x="100" y="96" text-anchor="middle" class="hero-s">直营 / 小店 / 主体</text>
+      <line x1="176" y1="82" x2="200" y2="82" class="hero-a"/>
+      <rect x="202" y="44" width="150" height="76" rx="12" class="hero-b"/>
+      <text x="277" y="74" text-anchor="middle" class="hero-t">人员配置</text><text x="277" y="96" text-anchor="middle" class="hero-s">岗位 / 配比 / 全成本</text>
+      <line x1="353" y1="82" x2="377" y2="82" class="hero-a"/>
+      <rect x="379" y="44" width="150" height="76" rx="12" class="hero-r"/>
+      <text x="454" y="74" text-anchor="middle" class="hero-t" style="fill:#a40035">排班撮合</text><text x="454" y="96" text-anchor="middle" class="hero-s">人 / 时段 / 门店 / 用工</text>
+      <line x1="530" y1="82" x2="554" y2="82" class="hero-a"/>
+      <rect x="556" y="44" width="150" height="76" rx="12" class="hero-b"/>
+      <text x="631" y="74" text-anchor="middle" class="hero-t">薪酬结算</text><text x="631" y="96" text-anchor="middle" class="hero-s">多模式 / 多主体 / 服务费</text>
+      <line x1="707" y1="82" x2="731" y2="82" class="hero-a"/>
+      <rect x="733" y="44" width="142" height="76" rx="12" class="hero-b"/>
+      <text x="804" y="74" text-anchor="middle" class="hero-t">合规治理</text><text x="804" y="96" text-anchor="middle" class="hero-s">主数据 / 校验 / 整改</text>
+      <rect x="25" y="158" width="850" height="54" rx="12" fill="#2b2321"/>
+      <text x="450" y="190" text-anchor="middle" style="font:600 15px system-ui,sans-serif;fill:#fff">服务指标：收入提升 · 床位比 0.6 · 全成本最优 · 规模化适配 · 合规风险下降</text>
+    </svg>
+    <figcaption>2027 要证明的不是做了多少功能，而是新经营形态来了，人能排对、钱能算清、风险能兜住</figcaption>
+  </figure>
+  <div class="meta-line">
+    <span><i class="dot"></i>负责人 Lacus7</span>
+    <span>版本 v0.2 · 业务对齐稿</span>
+    <span>2026-12-07</span>
+  </div>
+  <div class="note"><b>开场讲稿：</b>这版不讲“我们做了多少系统”，讲一个更尖锐的问题：公司经营模型在变，从全部直营到出现合作小店，我们的产品线能不能接住？2027 年的任务是把合作模型、人员配置、排班、薪酬、合规串成一条可配置的闭环，让新形态来了不用重造系统。</div>
+</section>
+
+<section class="chapter" id="ch2">
+  <span class="ch-tag">02 · 企业目标与指标</span>
+  <h2>先对齐指标，再谈做什么</h2>
+  <p class="section-sub">企业目标不是背景板，每一个服务模块都要能回答“它动了哪个指标”</p>
+  <div class="grid g3">
+    <div class="card">
+      <div class="kicker">目标 A · 客单价</div>
+      <div class="big-num red">−3.5<span class="unit">%</span></div>
+      <p style="margin-top:10px">整体客单价下降 3.5%，是<strong>以价换量</strong>，不是砍营收。营收要持平或上涨。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">目标 B · 床位人员配置比</div>
+      <div class="big-num">0.54 <span class="unit">→</span> <span class="red">0.6</span></div>
+      <p style="margin-top:10px">在岗推拿师 / 床位数。<strong>不是裁人，是把在岗配置提上来、排到对的时段。</strong></p>
+    </div>
+    <div class="card">
+      <div class="kicker">经营结果 · 利润</div>
+      <div class="big-num">收入 <span class="unit">−</span> 全成本</div>
+      <p style="margin-top:10px">成本不止人员薪酬，还包括<strong>品牌服务费、租金、供应链物资、杂费和合规损失</strong>。</p>
+    </div>
+  </div>
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 330" role="img" aria-label="企业目标到产品指标的指标树">
+      <defs><style>.mt{font:600 14px system-ui,sans-serif;fill:#2b2321}.ms{font:12px system-ui,sans-serif;fill:#6b5e5a}.mb{fill:#fff;stroke:#ebe3e0}.mr{fill:#fbeef1;stroke:#a40035}.mg{fill:#eaf5ef;stroke:#2f7d5b}.mbl{fill:#eef4f8;stroke:#416b8c}.ma{stroke:#b9adaa;stroke-width:1.4;fill:none;marker-end:url(#metric-ah)}</style><marker id="metric-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.4"/></marker></defs>
+      <rect x="330" y="20" width="240" height="56" rx="12" class="mr"/>
+      <text x="450" y="45" text-anchor="middle" class="mt" style="fill:#a40035">企业经营结果</text><text x="450" y="64" text-anchor="middle" class="ms">营收 · 利润 · 床位比 · 规模化</text>
+      <line x1="450" y1="76" x2="450" y2="104" class="ma"/>
+      <line x1="140" y1="104" x2="760" y2="104" class="ma"/>
+      <line x1="140" y1="104" x2="140" y2="128" class="ma"/><line x1="340" y1="104" x2="340" y2="128" class="ma"/><line x1="560" y1="104" x2="560" y2="128" class="ma"/><line x1="760" y1="104" x2="760" y2="128" class="ma"/>
+      <rect x="40" y="130" width="200" height="70" rx="10" class="mb"/>
+      <text x="140" y="157" text-anchor="middle" class="mt">收入</text><text x="140" y="179" text-anchor="middle" class="ms">客单价 × 订单数</text>
+      <rect x="240" y="130" width="200" height="70" rx="10" class="mg"/>
+      <text x="340" y="157" text-anchor="middle" class="mt">成本</text><text x="340" y="179" text-anchor="middle" class="ms">人员 + 服务费 + 租金 + 物资 + 杂费 + 风险</text>
+      <rect x="460" y="130" width="200" height="70" rx="10" class="mbl"/>
+      <text x="560" y="157" text-anchor="middle" class="mt">规模</text><text x="560" y="179" text-anchor="middle" class="ms">门店 × 员工 × 合作形态</text>
+      <rect x="660" y="130" width="200" height="70" rx="10" class="mr"/>
+      <text x="760" y="157" text-anchor="middle" class="mt">效率</text><text x="760" y="179" text-anchor="middle" class="ms">撮合效率 + 收入计算效率</text>
+      <line x1="140" y1="200" x2="140" y2="236" class="ma"/><line x1="340" y1="200" x2="340" y2="236" class="ma"/><line x1="560" y1="200" x2="560" y2="236" class="ma"/><line x1="760" y1="200" x2="760" y2="236" class="ma"/>
+      <text x="140" y="258" text-anchor="middle" class="ms">排班撮合 → 单量</text>
+      <text x="340" y="258" text-anchor="middle" class="ms">全成本测算 + 合规治理</text>
+      <text x="560" y="258" text-anchor="middle" class="ms">合作模型 + 模块化薪酬</text>
+      <text x="760" y="258" text-anchor="middle" class="ms">排班规则 + 计算规则</text>
+      <rect x="40" y="282" width="820" height="32" rx="8" fill="#f2eeec"/>
+      <text x="450" y="303" text-anchor="middle" class="ms">我们不决定客单价，但我们决定订单在哪里发生；我们不全管成本，但人员、服务费、合规损失从我们这里产生</text>
+    </svg>
+    <figcaption>指标树的作用：每个模块上线前，先说清它移动哪个指标、怎么量</figcaption>
+  </figure>
+  <div class="note"><b>讲稿：</b>客单价下降不是营收下降，营收要靠单量和项目结构补回来。床位比要从 0.54 提到 0.6，看起来是加人，但成本不能失控，所以必须把“什么人、什么时段、哪个门店、全职还是非全”算清楚。利润端看全成本，不能只算工资。</div>
+</section>
+
+<section class="chapter" id="ch3">
+  <span class="ch-tag">03 · 经营模型进化</span>
+  <h2>小店不是新店型，是新经营关系</h2>
+  <p class="section-sub">原型里的“直营品牌小店”只是分类；本次规划说的是“合作小店”——经营主体和成本结构都变了</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="kicker">当前 · 品牌直营</div>
+      <h3>品牌选场地、品牌装修、品牌经营</h3>
+      <ul>
+        <li>经营主体：品牌</li>
+        <li>用工主体：品牌</li>
+        <li>结算主体：品牌 / 门店法人</li>
+        <li>成本承担：品牌承担人员、租金、物资、杂费</li>
+        <li>人事服务：品牌内部闭环</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:var(--brand)">
+      <div class="kicker">新增 · 合作小店</div>
+      <h3>品牌出场地和标准，合作方承包经营</h3>
+      <ul>
+        <li>经营主体：合作方 / 承包方</li>
+        <li>用工主体：暂按承包方设计，可配置</li>
+        <li>结算主体：用工主体与结算主体可分离</li>
+        <li>成本承担：人员 + 品牌服务费 + 租金 + 物资 + 杂费</li>
+        <li>人事服务：品牌向合作方提供招聘、排班、薪酬、合规服务</li>
+      </ul>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>变化点</th><th>直营</th><th>合作小店</th><th>产品必须接住</th></tr></thead>
+      <tbody>
+        <tr><td><strong>经营关系</strong></td><td>品牌自己经营</td><td>合作方承包经营</td><td>合作形态配置、门店经营主体绑定</td></tr>
+        <tr><td><strong>用工关系</strong></td><td>品牌与员工签约</td><td>默认承包方用工</td><td>员工用工主体归属、主体关系映射</td></tr>
+        <tr><td><strong>服务关系</strong></td><td>内部服务</td><td>品牌提供品牌/供应链/招聘/人事服务</td><td>品牌服务协议登记、服务项管理</td></tr>
+        <tr><td><strong>成本结构</strong></td><td>人员 + 租金 + 物资 + 杂费</td><td>再增加品牌服务费</td><td>单店全成本测算、服务费分账</td></tr>
+        <tr><td><strong>结算关系</strong></td><td>1 门店 = 1 主体</td><td>用工主体与结算主体可能不同</td><td>主体分离结算、跨主体准确性</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout"><strong>设计原则：</strong>经营模型可配置、主体关系可分离、成本口径可归集。以后再来第三种、第四种合作形态，改的是配置和规则，不是重造一套系统。</div>
+  <div class="note"><b>讲稿：</b>这页最重要是区分两个“小店”。原型里已经有直营品牌小店，那是店型分类；今天说的合作小店是经营关系变化。品牌提供场地、装修、标准和服务，合作方承包经营。产品要接住的不是“多一个门店类型”，而是经营主体、用工主体、结算主体、成本结构四组关系变化。</div>
+</section>
+
+<section class="chapter" id="ch4">
+  <span class="ch-tag">04 · 产品线边界</span>
+  <h2>上游给单价，我们管人、班、钱、风险</h2>
+  <p class="section-sub">先把边界钉死：不抢招聘的活，也不把薪酬和合规再推出去</p>
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 300" role="img" aria-label="招聘认证到经营结果的价值链与产品线边界">
+      <defs><style>.vt{font:600 14px system-ui,sans-serif;fill:#2b2321}.vs{font:12px system-ui,sans-serif;fill:#6b5e5a}.vb{fill:#eef4f8;stroke:#416b8c}.vr{fill:#fbeef1;stroke:#a40035}.vg{fill:#eaf5ef;stroke:#2f7d5b}.va{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#value-ah)}</style><marker id="value-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker></defs>
+      <rect x="20" y="34" width="235" height="210" rx="14" fill="#f7fafc" stroke="#dfe6ea"/>
+      <text x="40" y="58" class="vs" style="fill:#416b8c;font-weight:600">上游 · 招聘认证（不在本线）</text>
+      <rect x="38" y="78" width="198" height="48" rx="9" class="vb"/>
+      <text x="137" y="98" text-anchor="middle" class="vt">招聘 · 认证</text><text x="137" y="116" text-anchor="middle" class="vs">提供人员与能力事实</text>
+      <line x1="137" y1="126" x2="137" y2="148" class="va"/>
+      <rect x="38" y="150" width="198" height="48" rx="9" class="vb"/>
+      <text x="137" y="170" text-anchor="middle" class="vt">技法 × 等级</text><text x="137" y="188" text-anchor="middle" class="vs">认证产出</text>
+      <line x1="137" y1="198" x2="137" y2="218" class="va"/>
+      <text x="137" y="234" text-anchor="middle" class="vs">直接结果：服务单价</text>
+      <rect x="285" y="34" width="350" height="210" rx="14" fill="#fff8fa" stroke="#a40035" stroke-width="1.4"/>
+      <text x="305" y="58" class="vs" style="fill:#a40035;font-weight:600">本产品线 · 员工入职之后</text>
+      <rect x="305" y="78" width="310" height="38" rx="9" class="vr"/>
+      <text x="460" y="102" text-anchor="middle" class="vt">排班 · 假勤 · 离职</text>
+      <rect x="305" y="128" width="310" height="38" rx="9" class="vr"/>
+      <text x="460" y="152" text-anchor="middle" class="vt">模块化薪酬 · 多主体结算</text>
+      <rect x="305" y="178" width="310" height="38" rx="9" class="vr"/>
+      <text x="460" y="202" text-anchor="middle" class="vt">合规数据治理 · 风险整改</text>
+      <rect x="665" y="34" width="215" height="210" rx="14" fill="#f7fbf9" stroke="#dfe6ea"/>
+      <text x="685" y="58" class="vs" style="fill:#2f7d5b;font-weight:600">经营结果</text>
+      <rect x="683" y="78" width="179" height="38" rx="9" class="vg"/>
+      <text x="772" y="102" text-anchor="middle" class="vt">订单数 · 收入</text>
+      <rect x="683" y="128" width="179" height="38" rx="9" class="vg"/>
+      <text x="772" y="152" text-anchor="middle" class="vt">床位比 · 全成本</text>
+      <rect x="683" y="178" width="179" height="38" rx="9" class="vg"/>
+      <text x="772" y="202" text-anchor="middle" class="vt">合规风险 · 规模化</text>
+      <line x1="255" y1="139" x2="285" y2="139" class="va"/>
+      <line x1="635" y1="139" x2="665" y2="139" class="va"/>
+      <text x="450" y="274" text-anchor="middle" class="vs">消费上游单价与能力事实；向下输出排班结果、薪酬结果、合规结果</text>
+    </svg>
+    <figcaption>边界内不止排班假勤离职：模块化薪酬与合规治理是本线服务经营目标的必要组成</figcaption>
+  </figure>
+  <div class="grid g2">
+    <div class="card">
+      <h3><span class="pill red">我们做</span></h3>
+      <ul>
+        <li>消费技法、等级、服务单价</li>
+        <li>排班、假勤、离职与在岗配置</li>
+        <li>多合作模式薪酬计算与多主体结算</li>
+        <li>社保、薪酬、用工主体相关数据治理</li>
+        <li>向招聘侧输出人员需求（远期）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="pill gray">我们不做</span></h3>
+      <ul>
+        <li>不自建招聘、不替认证定级</li>
+        <li>不决定项目定价与提成规则</li>
+        <li>不自建供应链、租金、杂费系统</li>
+        <li>不替业务定品牌服务费计费方式</li>
+        <li>不把合规风险只当“员工问答”处理</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>讲稿：</b>以前我差点把薪酬和合规踢出产品线，这是错的。企业目标里的收入计算效率、成本下降，最后都要落到薪酬和合规。招聘认证仍是上游，给我们单价和人员能力事实；我们负责的是人入职之后怎么排、怎么算、怎么管风险。</div>
+</section>
+
+<section class="chapter" id="ch5">
+  <span class="ch-tag">05 · 三条价值线</span>
+  <h2>收入、规模、成本，各有一条硬链路</h2>
+  <p class="section-sub">不再用一句“提升效率”概括所有事——效率有两种，成本还有第三条</p>
+  <div class="grid g3">
+    <div class="card value-line">
+      <div class="line-no">VALUE LINE 01</div>
+      <h3>撮合效率</h3>
+      <div class="target">→ 提收入</div>
+      <p><strong>什么人，通过排班，出现在成单最高的时段和门店。</strong></p>
+      <ul>
+        <li>用工类型维度排班</li>
+        <li>经营需求驱动名额投放</li>
+        <li>缺口补位与跨店调度</li>
+        <li>非全工时合规校验</li>
+      </ul>
+      <div class="module-meta"><span><b>指标：</b>撮合效率、成单率、在岗配置比</span></div>
+    </div>
+    <div class="card value-line blue">
+      <div class="line-no">VALUE LINE 02</div>
+      <h3>收入计算效率</h3>
+      <div class="target">→ 撑规模化</div>
+      <p><strong>员工和门店上台阶，模块化薪酬快速适应各种合作模式的计算。</strong></p>
+      <ul>
+        <li>合作形态薪酬模板</li>
+        <li>用工 / 结算主体分离</li>
+        <li>品牌服务费分账</li>
+        <li>社保公积金规则包</li>
+      </ul>
+      <div class="module-meta"><span><b>指标：</b>新模式适配周期、结算准确率</span></div>
+    </div>
+    <div class="card value-line green">
+      <div class="line-no">VALUE LINE 03</div>
+      <h3>全成本与合规</h3>
+      <div class="target">→ 降成本</div>
+      <p><strong>把钱算全，把错误止在传导之前，避免仲裁、补缴、返工成本。</strong></p>
+      <ul>
+        <li>单店全成本测算</li>
+        <li>配置方案对比</li>
+        <li>社保—薪酬关联校验</li>
+        <li>风险预警与整改闭环</li>
+      </ul>
+      <div class="module-meta"><span><b>指标：</b>单店全成本、仲裁赔付、补缴成本</span></div>
+    </div>
+  </div>
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 210" role="img" aria-label="三条价值线汇入经营指标">
+      <defs><style>.lt{font:600 14px system-ui,sans-serif;fill:#2b2321}.ls{font:12px system-ui,sans-serif;fill:#6b5e5a}.lb{fill:#fff;stroke:#ebe3e0}.lr{fill:#fbeef1;stroke:#a40035}.lbl{fill:#eef4f8;stroke:#416b8c}.lg{fill:#eaf5ef;stroke:#2f7d5b}.la{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#line-ah)}</style><marker id="line-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker></defs>
+      <rect x="30" y="30" width="220" height="60" rx="10" class="lr"/><text x="140" y="56" text-anchor="middle" class="lt">撮合效率</text><text x="140" y="76" text-anchor="middle" class="ls">人 × 时段 × 门店 × 用工类型</text>
+      <rect x="30" y="112" width="220" height="60" rx="10" class="lbl"/><text x="140" y="138" text-anchor="middle" class="lt">收入计算效率</text><text x="140" y="158" text-anchor="middle" class="ls">多合作模式 × 多主体 × 规则配置</text>
+      <rect x="340" y="71" width="220" height="60" rx="10" class="lg"/><text x="450" y="97" text-anchor="middle" class="lt">全成本与合规</text><text x="450" y="117" text-anchor="middle" class="ls">全成本归集 × 数据治理 × 风险整改</text>
+      <line x1="250" y1="60" x2="315" y2="60" class="la"/><line x1="315" y1="60" x2="315" y2="101" class="la"/><line x1="315" y1="101" x2="340" y2="101" class="la"/>
+      <line x1="250" y1="142" x2="315" y2="142" class="la"/><line x1="315" y1="142" x2="315" y2="101" class="la"/>
+      <line x1="560" y1="101" x2="625" y2="101" class="la"/>
+      <rect x="630" y="55" width="240" height="92" rx="12" fill="#2b2321"/>
+      <text x="750" y="87" text-anchor="middle" style="font:600 16px system-ui,sans-serif;fill:#fff">经营结果</text>
+      <text x="750" y="112" text-anchor="middle" style="font:12px system-ui,sans-serif;fill:#fff">收入上涨 · 成本可控 · 规模可复制</text>
+      <text x="450" y="194" text-anchor="middle" class="ls">三条线不是三套系统，共用合作模型、主数据、规则与成本口径</text>
+    </svg>
+    <figcaption>撮合效率做收入，收入计算效率做规模，全成本与合规把利润守住</figcaption>
+  </figure>
+  <div class="note"><b>讲稿：</b>“效率”不是一个东西。排班侧是撮合效率，决定订单在哪里发生；薪酬侧是收入计算效率，决定新合作模式来了能不能快速算清；成本侧是全成本与合规，决定钱有没有白白流出去。三条线共用一套合作模型和主数据，不能各建各的。</div>
+</section>
+
+<section class="chapter" id="ch6">
+  <span class="ch-tag">06 · 年度范围</span>
+  <h2>P0 跑通闭环，P1 提效，P2 留伏笔</h2>
+  <p class="section-sub">范围按依赖关系排，不拍季度排期；资源有限，必须多组共建</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:80px">优先级</th><th style="width:190px">模块</th><th>来年完成的功能名称</th><th style="width:210px">服务指标</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill red">P0</span></td><td><strong>经营合作模型管理</strong></td><td>合作形态配置、门店经营主体绑定、员工用工主体归属、品牌服务协议登记、主体关系变更留痕</td><td>小店上线周期、主体关系准确率</td></tr>
+        <tr><td><span class="pill red">P0</span></td><td><strong>门店人员配置与全成本测算</strong></td><td>门店岗位需求模型、全日制/非全日制配比测算、单店全成本测算、配置方案对比</td><td>床位比 0.6、单店全成本、配置准确率</td></tr>
+        <tr><td><span class="pill red">P0</span></td><td><strong>排班撮合升级</strong></td><td>用工类型维度排班、非全工时合规校验（补月 96h）、经营需求驱动名额投放、缺口补位与跨店调度</td><td>撮合效率、成单率、在岗配置比</td></tr>
+        <tr><td><span class="pill red">P0</span></td><td><strong>模块化薪酬与结算</strong></td><td>合作形态薪酬模板、用工主体与结算主体分离结算、品牌服务费分账、社保公积金规则包</td><td>收入计算效率、结算准确率、新模式适配周期</td></tr>
+        <tr><td><span class="pill red">P0</span></td><td><strong>合规数据治理</strong></td><td>合规主数据治理、社保—薪酬关联校验、合规风险预警、整改闭环工作台</td><td>仲裁赔付、补缴成本、合规问题闭环率</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card">
+      <div class="kicker">P1 · 来年推进</div>
+      <h3>把闭环做快、做准</h3>
+      <ul>
+        <li><strong>配置方案仿真：</strong>对比不同用工配比 / 排班方案对收入、全成本、床位比的影响。</li>
+        <li><strong>服务费结算自动化：</strong>计费方式确定后落地，P0 先预留规则。</li>
+        <li><strong>合规风险看板：</strong>按门店、承包主体、问题类型统计风险与整改。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="kicker">P2 · 远期伏笔</div>
+      <h3>用经营数据反推人员需求</h3>
+      <ul>
+        <li>门店经营需求预测</li>
+        <li>人员需求推演（岗位 × 人数 × 用工类型 × 时段）</li>
+        <li>招聘需求协同（只输出接口，不自建招聘）</li>
+        <li>排班计划联动</li>
+      </ul>
+      <p style="margin-top:10px;color:var(--amber)"><strong>不排年度承诺，只预留数据接口。</strong></p>
+    </div>
+  </div>
+  <div class="flow">
+    <div class="step"><b>1 · 合作模型</b><span>先定主体与服务关系</span></div>
+    <div class="step"><b>2 · 配置与薪酬</b><span>再定要什么人、怎么算</span></div>
+    <div class="step"><b>3 · 排班撮合</b><span>把人和时段门店对上</span></div>
+    <div class="step"><b>4 · 合规贯穿</b><span>主数据、校验、整改全程在线</span></div>
+  </div>
+  <div class="note"><b>讲稿：</b>P0 五个模块不是五个独立项目，是一条依赖链。合作模型不定，主体关系就错；主体关系错了，配置、薪酬、排班都会错。所以先做合作模型和主数据，再做配置与薪酬，排班撮合才有稳定的输入。合规治理贯穿全程。</div>
+</section>
+
+<section class="chapter" id="ch7">
+  <span class="ch-tag">07 · P0 模块与功能</span>
+  <h2>功能名直接落到页面，不写“赋能”</h2>
+  <p class="section-sub">以下为规划建议功能名；现状与增量分开标，避免把设想说成已实现</p>
+  <div class="grid" style="gap:16px">
+    <div class="card module-card">
+      <div class="module-no">01</div>
+      <h3>经营合作模型管理 <span class="pill red">新增</span></h3>
+      <div class="funcs"><span class="func">合作形态配置</span><span class="func">门店经营主体绑定</span><span class="func">员工用工主体归属</span><span class="func">品牌服务协议登记</span><span class="func">主体关系变更留痕</span></div>
+      <p>解决“谁经营、谁用工、谁结算、品牌提供哪些服务”。以后新增合作形态，只加配置，不改全套流程。</p>
+      <div class="module-meta"><span><b>服务指标：</b>小店上线周期、主体关系准确率</span><span><b>牵头：</b>本线</span><span><b>依赖：</b>业务定合作清单</span></div>
+    </div>
+    <div class="card module-card">
+      <div class="module-no">02</div>
+      <h3>门店人员配置与全成本测算 <span class="pill red">新增</span></h3>
+      <div class="funcs"><span class="func">门店岗位需求模型</span><span class="func">全日制/非全日制配比测算</span><span class="func">单店全成本测算</span><span class="func">配置方案对比</span></div>
+      <p>解决“新店要什么岗位、各放多少人、全职非全怎么配、一年成本多少”。全成本包含品牌服务费、人员薪酬、租金、供应链物资和杂费。</p>
+      <div class="module-meta"><span><b>服务指标：</b>床位比 0.6、单店全成本、配置准确率</span><span><b>牵头：</b>本线</span><span><b>依赖：</b>财务/供应链/运营供数</span></div>
+    </div>
+    <div class="card module-card">
+      <div class="module-no">03</div>
+      <h3>排班撮合升级 <span class="pill amber">部分已有</span></h3>
+      <div class="funcs"><span class="func">用工类型维度排班</span><span class="func">非全工时合规校验（补月 96h）</span><span class="func">经营需求驱动名额投放</span><span class="func">缺口补位与跨店调度</span></div>
+      <p>在现有排班策略 v5 上增加用工类型维度，把全日制/非全日制名额分到时段和门店；补齐月 96h 校验，接经营需求数据。</p>
+      <div class="module-meta"><span><b>服务指标：</b>撮合效率、成单率、在岗配置比</span><span><b>牵头：</b>本线</span><span><b>现状：</b>日 4h / 周 24h 已硬拦</span></div>
+    </div>
+    <div class="card module-card">
+      <div class="module-no">04</div>
+      <h3>模块化薪酬与结算 <span class="pill amber">底座已有，增量升级</span></h3>
+      <div class="funcs"><span class="func">合作形态薪酬模板</span><span class="func">用工主体与结算主体分离结算</span><span class="func">品牌服务费分账</span><span class="func">社保公积金规则包</span></div>
+      <p>复用 4 种用工模板和“1 门店 = 1 主体”的多主体底座，新增合作形态模板、主体分离和服务费分账，支撑新模式快速上线。</p>
+      <div class="module-meta"><span><b>服务指标：</b>收入计算效率、结算准确率、新模式适配周期</span><span><b>共建：</b>薪酬组</span><span><b>规则模型：</b>本线牵头</span></div>
+    </div>
+    <div class="card module-card">
+      <div class="module-no">05</div>
+      <h3>合规数据治理 <span class="pill red">新增</span></h3>
+      <div class="funcs"><span class="func">合规主数据治理</span><span class="func">社保—薪酬关联校验</span><span class="func">合规风险预警</span><span class="func">整改闭环工作台</span></div>
+      <p>解决“1 错到处都错”：合同主体、参保主体、缴费基数、用工类型先对齐，再校验社保与薪酬关联，异常派单整改并复核。</p>
+      <div class="module-meta"><span><b>服务指标：</b>仲裁赔付、补缴成本、合规问题闭环率</span><span><b>牵头：</b>本线</span><span><b>共建：</b>社保/薪酬/法务</span></div>
+    </div>
+  </div>
+  <div class="note"><b>讲稿：</b>这页是给业务和管理层看的“我们到底做什么”。每个模块都有具体功能名、服务指标、分工和依赖。不是做一个大而全的“人力中台”，而是把新经营形态落地必须的五段能力补齐。</div>
+</section>
+
+<section class="chapter" id="ch8">
+  <span class="ch-tag">08 · 指标·依赖·假设</span>
+  <h2>指标要能算，责任要能落</h2>
+  <p class="section-sub">功能上线不是终点；能持续量出对经营的影响，才算闭环</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>指标</th><th>建议口径</th><th>对应模块</th></tr></thead>
+      <tbody>
+        <tr><td><strong>小店上线周期</strong></td><td>从合作协议确认到首次排班/薪酬结算完成的时长</td><td>经营合作模型管理</td></tr>
+        <tr><td><strong>床位人员配置比</strong></td><td>在岗推拿师 / 床位数，目标 0.6</td><td>人员配置与全成本测算、排班撮合升级</td></tr>
+        <tr><td><strong>单店全成本</strong></td><td>品牌服务费 + 人员薪酬 + 租金 + 供应链物资 + 杂费</td><td>人员配置与全成本测算、服务费分账</td></tr>
+        <tr><td><strong>撮合效率</strong></td><td>建议：高价值时段在岗人数 / 需求人数，或每工时成单数</td><td>排班撮合升级</td></tr>
+        <tr><td><strong>收入计算效率</strong></td><td>新合作模式从规则确认到结算上线的周期 + 结算准确率</td><td>模块化薪酬与结算</td></tr>
+        <tr><td><strong>合规风险成本</strong></td><td>仲裁败诉赔付 + 补缴金额 + 整改返工成本</td><td>合规数据治理</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card">
+      <div class="kicker">本线牵头</div>
+      <h3>模型、配置、排班、主数据</h3>
+      <p>经营合作模型、人员配置与全成本测算、排班撮合、合规主数据与校验规则。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">跨组共建</div>
+      <h3>薪酬、社保、法务</h3>
+      <p>薪酬组共建结算与规则包；社保/法务共建合规口径、风险认定与整改流程。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">外部供数</div>
+      <h3>财务、供应链、运营</h3>
+      <p>租金、物资消耗、杂费、经营需求数据由对应系统提供，本线负责归集与测算。</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="assump"><b>假设 1 · 用工主体</b><br>合作小店默认承包方用工、品牌提供人事服务；系统支持主体分离，若实际品牌直签，改配置适配。</div>
+    <div class="assump"><b>假设 2 · 品牌服务费</b><br>确定要收，计费方式待定；P0 先做服务项登记与分账核算，复杂计费留扩展点。</div>
+    <div class="assump"><b>假设 3 · 全成本数据</b><br>租金、供应链、杂费不由本线生产，但必须能接入成本模型，否则“成本最优”是残缺口径。</div>
+    <div class="assump"><b>假设 4 · 合规缺口</b><br>非全日 4h / 周 24h 已实现，月 96h 待补；非全是否单缴工伤需统一口径，影响成本与合规规则。</div>
+  </div>
+  <div class="closing">
+    <div class="kicker">2027 · 一句话收口</div>
+    <h3>经营模型会变，底座不该重来。<br>新形态来了，人能排对、钱能算清、风险能兜住。</h3>
+  </div>
+  <div class="note"><b>收尾讲稿：</b>最后落到责任。指标不是写好看的，是要能算、能追到模块和责任人。用工主体、服务费、全成本数据、合规口径还有四个假设，但架构已经按“可配置、可分离、可归集”设计，口径变化不用推倒重来。</div>
+</section>
+
+</main>
+<button class="hint" id="hint">演讲者备注 <kbd>P</kbd></button>
+<script>
+(function(){
+  var links=Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function activate(id){
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id);});
+  }
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){if(entry.isIntersecting){activate(entry.target.id);}});
+    },{rootMargin:'-20% 0px -65% 0px',threshold:0});
+    sections.forEach(function(s){if(s)obs.observe(s);});
+  }
+  links.forEach(function(a){a.addEventListener('click',function(){activate(a.getAttribute('href').slice(1));});});
+  function toggleNotes(){
+    var on=document.body.classList.toggle('show-notes');
+    document.getElementById('hint').innerHTML=on?'隐藏备注 <kbd>P</kbd>':'演讲者备注 <kbd>P</kbd>';
+  }
+  document.getElementById('hint').addEventListener('click',toggleNotes);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='p'||e.key==='P'){toggleNotes();}
+  });
+})();
+</script>
+</body>
+</html>

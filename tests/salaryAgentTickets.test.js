@@ -10,7 +10,7 @@ import {
   statusLabel,
   DIALOG_SCRIPTS,
   matchScript,
-  addHours,
+  addMinutes,
   sessionEndInfo,
   buildSeedSessions
 } from '../src/mock/salaryAgentTickets.js'
@@ -160,16 +160,16 @@ test('对话脚本：常乐豆查完即结论，无解释入口、无围墙词�
   assert.equal(account.note, undefined, '卡内不得带围墙注释')
 })
 
-test('会话生命周期：无工单按末次咨询起 24h 自动结束', () => {
-  const s = { status: 'active', updatedAt: '2026-11-27 15:20', ticketId: null }
-  assert.equal(sessionEndInfo(s, [], '2026-11-28 15:19').ended, false)
-  const hit = sessionEndInfo(s, [], '2026-11-28 15:20')
+test('会话生命周期：无工单按末次咨询起 30 分钟无对话即结束', () => {
+  const s = { status: 'active', updatedAt: '2026-11-27 16:00', ticketId: null }
+  assert.equal(sessionEndInfo(s, [], '2026-11-27 16:29').ended, false)
+  const hit = sessionEndInfo(s, [], '2026-11-27 16:30')
   assert.equal(hit.ended, true)
   assert.equal(hit.basis, 'chat')
-  assert.equal(hit.deadline, '2026-11-28 15:20')
+  assert.equal(hit.deadline, '2026-11-27 16:30')
 })
 
-test('会话生命周期：有工单未结案，超 24h 也不自动结束', () => {
+test('会话生命周期：有工单未结案，超 30 分钟也不自动结束', () => {
   const s = { status: 'active', updatedAt: '2026-11-20 10:00', ticketId: 'T-1' }
   const tickets = [{ id: 'T-1', status: 'processing' }]
   const info = sessionEndInfo(s, tickets, '2026-11-30 10:00')
@@ -177,22 +177,22 @@ test('会话生命周期：有工单未结案，超 24h 也不自动结束', () 
   assert.equal(info.basis, 'ticket-open')
 })
 
-test('会话生命周期：有工单按结案时刻起 24h 结束，不按咨询时刻', () => {
+test('会话生命周期：有工单按结案时刻起 30 分钟结束，不按咨询时刻', () => {
   const s = { status: 'active', updatedAt: '2026-11-20 10:00', ticketId: 'T-1' }
   const tickets = [{ id: 'T-1', status: 'closed', reply: { at: '2026-11-27 09:00' } }]
-  assert.equal(sessionEndInfo(s, tickets, '2026-11-28 08:59').ended, false)
-  const hit = sessionEndInfo(s, tickets, '2026-11-28 09:00')
+  assert.equal(sessionEndInfo(s, tickets, '2026-11-27 09:29').ended, false)
+  const hit = sessionEndInfo(s, tickets, '2026-11-27 09:30')
   assert.equal(hit.ended, true)
   assert.equal(hit.basis, 'ticket')
-  assert.equal(hit.deadline, '2026-11-28 09:00')
+  assert.equal(hit.deadline, '2026-11-27 09:30')
 })
 
-test('会话生命周期：继续对话后从继续时刻重新保留 24h', () => {
+test('会话生命周期：继续对话后从继续时刻重新保留 30 分钟', () => {
   // 已结束的会话（2 天前末次咨询），继续对话后不应再判为已结束
   const s = { status: 'active', updatedAt: '2026-11-25 10:12', resumedAt: '2026-11-27 16:00', ticketId: null }
   assert.equal(sessionEndInfo(s, [], '2026-11-27 16:00').ended, false)
-  assert.equal(sessionEndInfo(s, [], '2026-11-28 15:59').ended, false)
-  const hit = sessionEndInfo(s, [], '2026-11-28 16:00')
+  assert.equal(sessionEndInfo(s, [], '2026-11-27 16:29').ended, false)
+  const hit = sessionEndInfo(s, [], '2026-11-27 16:30')
   assert.equal(hit.ended, true)
   assert.equal(hit.basis, 'resume')
 })
@@ -202,13 +202,34 @@ test('会话生命周期：已标记 ended 的会话始终返回已结束', () =
   assert.equal(sessionEndInfo(s, [], '2026-11-27 10:00').ended, true)
 })
 
-test('种子会话：一条进行中、一条已结束；加 24h 后主会话结束', () => {
+test('种子会话：一条进行中、一条已结束；推进 30 分钟后主会话结束', () => {
   const sessions = buildSeedSessions()
   assert.equal(sessions.length, 2)
+  // 种子主会话末次咨询 15:38，演示当前时刻 16:00 仍在 30 分钟保留期内
   assert.equal(sessionEndInfo(sessions[0], [], '2026-11-27 16:00').ended, false)
   assert.equal(sessionEndInfo(sessions[1], [], '2026-11-27 16:00').ended, true)
-  assert.equal(sessionEndInfo(sessions[0], [], '2026-11-28 15:20').ended, true)
-  assert.equal(addHours('2026-11-27 15:20', 24), '2026-11-28 15:20')
+  assert.equal(sessionEndInfo(sessions[0], [], '2026-11-27 16:08').ended, true)
+  assert.equal(addMinutes('2026-11-27 16:00', 30), '2026-11-27 16:30')
+})
+
+test('前置分流：域外问题只答在场结论、引导转人事，不提供解答入口', () => {
+  const social = DIALOG_SCRIPTS.social
+  assert.ok(social, 'social 脚本应在场')
+  const texts = Object.values(social.nodes).map(n => n.text || '').join('\n')
+  // 在场结论可答（代扣结论）
+  assert.match(texts, /代扣/)
+  // 域外部分不做解答，只引导转人事
+  assert.match(texts, /我这边查不到/)
+  assert.match(texts, /转给人事/)
+  // 员工侧不得出现内部词（事务单 / 分流 / 围墙等文档用语）
+  assert.doesNotMatch(texts, /事务单|分流|围墙|底账|在场|域外/)
+  // 转人事必须落在带类型与说明的卡片上
+  const s3 = social.nodes.s3
+  assert.equal(s3.card.type, 'service')
+  assert.deepEqual(s3.card.rows.map(r => r.label), ['处理类型', '事项说明'])
+  // 提交动作由员工确认触发
+  assert.ok(s3.options.some(o => o.label === '提交给人事处理'))
+  assert.ok(s3.options.some(o => o.label === '不用了'))
 })
 
 test('员工侧防泄漏：对话脚本不得出现内部机制词汇', () => {

@@ -1,12 +1,12 @@
 /**
- * 「薪酬查询 Agent」文档模块的章节元数据（单一数据源）。
+ * 「人事服务 Agent」文档模块的章节元数据（单一数据源）。
  *
  * 挂在【模块化薪酬】分组下。同时供：文档中心左侧菜单（menu.js）+ 路由（routes.js）
  * + 索引页章节卡片（SalaryAgentGuide.vue）。
  *
  * 章节按公司 PRD 模板编号：一、版本信息 / 二、变更日志 / 三、文档说明 / 四、需求背景 /
- * 五、需求范围 / 六、功能详细说明（6.1 查询范围 / 6.2 围墙体系 / 6.3 应答深度分层 /
- * 6.4 完整求证链 / 6.5 产品入口与人工出口 / 6.6 争议升级与薪酬工单）/
+ * 五、需求范围（两段式：第 1 段场景到人事的通路 / 第 2 段用 Agent 压减人工接触）/ 六、功能详细说明
+ * （6.1 查询范围 / 6.2 围墙体系 / 6.3 应答深度分层 / 6.4 完整求证链 / 6.5 产品入口与事务单 / 6.6 争议升级与薪酬工单）/
  * 七、附录（7.1 待决事项 / 7.2 薪酬项清单·客户经理 / 7.3 薪酬项清单·推拿师 / 7.4 薪酬项清单·非全推拿师）。
  */
 export const salaryAgentChapters = [
@@ -55,7 +55,7 @@ export const salaryAgentChapters = [
     order: '五',
     title: '需求范围',
     nav: '需求范围',
-    subtitle: '一张图看范围：提问链路 → 做的四件事 → 不做在围墙外 → 岗位覆盖 2×2',
+    subtitle: '两段式：第 1 段打通场景到人事的通路，第 2 段用 Agent 把接触人事的机会压到最小',
     routeName: 'doc-salary-agent-scope',
     path: '/docs/salary-agent/scope',
     file: 'sections/SA05Scope.vue'
@@ -179,9 +179,9 @@ export const salaryAgentFeatureChapters = [
   {
     id: '6-5',
     no: '6.5',
-    title: '产品入口、使用链路与人工出口',
-    nav: '产品入口',
-    subtitle: '单独入口【薪酬咨询助手】（暂定名）；进入即锁定本人；IM 单向通道控制；会话保留与结束',
+    title: '移动端功能地图与入口',
+    nav: '移动端功能',
+    subtitle: '入口规则 → 功能地图（五个模块）→ 对话页 / 我的事项 / 历史逐个展开 → 事务单与 IM 通道规则',
     routeName: 'doc-salary-agent-6-5',
     path: '/docs/salary-agent/6-5',
     file: 'sections/SA65Entry.vue'

@@ -23,6 +23,8 @@ import { orchChapters, orchFeatureChapters } from './orchestrationChapters.js'
 import { parttimeChapters, parttimeFeatureChapters } from './parttimeChapters.js'
 import { generalParamChapters, generalParamFeatureChapters } from './generalParamChapters.js'
 import { salaryAgentChapters, salaryAgentFeatureChapters, salaryAgentAppendixChapters } from './salaryAgentChapters.js'
+import { hrServiceAgentChapters, hrServiceAgentFeatureChapters } from './hrServiceAgentChapters.js'
+import { policyRepoChapters, policyRepoFeatureChapters } from './policyRepoChapters.js'
 import { hrScheduleChapters, hrScheduleFeatureChapters } from './hrScheduleChapters.js'
 
 // 把 chapters 转换成菜单叶子节点
@@ -107,6 +109,30 @@ const salaryAgentChapterMenu = salaryAgentChapters.flatMap(ch => {
   return [node]
 })
 
+// 人事服务 Agent2：五类平级，第六章下 10 个功能章节缩进一层。
+const hrServiceAgentChapterMenu = hrServiceAgentChapters.flatMap(ch => {
+  const node = { index: ch.routeName, label: `${ch.order}、${ch.nav || ch.title}` }
+  if (ch.id === 'features') {
+    return [
+      node,
+      ...hrServiceAgentFeatureChapters.map(f => ({ index: f.routeName, label: `${f.no} ${f.nav || f.title}`, indent: true }))
+    ]
+  }
+  return [node]
+})
+
+// 政策资料仓库：通用支撑侧功能，第六章下功能章节缩进一层。
+const policyRepoChapterMenu = policyRepoChapters.flatMap(ch => {
+  const node = { index: ch.routeName, label: `${ch.order}、${ch.nav || ch.title}` }
+  if (ch.id === 'features') {
+    return [
+      node,
+      ...policyRepoFeatureChapters.map(f => ({ index: f.routeName, label: `${f.no} ${f.nav || f.title}`, indent: true }))
+    ]
+  }
+  return [node]
+})
+
 // ---------- 单文档离线包的菜单裁剪 ----------
 // npm run static:doc -- --doc=/docs/x 时，构建期注入 VITE_DOC_SCOPE；
 // 这里把菜单裁到「祖先链 + 本文档」：文档目录、兄弟分组、没进包的同组文档一律不留，
@@ -181,13 +207,29 @@ export const docMenuSource = [
         to: '/docs/general-param',
         children: generalParamChapterMenu
       },
-      // 薪酬查询 Agent：模块化薪酬下的一份需求说明，不单独占一级分组
+      // 人事服务 Agent：模块化薪酬下的一份需求说明（已被 v2 取代，标过期）
       {
         index: 'doc-salary-agent',
-        label: '薪酬查询 Agent',
+        label: '人事服务 v1（过期）',
         icon: Reading,
         to: '/docs/salary-agent',
         children: salaryAgentChapterMenu
+      },
+      // 人事服务 Agent2：五类平级的重写版，现行版
+      {
+        index: 'doc-hr-service-agent',
+        label: '人事服务 v2',
+        icon: Reading,
+        to: '/docs/hr-service-agent',
+        children: hrServiceAgentChapterMenu
+      },
+      // 政策资料仓库：通用支撑侧功能，服务于所有场景域
+      {
+        index: 'doc-policy-repo',
+        label: '政策资料仓库',
+        icon: Reading,
+        to: '/docs/policy-repo',
+        children: policyRepoChapterMenu
       }
     ]
   },

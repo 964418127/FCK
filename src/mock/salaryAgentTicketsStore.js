@@ -14,7 +14,10 @@ import {
   buildNewSession,
   nextSessionId,
   sessionEndInfo,
-  addHours,
+  addMinutes,
+  tsOf,
+  sortForHrQueue,
+  SPECIAL_MONTHLY_QUOTA,
   DIALOG_SCRIPTS,
   matchScript,
   MONTHLY_QUOTA,
@@ -68,17 +71,16 @@ export const myTickets = computed(() =>
 export const monthlyUsed = computed(() => monthlyUsedOf(state.tickets, state.meId, MONTH_NOW))
 export const monthlyLeft = computed(() => monthlyLeftOf(state.tickets, state.meId, MONTH_NOW, MONTHLY_QUOTA))
 
-export const allTickets = computed(() =>
-  state.tickets.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
-)
+/** 人事侧全量（按两层队列排序：大类主题 → 薪酬内部 P1–P3 → 提出时间） */
+export const allTickets = computed(() => sortForHrQueue(state.tickets))
 
 /* ---------------- 对话推进器 ---------------- */
 
 const DEMO_EMPLOYEE = { id: 'E-107', name: '蓝田', position: '全职推拿师' }
 
-/** 演示当前时间（可推进，用于展示 24h 自动结束） */
+/** 演示当前时间（可推进，用于展示 30 分钟无对话自动结束） */
 export const demoNow = computed(() => state.demoNow)
-export function advanceDemoHours (n) { state.demoNow = addHours(state.demoNow, n) }
+export function advanceDemoMinutes (n) { state.demoNow = addMinutes(state.demoNow, n) }
 export function resetDemoTime () { state.demoNow = DEMO_NOW_INIT }
 
 export const dialog = computed(() => currentSession())
@@ -113,6 +115,18 @@ export function resumeLastSession () {
     .filter(s => s.messages.length && !sessionEndInfo(s, state.tickets, state.demoNow).ended)
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
   state.currentSessionId = alive.length ? alive[0].id : null
+}
+
+/**
+ * 首次进入演示：种子会话只当「历史记录」用，不自动续上——
+ * 否则每次打开都落进种子里那条停在薪酬脚本的会话，看不到欢迎态与五类场景。
+ * 只在冷启动首次渲染调用一次（后续仍按 resumeLastSession 行为）。
+ */
+let firstEntered = false
+export function enterFreshIfFirst () {
+  if (firstEntered) { resumeLastSession(); return }
+  firstEntered = true
+  state.currentSessionId = null
 }
 
 /** 新建对话：当前会话置空，回欢迎态（原会话保留在历史里） */
@@ -210,7 +224,7 @@ export function openScript (scriptId, firstText, defer = false) {
   state.sessions.push(session)
   state.currentSessionId = session.id
   const deliver = () => {
-    pushAgentNode(messages, firstAgentNode)
+    pushAgentNode(messages, firstAgentNode, session.ctx)
     session.ended = !!firstAgentNode && !!firstAgentNode.end
     touch(session)
   }
@@ -221,9 +235,14 @@ export function openScript (scriptId, firstText, defer = false) {
 /** 输入框自由发送：引导话术（员工语言，不含内部机制词） */
 const GUIDE_TEXT = '这个问题我暂时帮不上。我主要帮你查本人最近 3 个月已发放薪酬的求证，以及本月算薪前的预估。换个问法试试，比如：客次提成、常乐豆、这个月提成有多少。'
 
+/** 跨场景提问：不回答，只告知这条消息没发给人事 */
+const CROSS_SCENE_TEXT = '这条消息没有发给人事 —— 当前这条对话只在处理本场景的事。如果要问别的事，请回到首页另起一条。'
+
+/** 跨场景提问：不回答，只告知这条消息没发给人事 */
+
 /**
  * 输入框发送统一入口：
- * - 对话进行中：追加用户气泡 + 助手自然回应，不打断当前脚本（选项仍可点）
+ * - 对话进行中：先判这句话属不属于当前场景 —— 跨场景不回答、告知未发给人事；同场景则自然回应
  * - 欢迎态 / 已结束态：关键词命中脚本则发起新咨询；未命中则建一条引导会话
  */
 export function sendText (text) {
@@ -233,6 +252,46 @@ export function sendText (text) {
   if (d && !d.ended && !d.pendingConfirm && !currentEndInfo.value.ended && d.messages.length) {
     d.messages.push({ from: 'user', text: t })
     touch(d)
+    // 跨场景拦截：这句话命中的是另一类场景 → 不回答，告知没发给人事
+    const hit = matchScript(t)
+    if (hit && d.scriptId && hit !== d.scriptId) {
+      withThinking(() => {
+        d.messages.push({
+          from: 'agent',
+          text: CROSS_SCENE_TEXT,
+          card: null,
+          options: null,
+          ticketLink: false
+        })
+      })
+      return
+    }
+    // 同场景内的其他问法：薪酬场景要认「别的场景导致薪酬受影响」，就地引导取证不拒绝
+    if (d.scriptId === 'piecework' && /扣|工资|薪酬|提成|收入|钱/.test(t)) {
+      withThinking(() => {
+        d.messages.push({
+          from: 'agent',
+          text: '这部分属于薪酬范围，我按薪酬给你查。你说的是哪一项、哪个月？（比如「11 月请假扣款」）我核对后把依据和金额一起给你；如果确实有出入，我们走复核。',
+          card: null,
+          options: null,
+          ticketLink: false
+        })
+      })
+      return
+    }
+    // 同场景内的其他问法：薪酬场景要认「别的场景导致薪酬受影响」，就地引导取证不拒绝
+    if (d.scriptId === 'piecework' && /扣|工资|薪酬|提成|收入|钱/.test(t)) {
+      withThinking(() => {
+        d.messages.push({
+          from: 'agent',
+          text: '这部分属于薪酬范围，我按薪酬给你查。你说的是哪一项、哪个月？（比如「11 月请假扣款」）我核对后把依据和金额一起给你；如果确实有出入，我们走复核。',
+          card: null,
+          options: null,
+          ticketLink: false
+        })
+      })
+      return
+    }
     withThinking(() => {
       d.messages.push({ from: 'agent', text: GUIDE_TEXT, card: null, options: null, ticketLink: false })
     })
@@ -251,8 +310,10 @@ export function sendText (text) {
   })
 }
 
-function pushAgentNode (messages, node) {
+function pushAgentNode (messages, node, ctx) {
   if (!node) return
+  // 助手节点上的 meta（如复核结论、偏差金额）也要进上下文，否则成单弹层取不到值
+  if (node.meta && ctx) Object.assign(ctx, node.meta)
   messages.push({
     from: 'agent',
     text: node.text,
@@ -310,7 +371,7 @@ function advanceTo (script, nodeId) {
   d.nodeId = nodeId
   touch(d)
   if (!next) { d.ended = true; return }
-  pushAgentNode(d.messages, next)
+  pushAgentNode(d.messages, next, d.ctx)
   if (next.end) d.ended = true
 }
 
@@ -319,16 +380,92 @@ export const demoEmployee = DEMO_EMPLOYEE
 
 /* ---------------- 人事侧处理 ---------------- */
 
-/** 接单：pending → processing */
+/**
+ * 接单：pending → processing，并开启聊天通道（取代原「一次答复即结案」）。
+ * 通道是 scoped 的：只聊本单事由。薪酬单仍保留内部 P1–P3 优先级。
+ */
 export function hrTake (ticketId) {
   const t = state.tickets.find(t => t.id === ticketId)
-  if (t && t.status === 'pending') t.status = 'processing'
+  if (t && t.status === 'pending') {
+    t.status = 'processing'
+    if (!t.messages) t.messages = []
+    if (!t.channelOpenedAt) t.channelOpenedAt = state.demoNow
+  }
 }
 
-/** 答复结案：processing → closed（一次答复即结案） */
+/** 人事在通道里发消息（可多轮，不再一锤定音） */
+export function hrSendChat (ticketId, text) {
+  const t = state.tickets.find(t => t.id === ticketId)
+  const msg = String(text || '').trim()
+  if (!t || !msg || t.status === 'closed') return
+  if (!t.messages) t.messages = []
+  t.messages.push({ from: 'hr', at: state.demoNow, text: msg })
+}
+
+/** 员工在通道里补充说明 */
+export function empSendChat (ticketId, text) {
+  const t = state.tickets.find(t => t.id === ticketId)
+  const msg = String(text || '').trim()
+  if (!t || !msg || t.status !== 'processing') return
+  if (!t.messages) t.messages = []
+  t.messages.push({ from: 'emp', at: state.demoNow, text: msg })
+}
+
+/** 关闭工单：手动关闭，或标记处理完成后 24h 自动关闭 */
+export function hrClose (ticketId, { reason = 'manual' } = {}) {
+  const t = state.tickets.find(t => t.id === ticketId)
+  if (!t || t.status === 'closed') return
+  const lastHr = (t.messages || []).filter(m => m.from === 'hr').slice(-1)[0]
+  t.status = 'closed'
+  t.closedAt = state.demoNow
+  t.closeReason = reason // manual | done-24h
+  if (!t.reply) {
+    t.reply = { by: '顾清岚', at: state.demoNow, text: lastHr ? lastHr.text : '本单已处理完毕。' }
+  }
+}
+
+/** 标记处理完成（不立即关闭，记完成时刻；到点 24h 后自动关闭） */
+export function hrMarkDone (ticketId) {
+  const t = state.tickets.find(t => t.id === ticketId)
+  if (!t || t.status === 'closed') return
+  t.doneAt = state.demoNow
+}
+
+/**
+ * 自动关闭扫描：已标记完成、且距完成时刻 ≥ 24h 的工单自动关闭。
+ * 由页面 computed 调用（演示态用 demoNow 判定），纯判定不改其它字段。
+ */
+export function autoCloseDue (ticketId) {
+  const t = state.tickets.find(t => t.id === ticketId)
+  if (!t || t.status === 'closed' || !t.doneAt) return false
+  const diff = tsOf(state.demoNow) - tsOf(t.doneAt)
+  return diff >= 24 * 60 * 60 * 1000
+}
+
+/** 薪酬单的旧口径答复（保留兼容：一次答复并结案） */
 export function hrReply (ticketId, text) {
   const t = state.tickets.find(t => t.id === ticketId)
-  if (!t || t.status !== 'processing' || !text) return
+  if (!t || !text) return
+  if (!t.messages) t.messages = []
+  t.messages.push({ from: 'hr', at: state.demoNow, text })
   t.status = 'closed'
-  t.reply = { by: '顾清岚', at: '2026-11-27 16:20', text }
+  t.closedAt = state.demoNow
+  t.closeReason = 'manual'
+  t.reply = { by: '顾清岚', at: state.demoNow, text }
 }
+
+/* ---------------- 特殊联系额度（月限 1 次） ---------------- */
+
+export const specialUsed = computed(() =>
+  state.tickets.filter(t => t.employeeId === state.meId && t.scene === 'special' &&
+    typeof t.createdAt === 'string' && t.createdAt.startsWith(MONTH_NOW)).length
+)
+export const specialLeft = computed(() => Math.max(0, 1 - specialUsed.value))
+
+/** 我的事务与工单（五类全含，倒序） */
+export const myEntries = computed(() =>
+  state.tickets
+    .filter(t => t.employeeId === state.meId)
+    .slice()
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+)

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人事薪酬产线 2027 规划 · v5 分块协作稿</title>
+<style>
+:root{
+  --brand:#a40035;--brand-deep:#7d0029;--brand-soft:#fbeef1;
+  --ink:#2b2321;--ink-2:#6b5e5a;--ink-3:#9a8d89;
+  --bg:#faf8f7;--card:#fff;--line:#ebe3e0;
+  --blue:#416b8c;--blue-soft:#eef4f8;--green:#2f7d5b;--green-soft:#eaf5ef;
+  --amber:#a96d18;--amber-soft:#fbf2e4;--gray-soft:#f2eeec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:258px;background:#fff;border-right:1px solid var(--line);padding:32px 0;z-index:20;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;padding:0 24px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;flex:none}
+.brand-txt strong{display:block;font-size:14px;font-weight:650;letter-spacing:.2px}
+.brand-txt span{display:block;font-size:11px;color:var(--ink-3);margin-top:2px}
+.nav-label{padding:0 24px;font-size:11px;color:var(--ink-3);letter-spacing:1px;margin-bottom:8px}
+.nav{overflow-y:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 24px;color:var(--ink-2);text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:.18s}
+.nav a:hover{background:var(--bg)}
+.nav a.active{color:var(--brand);border-left-color:var(--brand);background:var(--brand-soft);font-weight:650}
+.nav a .num{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ink-3);width:18px;flex:none}
+.nav a.active .num{color:var(--brand)}
+main{margin-left:258px}
+.chapter{max-width:1160px;margin:0 auto;padding:78px 64px 68px;min-height:100vh;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+.chapter:last-child{border-bottom:none}
+.ch-tag{display:inline-block;font-size:11px;letter-spacing:2px;color:var(--brand);font-weight:650;margin-bottom:14px}
+h1{font-size:clamp(36px,4.4vw,56px);line-height:1.22;font-weight:750;letter-spacing:-.7px}
+h2{font-size:clamp(27px,3.1vw,38px);line-height:1.28;font-weight:750;letter-spacing:-.4px;margin-bottom:8px}
+h3{font-size:17px;font-weight:650;line-height:1.4}
+.lead{font-size:18px;color:var(--ink-2);margin-top:20px;max-width:820px}
+.section-sub{font-size:14px;color:var(--ink-3);margin-bottom:30px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+.card h3{margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.card p{font-size:14px;color:var(--ink-2)}
+.card ul{margin:8px 0 0 18px;font-size:13px;color:var(--ink-2)}
+.card li{margin:4px 0}
+.kicker{font-size:12px;color:var(--ink-3);letter-spacing:1px;margin-bottom:6px}
+.pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:650;white-space:nowrap}
+.pill.red{background:var(--brand-soft);color:var(--brand)}
+.pill.gray{background:var(--gray-soft);color:var(--ink-2)}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.pill.purple{background:#f1eef8;color:#5a4a8c}
+.callout{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;padding:18px 22px;margin-top:24px;font-size:14px;color:var(--brand-deep)}
+.callout strong{font-weight:700}
+.callout.neutral{border-left-color:var(--blue);background:var(--blue-soft);color:#315570}
+.callout.green{border-left-color:var(--green);background:var(--green-soft);color:#245c43}
+.callout.amber{border-left-color:var(--amber);background:var(--amber-soft);color:#7d5212}
+.callout.amber strong{color:#7d5212}
+figure{margin:28px 0}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:12px;text-align:center}
+.svg-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;overflow-x:auto}
+.svg-wrap svg{display:block;width:100%;height:auto;min-width:680px}
+.note{display:none;margin-top:34px;background:#fffdf5;border:1px dashed #d9c98a;border-radius:12px;padding:18px 22px;font-size:13px;color:#6b5e3a}
+body.show-notes .note{display:block}
+.note b{color:#8a6d1f}
+.hint{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;font-size:12px;padding:9px 15px;border-radius:30px;z-index:30;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.15);user-select:none;border:0}
+.hint kbd{background:rgba(255,255,255,.2);border-radius:4px;padding:1px 6px;font-family:inherit;margin:0 2px}
+.cover-lead{font-size:clamp(18px,2vw,23px);color:var(--brand);font-weight:600;margin-top:26px;max-width:100%}
+.meta-line{margin-top:42px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);display:flex;gap:28px;flex-wrap:wrap}
+.meta-line span{display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--ink-3);font-weight:650;letter-spacing:.4px;background:#fdfbfa}
+td strong{font-weight:650}
+tr:last-child td{border-bottom:none}
+/* 待补块 */
+.todo{border:1.5px dashed var(--amber);background:var(--amber-soft);border-radius:14px;padding:20px 24px;margin-top:22px}
+.todo .kicker{color:var(--amber);font-weight:650}
+.todo ul{margin:10px 0 0 18px;font-size:13.5px;color:#7d5212}
+.todo li{margin:5px 0}
+.closing{margin-top:34px;background:var(--brand);color:#fff;border-radius:16px;padding:30px 34px}
+.closing .kicker{color:rgba(255,255,255,.65)}
+.closing h3{font-size:24px;line-height:1.45;font-weight:650;margin-top:8px}
+@media(max-width:980px){.sidebar{display:none}main{margin-left:0}.chapter{padding:52px 24px}.g2,.g3{grid-template-columns:1fr}.svg-wrap svg{min-width:640px}}
+@media print{.sidebar,.hint{display:none}main{margin-left:0}.chapter{min-height:auto;page-break-after:always}.note{display:none}.svg-wrap svg{min-width:0}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">策</div>
+    <div class="brand-txt"><strong>人事薪酬产线 2027 规划</strong><span>v5 · 分块协作稿</span></div>
+  </div>
+  <div class="nav-label">章节目录（按块填充）</div>
+  <nav class="nav" id="nav">
+    <a href="#ch1" class="active"><span class="num">01</span>主张</a>
+    <a href="#ch2"><span class="num">02</span>① 背景与目标</a>
+    <a href="#ch3"><span class="num">03</span>② 现状盘点</a>
+    <a href="#ch4"><span class="num">04</span>③ 年度目标与指标</a>
+    <a href="#ch5"><span class="num">05</span>④ 规划内容 · 生命周期</a>
+    <a href="#ch6"><span class="num">06</span>⑤ 交付计划</a>
+    <a href="#ch7"><span class="num">07</span>⑥ 风险与依赖</a>
+  </nav>
+</aside>
+<main>
+
+<section class="chapter" id="ch1">
+  <span class="ch-tag">人事薪酬产线 · 2027 规划</span>
+  <h1>人事薪酬产线<br>2027 规划</h1>
+  <div class="cover-lead">支撑经营模式扩展，支撑人事工作重心转移，薪酬计算覆盖总部、非全客户经理、小店等更多场景。</div>
+  <div class="meta-line">
+    <span><i class="dot"></i>负责人 Lacus7</span>
+    <span><i class="dot"></i>版本 v5 · 分块协作稿</span>
+    <span><i class="dot"></i>2026 年 12 月</span>
+  </div>
+  <figure class="svg-wrap">
+    <svg viewBox="0 0 900 230" role="img" aria-label="六块结构">
+      <defs>
+        <style>.s-t{font:650 14px system-ui,sans-serif;fill:#2b2321}.s-s{font:12px system-ui,sans-serif;fill:#6b5e5a}.s-b{fill:#fff;stroke:#ebe3e0}.s-a{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#s-ah)}.s-ok{fill:#eaf5ef;stroke:#c9e3d6}.s-wait{fill:#fbf2e4;stroke:#e3cda0}</style>
+        <marker id="s-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker>
+      </defs>
+      <rect x="30" y="40" width="260" height="64" rx="12" class="s-b"/>
+      <text x="160" y="66" text-anchor="middle" class="s-t">① 背景与目标</text>
+      <text x="160" y="88" text-anchor="middle" class="s-s">企业目标 · 业务侧目标 · 边界</text>
+      <line x1="290" y1="72" x2="316" y2="72" class="s-a"/>
+      <rect x="318" y="40" width="260" height="64" rx="12" class="s-b"/>
+      <text x="448" y="66" text-anchor="middle" class="s-t">② 现状盘点</text>
+      <text x="448" y="88" text-anchor="middle" class="s-s">功能架构 · 真实进度 · 断点</text>
+      <line x1="578" y1="72" x2="604" y2="72" class="s-a"/>
+      <rect x="606" y="40" width="264" height="64" rx="12" class="s-b"/>
+      <text x="738" y="66" text-anchor="middle" class="s-t">③ 年度目标与指标</text>
+      <text x="738" y="88" text-anchor="middle" class="s-s">产品目标 2–3 条 · 口径表</text>
+      <rect x="160" y="128" width="260" height="64" rx="12" class="s-b"/>
+      <text x="290" y="154" text-anchor="middle" class="s-t">④ 规划内容</text>
+      <text x="290" y="176" text-anchor="middle" class="s-s">逐模块：目标状态 · 功能方案</text>
+      <rect x="448" y="128" width="220" height="64" rx="12" class="s-b"/>
+      <text x="558" y="154" text-anchor="middle" class="s-t">⑤ 交付计划</text>
+      <text x="558" y="176" text-anchor="middle" class="s-s">切片 · 依赖 · 分工</text>
+      <rect x="696" y="128" width="174" height="64" rx="12" class="s-b"/>
+      <text x="783" y="154" text-anchor="middle" class="s-t">⑥ 风险与依赖</text>
+      <text x="783" y="176" text-anchor="middle" class="s-s">假设 · 待定口径</text>
+    </svg>
+    <figcaption>规划书六块结构：①②③是地基，④是主体，⑤⑥是落地保障；当前协作进度在各章实时标注</figcaption>
+  </figure>
+  <div class="note"><b>协作方式说明：</b>本稿按六块结构分块写作。每块由 Lacus7 提供料、AI 成稿，成稿后逐块确认，最后统一优化表达。有料的块写成正文，缺料的块以「待补」块明确标注——不编、不拍。</div>
+</section>
+
+<section class="chapter" id="ch2">
+  <span class="ch-tag">BLOCK ① · 背景与目标</span>
+  <h2>背景与目标</h2>
+  <p class="section-sub">回答三个问题：企业要什么、这条产品线管什么、业务各方要什么。</p>
+  <h3 style="margin-top:10px">1.1 企业目标</h3>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <div class="kicker">目标一 · 客单价</div>
+      <p style="font-size:15px"><strong style="font-size:24px;color:var(--brand)">−3.5%</strong><br>整体客单价降价 3.5%。经营目标仍是上涨或维持——降的是基线零售价引流，靠项目结构升级与优秀服务者单价更高拉回实际客单价，营收靠订单数上涨。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">目标二 · 床位人员配置比</div>
+      <p style="font-size:15px"><strong style="font-size:24px;color:var(--brand)">0.54 → 0.6</strong><br>在岗推拿师 ÷ 床位数，从现状 0.54 提到 0.6——提在岗覆盖，不是提人效裁人。单量涨、在岗提、好师傅单价更高，三者共同指向"把有限的人排对地方"。</p>
+    </div>
+  </div>
+  <div class="callout">
+    <strong>客单价传导链（业务确认口径）：</strong>降基线价引流 → 项目结构升级 + 优秀服务者单价更高 → 实际客单价拉回甚至反超 → 订单数上涨 → 营收做平或上涨。
+  </div>
+  <p style="margin-top:28px">1.2 产品线定位</p>
+  <div class="card" style="margin-top:14px">
+    <p><strong>定位：</strong>本产品线是<strong>人事薪酬</strong>，按模块职能分人事、薪酬两条上下游子线。服务员工入职成功之后的完整生命周期——合同签署与续签、员工福利（社保、公积金、商业险）、排班、排假、打卡出勤、调店、调岗、合作形式变更（全职与非全转换）、涨价降价、收入计算、发薪与到账、离职、老员工再入职。岗位分业务侧（推拿师、客户经理）与总部两类。</p>
+    <p style="margin-top:8px"><strong>利润拆解：</strong>利润 =（客单价 × 订单数 − 订单×提成 − 固定成本）× 效率。本线不直接承担订单指标，而是通过把合适的人支撑到成单可能性最高的时段与门店，反向支撑订单达成与效率提升。</p>
+  </div>
+
+  <div class="todo">
+    <div class="kicker">待补 · 1.3 业务侧目标（料在你手里）</div>
+    <ul>
+      <li>HR 方面来年最想解决什么、最卡在哪</li>
+      <li>运营方面来年最想解决什么、最卡在哪</li>
+      <li>薪酬财务方面来年最想解决什么、最卡在哪</li>
+      <li>业务侧已定、必须由产品线承接的硬任务清单</li>
+    </ul>
+  </div>
+
+  <div class="note"><b>本章讲稿：</b>两个企业目标加一条定位。业务侧目标一栏待补——补上后本章即锁定，后续④的每部分都要能回溯到这里。</div>
+</section>
+
+<section class="chapter" id="ch3">
+  <span class="ch-tag">BLOCK ② · 现状盘点</span>
+  <h2>现状盘点</h2>
+  <p class="section-sub">按员工生命周期，盘清每段与人事打交道部分的现状与断点。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:150px">生命周期环节</th><th>现状（产品模块口径，每模块取现役一个）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>合同签署与续签</strong></td><td>员工档案已有劳动合同主体字段；签约/续签动作的系统化流程待与业务确认</td></tr>
+        <tr><td><strong>员工福利</strong></td><td>社保公积金个税月度汇总与流水 · 商业险管理 · 城市基准系数；福利数据来源章</td></tr>
+        <tr><td><strong>排班</strong></td><td>排班策略：容器 · 时段 · 名额来源算法（在岗/签约/业务量/实时需求）· 获取规则（直派/抢/申领审核）· 缺口补位规则 G0–G3</td></tr>
+        <tr><td><strong>排假</strong></td><td>假勤管理：假种字典 · 审核规则 · 岗位假勤方案 · 出勤与额度盘点</td></tr>
+        <tr><td><strong>打卡出勤</strong></td><td>打卡出勤记录，工时数据供收入计算（保底、工时费）消费</td></tr>
+        <tr><td><strong>调店 / 调岗 / 合作形式变更</strong></td><td>人员异动处理 · 合作关系表达雏形（员工档案劳动合同主体字段）</td></tr>
+        <tr><td><strong>涨价降价</strong></td><td>单价调整暂无系统化异动流程</td></tr>
+        <tr><td><strong>收入计算</strong></td><td>模块化薪酬：薪酬项定义 · 发放策略 · 工资表单 · 财务凭证 · 4 种用工模板 · 通用参数；常乐豆账户体系</td></tr>
+        <tr><td><strong>发薪与到账</strong></td><td>工资条发放；疑问处理由薪酬查询 Agent 服务（五域分流）</td></tr>
+        <tr><td><strong>离职</strong></td><td>离职流程：流程模板 · 系统检查项 · 交接编排 · 补偿金明细</td></tr>
+        <tr><td><strong>老员工再入职</strong></td><td>重新定级定价与合作关系重建的流程待与业务确认</td></tr>
+        <tr><td><strong>贯穿保障</strong></td><td>事件编排（原子行为组合抽象事件）· 通用参数 · 政策资料仓库 · AI 服务 · 合规校验层（待建）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout amber">
+    <strong>待补 · 各环节真实进度与负责组：</strong>上表只盘了功能现状；各环节"在用 / 建设中 / 只立项"的真实进度、负责团队，需要 Lacus7 补充后填入——避免把在建事项误写成全新增。
+  </div>
+  <div class="note"><b>讲稿：</b>这章按员工生命周期逐环节盘现状，环节名与下一章规划内容一一对应——看完现状看动作，不用来回翻。</div>
+</section>
+
+<section class="chapter" id="ch4">
+  <span class="ch-tag">BLOCK ③ · 年度目标与指标</span>
+  <h2>年度目标与指标</h2>
+  <p class="section-sub">2027 年产品线的三条目标，每个指标都能算、能追到对应工作项。</p>
+  <div class="grid g3">
+    <div class="card">
+      <div class="kicker">目标一</div>
+      <h3>支撑经营模式扩展</h3>
+      <p>合作小店等新形态上线时，主体关系、排班、薪酬结算以配置完成适配，不改代码。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">目标二</div>
+      <h3>支撑人事工作重心转移</h3>
+      <p>把人事从事务性工作（咨询、审批、人工把关）中释放，转向员工调配策略与区域需求满足。</p>
+    </div>
+    <div class="card">
+      <div class="kicker">目标三</div>
+      <h3>薪酬计算覆盖更多场景</h3>
+      <p>总部、非全客户经理、小店等多种合作模式与用工主体关系下，算得对、算得快、算得合规。</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:170px">指标</th><th>口径</th><th style="width:250px">对应工作项</th></tr></thead>
+      <tbody>
+        <tr><td><strong>新模式适配周期</strong></td><td>新合作形态从立项到"排班可排、薪酬可算"的天数</td><td>合作模型配置 · 薪酬模板与规则包</td></tr>
+        <tr><td><strong>在岗配置比</strong></td><td>在岗推拿师 ÷ 床位数，按门店月度追踪，0.54 → 0.6</td><td>排班撮合升级 · 人员配置测算</td></tr>
+        <tr><td><strong>人事事务工时占比</strong></td><td>薪酬咨询 / 排班调班 / 审核排假占用工时占比下降</td><td>AI 赋能三个决策位</td></tr>
+        <tr><td><strong>合规成本</strong></td><td>仲裁赔付 + 补缴金额，按季度追踪下降</td><td>员工关系升级 · 合规数据治理</td></tr>
+        <tr><td><strong>结算准确率</strong></td><td>跨主体结算差错笔数 / 总笔数</td><td>主体分离结算 · 一致性校验</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>讲稿：</b>三条年度目标就是封面那句话的展开——经营模式扩展、人事重心转移、薪酬多场景。指标表里每个数都能算、都能追到具体工作项，不存在"愿景指标"。</div>
+</section>
+
+<section class="chapter" id="ch5">
+  <span class="ch-tag">BLOCK ④ · 规划内容</span>
+  <h2>规划内容 · 按生命周期</h2>
+  <p class="section-sub">与②现状盘点同一套环节名：每个环节先一句话现状，再列 2027 动作，右上角标挂靠目标。</p>
+
+  <div class="card" style="margin-top:20px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>① 合同签署与续签</h3><span class="pill green">挂：合规成本</span></div>
+    <p><strong>现状：</strong>员工档案已有劳动合同主体字段。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>签约 / 续签 / 变更走系统化流程，与合作关系段模型对齐（见环节⑤），变更留痕可举证。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>② 员工福利（社保 · 公积金 · 商业险）</h3><span class="pill green">挂：合规成本</span></div>
+    <p><strong>现状：</strong>月度汇总与流水、商业险管理、城市基准系数已具备。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>社保公积金购买主体由合作关系段推导（环节⑤的延伸）；社保规则按"城市 × 用工类型"成包管理，带版本回溯。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>③ 排班</h3><span class="pill red">挂：在岗配置比 0.6 · 撮合效率</span></div>
+    <p><strong>现状：</strong>名额来源算法（在岗 / 签约 / 业务量 / 实时需求）与缺口补位规则已具备。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>名额投放接入经营与行为分析、可解释；三层工时红线齐备；员工端时段推荐；优质时段向出勤稳定员工倾斜。</p>
+    <figure class="svg-wrap">
+      <svg viewBox="0 0 980 300" role="img" aria-label="撮合价值评估机制">
+        <defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker></defs>
+        <style>.mt{font:650 13px system-ui;fill:#2b2321}.ms{font:11.5px system-ui;fill:#6b5e5a}.mb{fill:#fff;stroke:#ebe3e0}.mh{fill:#fbeef1;stroke:#a40035}.ma{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#m1)}</style>
+        <rect x="20" y="30" width="200" height="90" rx="10" class="mb"/>
+        <text x="120" y="58" text-anchor="middle" class="mt">经营数据</text>
+        <text x="120" y="80" text-anchor="middle" class="ms">各时段订单密度</text>
+        <text x="120" y="97" text-anchor="middle" class="ms">项目结构 · 客单走势</text>
+        <rect x="20" y="150" width="200" height="90" rx="10" class="mb"/>
+        <text x="120" y="178" text-anchor="middle" class="mt">用户行为数据</text>
+        <text x="120" y="200" text-anchor="middle" class="ms">到店时段偏好</text>
+        <text x="120" y="217" text-anchor="middle" class="ms">项目选择 · 复购周期</text>
+        <line x1="220" y1="75" x2="290" y2="105" class="ma"/>
+        <line x1="220" y1="195" x2="290" y2="165" class="ma"/>
+        <rect x="292" y="90" width="230" height="90" rx="10" class="mb"/>
+        <text x="407" y="118" text-anchor="middle" class="mt">撮合价值评分</text>
+        <text x="407" y="140" text-anchor="middle" class="ms">时段×门店逐格打分</text>
+        <text x="407" y="158" text-anchor="middle" class="ms">0–100 · 每周滚动更新</text>
+        <line x1="522" y1="135" x2="592" y2="135" class="ma"/>
+        <rect x="594" y="90" width="170" height="90" rx="10" class="mh"/>
+        <text x="679" y="118" text-anchor="middle" class="mt" style="fill:#a40035">名额投放建议</text>
+        <text x="679" y="140" text-anchor="middle" class="ms">高价值时段名额上浮</text>
+        <text x="679" y="158" text-anchor="middle" class="ms">低价值时段名额收缩</text>
+        <line x1="764" y1="135" x2="830" y2="135" class="ma"/>
+        <rect x="832" y="98" width="128" height="74" rx="10" class="mb"/>
+        <text x="896" y="126" text-anchor="middle" class="mt">人事确认</text>
+        <text x="896" y="148" text-anchor="middle" class="ms">AI 建议 · 人拍板</text>
+        <rect x="292" y="220" width="668" height="56" rx="10" fill="#eef4f8"/>
+        <text x="626" y="242" text-anchor="middle" class="ms" style="fill:#416b8c">解释链：每次投放调整记录「哪个时段、分变化多少、主因是什么」</text>
+        <text x="626" y="262" text-anchor="middle" class="ms" style="fill:#416b8c">例：周五晚 18–21 时段 78→86 分，主因：本周预约量 +14%</text>
+      </svg>
+      <figcaption>撮合价值评分机制：经营与行为数据 → 时段×门店评分 → 名额投放建议（AI 到建议为止，人事确认生效，解释链为硬要求）</figcaption>
+    </figure>
+    <figure class="svg-wrap">
+      <svg viewBox="0 0 980 340" role="img" aria-label="工时面板与三层防线">
+        <style>.pt{font:650 13px system-ui;fill:#2b2321}.ps{font:11px system-ui;fill:#6b5e5a}.pbar{fill:#f2eeec}.pfill{fill:#416b8c}.pwarn{fill:#a96d18}</style>
+        <rect x="20" y="20" width="280" height="300" rx="16" fill="#fff" stroke="#ebe3e0"/>
+        <text x="160" y="52" text-anchor="middle" class="pt">本月非全工时（员工端）</text>
+        <text x="160" y="92" text-anchor="middle" class="ps">月累计 · 跨店合并</text>
+        <rect x="50" y="104" width="220" height="14" rx="7" class="pbar"/>
+        <rect x="50" y="104" width="180" height="14" rx="7" class="pfill"/>
+        <line x1="230" y1="98" x2="230" y2="124" stroke="#a40035" stroke-width="2"/>
+        <text x="238" y="136" class="ps" style="fill:#a40035">96h</text>
+        <text x="190" y="136" class="ps">72h</text>
+        <text x="160" y="164" text-anchor="middle" class="ps">再排 24h 触线 · 提前 8h 预警</text>
+        <text x="50" y="200" class="ps">本周</text>
+        <rect x="100" y="192" width="170" height="12" rx="6" class="pbar"/>
+        <rect x="100" y="192" width="150" height="12" rx="6" class="pwarn"/>
+        <text x="276" y="202" text-anchor="end" class="ps">21/24h</text>
+        <text x="50" y="232" class="ps">今日</text>
+        <rect x="100" y="224" width="170" height="12" rx="6" class="pbar"/>
+        <rect x="100" y="224" width="60" height="12" rx="6" class="pfill"/>
+        <text x="276" y="234" text-anchor="end" class="ps">1.5/4h</text>
+        <rect x="50" y="258" width="220" height="46" rx="10" fill="#fbeef1"/>
+        <text x="160" y="277" text-anchor="middle" class="ps" style="fill:#a40035">周三 18:00–22:00 不可再排</text>
+        <text x="160" y="295" text-anchor="middle" class="ps" style="fill:#a40035">原因：本周剩余 3h ＜ 时段 4h</text>
+        <rect x="340" y="60" width="180" height="60" rx="10" fill="#fff" stroke="#ebe3e0"/>
+        <text x="430" y="86" text-anchor="middle" class="pt">日 4h</text><text x="430" y="106" text-anchor="middle" class="ps">单店单日</text>
+        <rect x="540" y="60" width="180" height="60" rx="10" fill="#fff" stroke="#ebe3e0"/>
+        <text x="630" y="86" text-anchor="middle" class="pt">周 24h</text><text x="630" y="106" text-anchor="middle" class="ps">单店单周</text>
+        <rect x="740" y="60" width="200" height="60" rx="10" fill="#fbeef1" stroke="#a40035"/>
+        <text x="840" y="86" text-anchor="middle" class="pt" style="fill:#a40035">月 96h</text><text x="840" y="106" text-anchor="middle" class="ps">自然月 · 跨店合并累计</text>
+        <rect x="340" y="150" width="600" height="60" rx="10" fill="#eef4f8"/>
+        <text x="640" y="174" text-anchor="middle" class="ps" style="fill:#416b8c">三层防线共用一套口径配置 · 校验在「候选人过滤」阶段执行，不做事后回滚</text>
+        <text x="640" y="194" text-anchor="middle" class="ps" style="fill:#416b8c">触线前 8h 预警，员工与店长都可见「还差多少触线」；不可排原因写到小时</text>
+      </svg>
+      <figcaption>工时三层防线与员工端工时面板：日 4h / 周 24h / 月 96h 三层红线，月度按跨店合并累计，校验前置，预警先行</figcaption>
+    </figure>
+    <figure class="svg-wrap">
+      <svg viewBox="0 0 980 260" role="img" aria-label="推荐排序机制">
+        <defs><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker></defs>
+        <style>.rt{font:650 13px system-ui;fill:#2b2321}.rs{font:11.5px system-ui;fill:#6b5e5a}.rb{fill:#fff;stroke:#ebe3e0}.rh{fill:#fbeef1;stroke:#a40035}.rr{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#m2)}</style>
+        <rect x="30" y="40" width="230" height="130" rx="10" class="rb"/>
+        <text x="145" y="70" text-anchor="middle" class="rt">候选时段池</text>
+        <text x="145" y="94" text-anchor="middle" class="rs">开放中的名额</text>
+        <text x="145" y="114" text-anchor="middle" class="rs">过滤：三层工时红线</text>
+        <text x="145" y="134" text-anchor="middle" class="rs">过滤：跨店间隔 ≥30min</text>
+        <line x1="260" y1="105" x2="320" y2="105" class="rr"/>
+        <rect x="322" y="40" width="230" height="130" rx="10" class="rb"/>
+        <text x="437" y="70" text-anchor="middle" class="rt">个人匹配打分</text>
+        <text x="437" y="94" text-anchor="middle" class="rs">× 撮合价值分</text>
+        <text x="437" y="114" text-anchor="middle" class="rs">× 手法档位匹配度</text>
+        <text x="437" y="134" text-anchor="middle" class="rs">× 个人工时余量</text>
+        <line x1="552" y1="105" x2="612" y2="105" class="rr"/>
+        <rect x="614" y="40" width="180" height="130" rx="10" class="rh"/>
+        <text x="704" y="70" text-anchor="middle" class="rt" style="fill:#a40035">推荐 2–3 条</text>
+        <text x="704" y="94" text-anchor="middle" class="rs">每条带依据摘要</text>
+        <text x="704" y="114" text-anchor="middle" class="rs">价值在「敢信」不在多</text>
+        <text x="704" y="134" text-anchor="middle" class="rs">预计提成区间直接展示</text>
+        <rect x="814" y="40" width="150" height="130" rx="10" fill="#eaf5ef" stroke="#c9e3d6"/>
+        <text x="889" y="70" text-anchor="middle" class="rt" style="fill:#2f7d5b">底线</text>
+        <text x="889" y="94" text-anchor="middle" class="rs">只排序不隐藏</text>
+        <text x="889" y="114" text-anchor="middle" class="rs">未推荐名额</text>
+        <text x="889" y="134" text-anchor="middle" class="rs">全部可见可抢</text>
+        <rect x="30" y="196" width="934" height="44" rx="10" fill="#eef4f8"/>
+        <text x="497" y="224" text-anchor="middle" class="rs" style="fill:#416b8c">员工端「为你推荐」卡：推荐每小时刷新（低频），带依据摘要；卡面直接展示预计提成区间——收入可见是员工感知的第一触点</text>
+      </svg>
+      <figcaption>员工端推荐机制：候选过滤 → 个人匹配打分 → 少量带依据推荐；只排序不隐藏，推荐不成为流量分配权</figcaption>
+    </figure>
+    <figure class="svg-wrap">
+      <svg viewBox="0 0 980 210" role="img" aria-label="出勤意愿分机制">
+        <style>.wt{font:650 13px system-ui;fill:#2b2321}.ws{font:11.5px system-ui;fill:#6b5e5a}.wb{fill:#fff;stroke:#ebe3e0}</style>
+        <rect x="20" y="30" width="210" height="130" rx="10" class="wb"/>
+        <text x="125" y="58" text-anchor="middle" class="wt">出勤意愿分（0–100）</text>
+        <text x="125" y="84" text-anchor="middle" class="ws">近 8 周滚动计算</text>
+        <text x="125" y="106" text-anchor="middle" class="ws">出勤稳定性 + 承诺兑现率</text>
+        <text x="125" y="124" text-anchor="middle" class="ws">− 临时取消扣分</text>
+        <text x="125" y="142" text-anchor="middle" class="ws">− 频繁请假降档</text>
+        <line x1="230" y1="95" x2="290" y2="95" stroke="#b9adaa" stroke-width="1.6"/>
+        <rect x="292" y="30" width="230" height="130" rx="10" class="wb"/>
+        <text x="407" y="58" text-anchor="middle" class="wt">优质时段分配权重</text>
+        <text x="407" y="84" text-anchor="middle" class="ws">撮合价值 ≥80 分的时段</text>
+        <text x="407" y="106" text-anchor="middle" class="ws">按意愿分排序进优先池</text>
+        <text x="407" y="124" text-anchor="middle" class="ws">同分按先到先得</text>
+        <text x="407" y="142" text-anchor="middle" class="ws">权重规则门店可配 · 全程留痕</text>
+        <line x1="522" y1="95" x2="582" y2="95" stroke="#b9adaa" stroke-width="1.6"/>
+        <rect x="584" y="30" width="180" height="130" rx="10" fill="#eaf5ef" stroke="#c9e3d6"/>
+        <text x="674" y="58" text-anchor="middle" class="wt" style="fill:#2f7d5b">员工端可见</text>
+        <text x="674" y="84" text-anchor="middle" class="ws">「我的意愿分」页</text>
+        <text x="674" y="106" text-anchor="middle" class="ws">分数 · 构成 · 趋势全透明</text>
+        <text x="674" y="124" text-anchor="middle" class="ws">「多上班 → 好时段」</text>
+        <text x="674" y="142" text-anchor="middle" class="ws">的因果员工看得见</text>
+        <rect x="790" y="30" width="170" height="130" rx="10" fill="#fbf2e4" stroke="#e3cda0"/>
+        <text x="875" y="58" text-anchor="middle" class="wt" style="fill:#a96d18">前置条件</text>
+        <text x="875" y="84" text-anchor="middle" class="ws">「无必须拒绝请假的</text>
+        <text x="875" y="106" text-anchor="middle" class="ws">理由」合规判断</text>
+        <text x="875" y="124" text-anchor="middle" class="ws">需业务 + 法务背书</text>
+        <text x="875" y="142" text-anchor="middle" class="ws">背书前不上线</text>
+      </svg>
+      <figcaption>出勤意愿分：只影响优质时段排序、普通时段不受影响；分数全透明、无「不合格」档；合规背书前不上线</figcaption>
+    </figure>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>④ 排假</h3><span class="pill red">挂：人事事务工时占比</span></div>
+    <p><strong>现状：</strong>假种字典、审核规则、岗位假勤方案已具备；人事被迫人肉识别"是否真的需要请假"——而劳动合规上并无必须拒绝请假的理由。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>假勤回归事实记录与调度反馈——审批简化为事实登记 + 自动触发缺口补位；常请假员工的排班策略调整建议由系统生成、人事确认执行；假种字典标注"是否计入出勤意愿分"（衔接环节③）。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>⑤ 调店 · 调岗 · 合作形式变更 · 涨价降价</h3><span class="pill green">挂：合规成本 · 结算准确率</span></div>
+    <p><strong>现状：</strong>人员异动处理已有；合作关系表达有雏形（劳动合同主体字段）；涨价降价暂无系统化流程。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>合作关系段模型落地——一段 = 门店 × 用工类型 × 用工主体 × 起止日期，档案页合作关系时间轴；调店、调岗、全职与非全转换、涨价降价全部走异动流程并留痕；社保公积金购买主体由关系段推导、与人工登记做差异比对。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>⑥ 收入计算</h3><span class="pill blue">挂：新模式适配周期 · 结算准确率</span></div>
+    <p><strong>现状：</strong>模块化薪酬（薪酬项定义、发放策略、工资表单、财务凭证、4 种用工模板、通用参数）与常乐豆账户体系已具备。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>合作形态薪酬模板；用工主体与结算主体分离结算、工资单双主体展示；品牌服务费分账核算、计费口径留扩展位；薪酬计算前主体一致性校验（衔接环节⑤的关系段推导），错误拦截在发放之前。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>⑦ 发薪与到账</h3><span class="pill blue">挂：人事事务工时占比</span></div>
+    <p><strong>现状：</strong>工资条发放已有；疑问处理由薪酬查询 Agent 承接。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>发薪后疑问处理扩容——Agent 知识面按显示名称挂载政策资料（政策资料仓库为唯一资料源）；到账异常的处理路径标准化。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>⑧ 离职</h3><span class="pill green">挂：合规成本</span></div>
+    <p><strong>现状：</strong>离职流程模板、系统检查项、交接编排、补偿金明细已具备；离职作为变化段事实触发排班重算的链路已通。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>补偿金计算引用的月均工资口径纳入校验规则；离职触发的名额回收与关系段终止联动（衔接环节⑤）。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>⑨ 老员工再入职</h3><span class="pill gray">挂：待业务确认</span></div>
+    <p><strong>现状：</strong>重新定级定价与合作关系重建的流程待与业务确认。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>再入职走合作关系段新开段（衔接环节⑤）；历史关系段保留可查——工龄、历史档位不丢。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>贯穿 · 合规与数据地基</h3><span class="pill green">挂：合规成本</span></div>
+    <p><strong>现状：</strong>事件编排、通用参数、政策资料仓库、AI 服务已具备；合规校验层是本次规划的新增。</p>
+    <p style="margin-top:6px"><strong>2027 动作：</strong>已知合规错型固化为校验规则在业务流内拦截（错型清单与业务方逐条确认）；合规风险预警（规则式先行、AI 增强）带依据与建议动作；整改闭环工作台留痕；合规月报自动生成、仲裁赔付与补缴成本按季度呈现趋势。</p>
+  </div>
+  <div class="callout green">
+    <strong>人事工作重心转移（贯穿各环节）：</strong>AI 赋能落三个决策位——名额确认算得更准（环节③）、假期处理从审批转向激励（环节④）、全非配比数据决策（排班 / 假勤 / 实际产出数据供招聘与排班共看一张数）。释放的人事时间投向员工调配策略优化与区域需求满足策略落地。
+  </div>
+  <div class="note"><b>讲稿：</b>规划主体和现状盘点用同一套生命周期环节名——讲完现状（②）直接讲动作（④），每个环节右上角标了挂靠的年度目标。依赖关系在环节序号里自然呈现：⑤关系段模型是②主体推导、⑥一致性校验、⑧离职联动的地基。</div>
+</section>
+
+<section class="chapter" id="ch6">
+  <span class="ch-tag">BLOCK ⑤ · 交付计划</span>
+  <h2>交付计划</h2>
+  <p class="section-sub">按依赖排布，不按季度硬排。</p>
+  <div class="flow">
+    <div class="step"><b>第一步 · 数据地基</b><span>员工关系段模型 · 主体推导与校验</span></div>
+    <div class="step"><b>第二步 · 合作模型</b><span>合作形态配置 · 四元主体绑定 · 服务协议登记</span></div>
+    <div class="step"><b>第三步 · 配置与结算</b><span>薪酬模板与规则包 · 分离结算 · 服务费分账 · 门店配比测算（并行）</span></div>
+    <div class="step"><b>第四步 · 撮合升级</b><span>月96h校验 · 经营分析投放 · 时段推荐 · 激励排班</span></div>
+  </div>
+  <div class="callout neutral" style="margin-top:22px">
+    <strong>分工原则：</strong>本线牵头关系段模型、合作模型、排班撮合、合规主数据；薪酬结算与薪酬组共建；租金、供应链、杂费由外部系统供数，本线归集测算。合规治理贯穿全程、多组共建。
+  </div>
+  <div class="todo">
+    <div class="kicker">待补 · 交付计划细化（料在你手里）</div>
+    <ul>
+      <li>团队人力线数量与可并行的模块数——决定切片粒度</li>
+      <li>各模块当前在建进度——决定"收尾"与"新启"的起点差异</li>
+      <li>外部供数（租金 / 供应链 / 经营数据接口）的到位时间</li>
+    </ul>
+  </div>
+  <div class="note"><b>讲稿：</b>四步依赖链：先把关系段和主体修对，合作模型才立得住；配置与结算并行铺开；撮合升级最后做——因为它消费前面所有数据。分工边界讲清楚，待补块是人力线和在建进度，这两个数决定切片粒度，拿到后细化到里程碑。</div>
+</section>
+
+<section class="chapter" id="ch7">
+  <span class="ch-tag">BLOCK ⑥ · 风险与依赖</span>
+  <h2>风险与依赖</h2>
+  <p class="section-sub">假设摆明面上，会上逐条确认。</p>
+  <div class="grid g2">
+    <div class="assump"><b>假设一 · 合作小店用工：</b>默认按"承包方经营 + 承包方用工 + 品牌提供人事服务"设计；系统支持用工主体与结算主体分离，实际若品牌直签，改配置适配、不改架构。</div>
+    <div class="assump"><b>假设二 · 服务费计费待定：</b>确定要收、方式以后定；先做服务项登记 + 按登记金额核算，固定费 / 按人头 / 按营收比例三种口径留扩展位。</div>
+    <div class="assump"><b>假设三 · 全成本外部供数：</b>租金、供应链、杂费由外部系统供数，本线归集测算；供数未到时缺口标注可见，账不残缺。</div>
+    <div class="assump"><b>假设四 · 口径待统一：</b>非全月 96h 累计口径（自然月、跨店合并）待合规确认；非全"不购买社保公积金"与"单独缴纳工伤保险"两种口径需统一后落规则包；"没有必须拒绝员工请假的理由"的合规判断需业务与法务背书后，假期审核改造才全面铺开。</div>
+  </div>
+  <div class="table-wrap" style="margin-top:22px">
+    <table>
+      <thead><tr><th style="width:220px">外部依赖</th><th>内容</th><th style="width:160px">影响的工作项</th></tr></thead>
+      <tbody>
+        <tr><td><strong>经营数据接口</strong></td><td>门店历史经营数据与用户行为数据，用于名额投放分析与配比测算</td><td>排班撮合升级 · 配比测算</td></tr>
+        <tr><td><strong>全成本供数</strong></td><td>租金、供应链物资消耗、杂费数据接入</td><td>单店全成本测算</td></tr>
+        <tr><td><strong>合规口径确认</strong></td><td>月 96h 口径、非全社保口径、假期合规判断（法务背书）</td><td>工时校验 · 规则包 · 假期审核改造</td></tr>
+        <tr><td><strong>薪酬组共建</strong></td><td>合作形态薪酬模板、分离结算、服务费分账的规则模型共建</td><td>薪酬结算升级</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="closing">
+    <div class="kicker">收口</div>
+    <h3>一条生命周期主线，五个阶段的目标状态，<br>五个可算的指标，四个明面上的假设。</h3>
+  </div>
+  <div class="note"><b>收尾讲稿：</b>假设和依赖都摆在明面上：四个假设会上逐条确认，四项外部依赖有明确的责任方和影响范围。确认掉口径，对应工作项即可铺开。</div>
+</section>
+
+</main>
+<button class="hint" id="hint">演讲者备注 <kbd>P</kbd></button>
+<script>
+(function(){
+  var links=Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function activate(id){
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id);});
+  }
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){if(entry.isIntersecting){activate(entry.target.id);}});
+    },{rootMargin:'-20% 0px -65% 0px',threshold:0});
+    sections.forEach(function(s){if(s)obs.observe(s);});
+  }
+  links.forEach(function(a){a.addEventListener('click',function(){activate(a.getAttribute('href').slice(1));});});
+  function toggleNotes(){
+    var on=document.body.classList.toggle('show-notes');
+    document.getElementById('hint').innerHTML=on?'隐藏备注 <kbd>P</kbd>':'演讲者备注 <kbd>P</kbd>';
+  }
+  document.getElementById('hint').addEventListener('click',toggleNotes);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='p'||e.key==='P'){toggleNotes();}
+  });
+})();
+</script>
+</body>
+</html>

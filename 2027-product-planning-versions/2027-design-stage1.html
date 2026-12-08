@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设计展开 · 阶段一 排班上岗（提案稿）</title>
+<style>
+:root{
+  --brand:#a40035;--brand-soft:#fbeef1;--ink:#2b2321;--ink-2:#6b5e5a;--ink-3:#9a8d89;
+  --bg:#faf8f7;--card:#fff;--line:#ebe3e0;
+  --blue:#416b8c;--blue-soft:#eef4f8;--green:#2f7d5b;--green-soft:#eaf5ef;
+  --amber:#a96d18;--amber-soft:#fbf2e4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:56px 40px}
+.tag{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:650}
+.tag.prop{background:var(--brand-soft);color:var(--brand)}
+.tag.user{background:var(--green-soft);color:var(--green)}
+h1{font-size:30px;font-weight:750;letter-spacing:-.4px}
+.lead{font-size:15px;color:var(--ink-2);margin:10px 0 40px;max-width:760px}
+h2{font-size:20px;font-weight:650;margin:56px 0 6px;display:flex;align-items:center;gap:12px}
+h2 .no{width:28px;height:28px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.sub{font-size:13px;color:var(--ink-3);margin-bottom:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin-top:16px}
+.legend{display:flex;gap:14px;margin-bottom:28px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+ svg{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.edge{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.edge b{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:6px}
+.edge p{font-size:12.5px;color:var(--ink-2)}
+.edge .q{font-size:11px;color:var(--amber);font-weight:650}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}.wrap{padding:40px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>阶段一 · 排班策略 <span class="tag prop">设计展开样本 · 全部机制为提案</span></h1>
+  <p class="lead">把"名额投放、工时红线、时段推荐、激励倾斜"四个方向展开成机制与界面设计。绿色标签是你已确认的原话口径，红色标签是本稿提案——提案等待被砍，砍完剩下的就是方案。</p>
+  <div class="legend">
+    <span><span class="tag user">已确认口径</span>&nbsp;来自你的原话</span>
+    <span><span class="tag prop">提案</span>&nbsp;我展开的设计，等你裁决</span>
+  </div>
+
+  <h2><span class="no">1</span>名额投放：撮合价值怎么算</h2>
+  <p class="sub"><span class="tag user">已确认口径</span>&nbsp;更准的解法必然是经营数据分析 + 用户行为分析，才知道门店什么时候最需要什么服务员工。</p>
+  <div class="panel">
+    <svg viewBox="0 0 980 300" width="100%" role="img" aria-label="撮合价值评估机制">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker></defs>
+      <style>.t{font:650 13px system-ui;fill:#2b2321}.s{font:11.5px system-ui;fill:#6b5e5a}.box{fill:#fff;stroke:#ebe3e0}.hl{fill:#fbeef1;stroke:#a40035}.ar{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#a1)}.sc{font:750 20px system-ui;fill:#a40035}</style>
+      <rect x="20" y="30" width="200" height="90" rx="10" class="box"/>
+      <text x="120" y="58" text-anchor="middle" class="t">经营数据</text>
+      <text x="120" y="80" text-anchor="middle" class="s">各时段订单密度</text>
+      <text x="120" y="97" text-anchor="middle" class="s">项目结构 · 客单走势</text>
+      <rect x="20" y="150" width="200" height="90" rx="10" class="box"/>
+      <text x="120" y="178" text-anchor="middle" class="t">用户行为数据</text>
+      <text x="120" y="200" text-anchor="middle" class="s">到店时段偏好</text>
+      <text x="120" y="217" text-anchor="middle" class="s">项目选择 · 复购周期</text>
+      <line x1="220" y1="75" x2="290" y2="105" class="ar"/>
+      <line x1="220" y1="195" x2="290" y2="165" class="ar"/>
+      <rect x="292" y="90" width="230" height="90" rx="10" class="box"/>
+      <text x="407" y="118" text-anchor="middle" class="t">撮合价值评分</text>
+      <text x="407" y="140" text-anchor="middle" class="s">按时段×门店逐格打分</text>
+      <text x="407" y="158" text-anchor="middle" class="s">0–100 · 每周滚动更新</text>
+      <line x1="522" y1="135" x2="592" y2="135" class="ar"/>
+      <rect x="594" y="90" width="170" height="90" rx="10" class="hl"/>
+      <text x="679" y="118" text-anchor="middle" class="t" style="fill:#a40035">名额投放建议</text>
+      <text x="679" y="140" text-anchor="middle" class="s">高价值时段名额上浮</text>
+      <text x="679" y="158" text-anchor="middle" class="s">低价值时段名额收缩</text>
+      <line x1="764" y1="135" x2="830" y2="135" class="ar"/>
+      <rect x="832" y="98" width="128" height="74" rx="10" class="box"/>
+      <text x="896" y="126" text-anchor="middle" class="t">人事确认</text>
+      <text x="896" y="148" text-anchor="middle" class="s">AI 建议 · 人拍板</text>
+      <rect x="292" y="220" width="472" height="56" rx="10" fill="#eef4f8"/>
+      <text x="528" y="242" text-anchor="middle" class="s" style="fill:#416b8c">解释链：每次投放调整记录「哪个时段、分变化多少、主因是什么」</text>
+      <text x="528" y="262" text-anchor="middle" class="s" style="fill:#416b8c">例：周五晚 18–21 时段 78→86 分，主因：本周预约量 +14%</text>
+    </svg>
+    <p class="sub" style="margin:14px 0 0"><span class="tag prop">提案要点</span>&nbsp;① 评分落到"时段×门店"格子，不落在人身上 ② 每周滚动更新而非实时 ③ 名额建议必须人事确认后生效——AI 只到"建议"为止 ④ 解释链是硬要求：没有依据的投放调整不生效。</p>
+  </div>
+
+  <h2><span class="no">2</span>工时红线：三层防线的界面表达</h2>
+  <p class="sub"><span class="tag user">已确认口径</span>&nbsp;非全受日 4h / 周 24h / 月 96h 约束（月 96h 原型未实现，待补）。</p>
+  <div class="panel row">
+    <svg viewBox="0 0 300 330" width="290" role="img" aria-label="员工工时面板mockup">
+      <style>.mt{font:650 13px system-ui;fill:#2b2321}.ms{font:11px system-ui;fill:#6b5e5a}.bar{fill:#f2eeec}.fill{fill:#416b8c}.warn{fill:#a96d18}.block{fill:#a40035}</style>
+      <rect x="10" y="10" width="280" height="310" rx="18" fill="#fff" stroke="#ebe3e0"/>
+      <text x="150" y="44" text-anchor="middle" class="mt">本月非全工时</text>
+      <text x="150" y="88" text-anchor="middle" class="ms">月累计 · 跨店合并</text>
+      <rect x="40" y="100" width="220" height="14" rx="7" class="bar"/>
+      <rect x="40" y="100" width="180" height="14" rx="7" class="fill"/>
+      <line x1="220" y1="94" x2="220" y2="120" stroke="#a40035" stroke-width="2"/>
+      <text x="228" y="132" class="ms" style="fill:#a40035">96h</text>
+      <text x="182" y="132" class="ms">72h</text>
+      <text x="150" y="160" text-anchor="middle" class="ms">再排 24h 触线 · 提前 8h 预警</text>
+      <text x="40" y="196" class="ms">本周</text>
+      <rect x="90" y="188" width="170" height="12" rx="6" class="bar"/>
+      <rect x="90" y="188" width="150" height="12" rx="6" class="warn"/>
+      <text x="266" y="198" text-anchor="end" class="ms">21/24h</text>
+      <text x="40" y="228" class="ms">今日</text>
+      <rect x="90" y="220" width="170" height="12" rx="6" class="bar"/>
+      <rect x="90" y="220" width="60" height="12" rx="6" class="fill"/>
+      <text x="266" y="230" text-anchor="end" class="ms">1.5/4h</text>
+      <rect x="40" y="256" width="220" height="46" rx="10" fill="#fbeef1"/>
+      <text x="150" y="275" text-anchor="middle" class="ms" style="fill:#a40035">周三 18:00–22:00 不可再排</text>
+      <text x="150" y="293" text-anchor="middle" class="ms" style="fill:#a40035">原因：本周剩余 3h ＜ 时段 4h</text>
+    </svg>
+    <div style="flex:1;min-width:280px">
+      <svg viewBox="0 0 620 200" width="100%" role="img" aria-label="三层防线机制">
+        <style>.t{font:650 13px system-ui;fill:#2b2321}.s{font:11.5px system-ui;fill:#6b5e5a}.box{fill:#fff;stroke:#ebe3e0}</style>
+        <rect x="20" y="30" width="180" height="60" rx="10" class="box"/>
+        <text x="110" y="56" text-anchor="middle" class="t">日 4h</text><text x="110" y="76" text-anchor="middle" class="s">单店单日（已上线）</text>
+        <rect x="220" y="30" width="180" height="60" rx="10" class="box"/>
+        <text x="310" y="56" text-anchor="middle" class="t">周 24h</text><text x="310" y="76" text-anchor="middle" class="s">单店单周（已上线）</text>
+        <rect x="420" y="30" width="180" height="60" rx="10" fill="#fbeef1" stroke="#a40035"/>
+        <text x="510" y="56" text-anchor="middle" class="t" style="fill:#a40035">月 96h（待建）</text><text x="510" y="76" text-anchor="middle" class="s">自然月 · 跨店合并累计</text>
+        <rect x="20" y="120" width="580" height="60" rx="10" fill="#eef4f8"/>
+        <text x="310" y="144" text-anchor="middle" class="s" style="fill:#416b8c">三层防线共用一套口径配置 · 校验在「候选人过滤」阶段执行而非排班结果回滚</text>
+        <text x="310" y="164" text-anchor="middle" class="s" style="fill:#416b8c">触线前 8h 预警 → 员工与店长都能看到"还差多少触线"</text>
+      </svg>
+      <p class="sub" style="margin:12px 0 0"><span class="tag prop">提案要点</span>&nbsp;① 月 96h 按"跨店合并"累计（和日/周的单店口径不同，跨店的人最容易被漏）② 校验前置到候选人过滤，不做事后回滚 ③ 触线前 8h 预警，员工自己先知道 ④ 不可排原因写具体到小时数——"还差 1.5h 才够这个时段"比"违反规则"有用。</p>
+    </div>
+  </div>
+
+  <h2><span class="no">3</span>员工端推荐：长什么样</h2>
+  <p class="sub"><span class="tag user">已确认口径</span>&nbsp;给员工推荐最佳排班时段建议；利员工（提高收入）+ 利企业（客户需求被满足）。</p>
+  <div class="panel row">
+    <svg viewBox="0 0 300 380" width="290" role="img" aria-label="推荐卡片mockup">
+      <style>.mt{font:650 13px system-ui;fill:#2b2321}.ms{font:11px system-ui;fill:#6b5e5a}.mb{font:750 15px system-ui;fill:#a40035}</style>
+      <rect x="10" y="10" width="280" height="360" rx="18" fill="#fff" stroke="#ebe3e0"/>
+      <text x="150" y="44" text-anchor="middle" class="mt">可抢单 · 为你推荐</text>
+      <rect x="26" y="62" width="248" height="104" rx="12" fill="#fbeef1" stroke="#e3c0cb"/>
+      <text x="40" y="88" class="mb">周五 18:00–22:00 · 蓝田店</text>
+      <text x="40" y="108" class="ms">预计提成 ¥180–220</text>
+      <text x="40" y="130" class="ms">为什么推荐你：</text>
+      <text x="40" y="148" class="ms">· 该时段撮合价值 86 分（本周第 2 高）</text>
+      <text x="40" y="162" class="ms">· 与你的手法档位匹配 · 工时余量足</text>
+      <rect x="26" y="180" width="248" height="88" rx="12" fill="#fff" stroke="#ebe3e0"/>
+      <text x="40" y="206" class="mt">周六 14:00–18:00 · 蓝田店</text>
+      <text x="40" y="226" class="ms">预计提成 ¥140–160</text>
+      <text x="40" y="248" class="ms">撮合价值 72 分 · 与你档位匹配</text>
+      <rect x="26" y="282" width="120" height="36" rx="18" fill="#a40035"/>
+      <text x="86" y="304" text-anchor="middle" class="ms" style="fill:#fff">抢单</text>
+      <text x="160" y="304" class="ms">推荐每小时刷新一次</text>
+    </svg>
+    <div style="flex:1;min-width:280px">
+      <svg viewBox="0 0 620 220" width="100%" role="img" aria-label="推荐排序机制">
+        <style>.t{font:650 13px system-ui;fill:#2b2321}.s{font:11.5px system-ui;fill:#6b5e5a}.box{fill:#fff;stroke:#ebe3e0}.ar{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#a1)}</style>
+        <rect x="20" y="40" width="170" height="110" rx="10" class="box"/>
+        <text x="105" y="70" text-anchor="middle" class="t">候选时段池</text>
+        <text x="105" y="92" text-anchor="middle" class="s">开放中的名额</text>
+        <text x="105" y="110" text-anchor="middle" class="s">过滤：三层工时红线</text>
+        <text x="105" y="128" text-anchor="middle" class="s">过滤：跨店间隔 ≥30min</text>
+        <line x1="190" y1="95" x2="250" y2="95" class="ar"/>
+        <rect x="252" y="40" width="170" height="110" rx="10" class="box"/>
+        <text x="337" y="66" text-anchor="middle" class="t">个人匹配打分</text>
+        <text x="337" y="90" text-anchor="middle" class="s">× 撮合价值分</text>
+        <text x="337" y="108" text-anchor="middle" class="s">× 手法档位匹配度</text>
+        <text x="337" y="126" text-anchor="middle" class="s">× 个人工时余量</text>
+        <line x1="422" y1="95" x2="482" y2="95" class="ar"/>
+        <rect x="484" y="40" width="116" height="110" rx="10" fill="#fbeef1" stroke="#a40035"/>
+        <text x="542" y="70" text-anchor="middle" class="t" style="fill:#a40035">推荐 2–3 条</text>
+        <text x="542" y="94" text-anchor="middle" class="s">每条带依据</text>
+        <text x="542" y="112" text-anchor="middle" class="s">不追条数</text>
+        <text x="542" y="130" text-anchor="middle" class="s">追"敢信"</text>
+        <rect x="20" y="170" width="580" height="40" rx="10" fill="#eaf5ef"/>
+        <text x="310" y="195" text-anchor="middle" class="s" style="fill:#2f7d5b">底线：推荐只排序不隐藏——没被推荐的名额员工依然全部可见可抢</text>
+      </svg>
+      <p class="sub" style="margin:12px 0 0"><span class="tag prop">提案要点</span>&nbsp;① 只推 2–3 条、每条必带依据——推荐的价值在"敢信"不在多 ② 只排序不隐藏，推荐不变成流量分配权 ③ 预计提成区间直接展示（收入可见是员工感知的第一触点）④ 刷新频率低频（小时级）——高频刷新制造焦虑不制造撮合。</p>
+    </div>
+  </div>
+
+  <h2><span class="no">4</span>激励倾斜：愿上班者得优质时段</h2>
+  <p class="sub"><span class="tag user">已确认口径</span>&nbsp;劳动合规上没有必须拒绝请假的理由；对常请假员工调整排班策略，让愿意上班的员工获得更优质排班时段。</p>
+  <div class="panel">
+    <svg viewBox="0 0 980 210" width="100%" role="img" aria-label="出勤意愿分机制">
+      <style>.t{font:650 13px system-ui;fill:#2b2321}.s{font:11.5px system-ui;fill:#6b5e5a}.box{fill:#fff;stroke:#ebe3e0}</style>
+      <rect x="20" y="30" width="210" height="130" rx="10" class="box"/>
+      <text x="125" y="58" text-anchor="middle" class="t">出勤意愿分（0–100）</text>
+      <text x="125" y="84" text-anchor="middle" class="s">近 8 周滚动计算</text>
+      <text x="125" y="106" text-anchor="middle" class="s">出勤稳定性 + 承诺兑现率</text>
+      <text x="125" y="124" text-anchor="middle" class="s">− 临时取消扣分</text>
+      <text x="125" y="142" text-anchor="middle" class="s">− 频繁请假降档</text>
+      <line x1="230" y1="95" x2="290" y2="95" stroke="#b9adaa" stroke-width="1.6"/>
+      <rect x="292" y="30" width="230" height="130" rx="10" class="box"/>
+      <text x="407" y="58" text-anchor="middle" class="t">优质时段分配权重</text>
+      <text x="407" y="84" text-anchor="middle" class="s">撮合价值 ≥80 分的时段</text>
+      <text x="407" y="106" text-anchor="middle" class="s">按意愿分排序进入优先池</text>
+      <text x="407" y="124" text-anchor="middle" class="s">同分按先到先得</text>
+      <text x="407" y="142" text-anchor="middle" class="s">权重规则门店可配 · 全程留痕</text>
+      <line x1="522" y1="95" x2="582" y2="95" stroke="#b9adaa" stroke-width="1.6"/>
+      <rect x="584" y="30" width="180" height="130" rx="10" fill="#eaf5ef" stroke="#c9e3d6"/>
+      <text x="674" y="58" text-anchor="middle" class="t" style="fill:#2f7d5b">员工端可见</text>
+      <text x="674" y="84" text-anchor="middle" class="s">"我的意愿分"页</text>
+      <text x="674" y="106" text-anchor="middle" class="s">分数 · 构成 · 变化趋势</text>
+      <text x="674" y="124" text-anchor="middle" class="s">"多上班 → 好时段"</text>
+      <text x="674" y="142" text-anchor="middle" class="s">的因果员工看得见</text>
+      <rect x="790" y="30" width="170" height="130" rx="10" fill="#fbf2e4" stroke="#e3cda0"/>
+      <text x="875" y="58" text-anchor="middle" class="t" style="fill:#a96d18">前置条件</text>
+      <text x="875" y="84" text-anchor="middle" class="s">"无必须拒绝请假的</text>
+      <text x="875" y="106" text-anchor="middle" class="s">理由"合规判断</text>
+      <text x="875" y="124" text-anchor="middle" class="s">需业务 + 法务背书</text>
+      <text x="875" y="142" text-anchor="middle" class="s">背书前不铺开</text>
+    </svg>
+    <p class="sub" style="margin:14px 0 0"><span class="tag prop">提案要点</span>&nbsp;① 意愿分只影响"优质时段"排序，普通时段完全不受影响——倾斜有边界，不搞全员评分 ② 分数、构成、趋势对员工全透明——看不见的分数会变成黑箱惩罚 ③ 分档不设"不合格"，最低档只是拿不到优先池，不剥夺抢单资格 ④ 前置条件未背书前，此功能只出设计不上线。</p>
+  </div>
+
+  <p class="lead" style="margin-top:48px">以上是阶段一的展开样本。<strong style="color:var(--brand)">砍完这版，其余四个阶段照此深度展开。</strong>红标都是提案——你说砍哪条、改哪条，剩下的就是定稿。</p>
+</div>
+</body>
+</html>

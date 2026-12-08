@@ -12,7 +12,7 @@
           <li
             v-for="item in items"
             :key="item.id"
-            :class="{ active: activeId === item.id }"
+            :class="{ active: activeId === item.id, sub: item.indent }"
           >
             <a :href="'#' + item.id" @click.prevent="scrollToSection(item.id)">
               {{ item.label }}
@@ -169,6 +169,8 @@ const scrollToSection = (id) => {
   border-left-color: hsl(var(--primary));
   font-weight: 600;
 }
+.toc-list li.sub a { padding-left: 22px; font-size: 12px; opacity: 0.86; }
+.toc-list li.sub a::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.4; margin-right: 7px; vertical-align: middle; }
 
 .toc-slide-enter-active, .toc-slide-leave-active {
   transition: opacity 0.2s ease, transform 0.2s ease;
