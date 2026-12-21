@@ -23,6 +23,8 @@ import { orchChapters, orchFeatureChapters } from './orchestrationChapters.js'
 import { parttimeChapters, parttimeFeatureChapters } from './parttimeChapters.js'
 import { generalParamChapters, generalParamFeatureChapters } from './generalParamChapters.js'
 import { salaryAgentChapters, salaryAgentFeatureChapters, salaryAgentAppendixChapters } from './salaryAgentChapters.js'
+import { hqSalaryChapters, hqSalaryFeatureChapters } from './hqSalaryChapters.js'
+import { compensationStrategyChapters, compensationStrategyFeatureChapters } from './compensationStrategyChapters.js'
 import { hrServiceAgentChapters, hrServiceAgentFeatureChapters } from './hrServiceAgentChapters.js'
 import { policyRepoChapters, policyRepoFeatureChapters } from './policyRepoChapters.js'
 import { hrScheduleChapters, hrScheduleFeatureChapters } from './hrScheduleChapters.js'
@@ -133,6 +135,30 @@ const policyRepoChapterMenu = policyRepoChapters.flatMap(ch => {
   return [node]
 })
 
+// 总部岗位薪酬：第六章下功能章节缩进一层（6.1 通用 / 6.2 分岗位概览 / 6.3 薪酬项与数据对象）。
+const hqSalaryChapterMenu = hqSalaryChapters.flatMap(ch => {
+  const node = { index: ch.routeName, label: `${ch.order}、${ch.nav || ch.title}` }
+  if (ch.id === 'features') {
+    return [
+      node,
+      ...hqSalaryFeatureChapters.map(f => ({ index: f.routeName, label: `${f.no} ${f.nav || f.title}`, indent: true }))
+    ]
+  }
+  return [node]
+})
+
+// 发放策略（原地升级自补偿金发放策略）：第六章下 6.1~6.5 功能章节缩进一层。
+const compensationStrategyChapterMenu = compensationStrategyChapters.flatMap(ch => {
+  const node = { index: ch.routeName, label: `${ch.order}、${ch.nav || ch.title}` }
+  if (ch.id === 'features') {
+    return [
+      node,
+      ...compensationStrategyFeatureChapters.map(f => ({ index: f.routeName, label: `${f.no} ${f.nav || f.title}`, indent: true }))
+    ]
+  }
+  return [node]
+})
+
 // ---------- 单文档离线包的菜单裁剪 ----------
 // npm run static:doc -- --doc=/docs/x 时，构建期注入 VITE_DOC_SCOPE；
 // 这里把菜单裁到「祖先链 + 本文档」：文档目录、兄弟分组、没进包的同组文档一律不留，
@@ -170,12 +196,28 @@ export const docMenuSource = [
         icon: Reading,
         to: '/docs/hr-schedule',
         children: hrScheduleChapterMenu
+      },
+      // 人事服务 v1：旧版需求说明，已被 v2 取代，保留归档
+      {
+        index: 'doc-salary-agent',
+        label: '人事服务 v1（过期）',
+        icon: Reading,
+        to: '/docs/salary-agent',
+        children: salaryAgentChapterMenu
+      },
+      // 人事服务 v2：五类场景平级的现行版
+      {
+        index: 'doc-hr-service-agent',
+        label: '人事服务 v2',
+        icon: Reading,
+        to: '/docs/hr-service-agent',
+        children: hrServiceAgentChapterMenu
       }
     ]
   },
   {
     index: 'doc-product',
-    label: '模块化薪酬',
+    label: '薪酬引擎',
     icon: Document,
     children: [
       {
@@ -207,22 +249,6 @@ export const docMenuSource = [
         to: '/docs/general-param',
         children: generalParamChapterMenu
       },
-      // 人事服务 Agent：模块化薪酬下的一份需求说明（已被 v2 取代，标过期）
-      {
-        index: 'doc-salary-agent',
-        label: '人事服务 v1（过期）',
-        icon: Reading,
-        to: '/docs/salary-agent',
-        children: salaryAgentChapterMenu
-      },
-      // 人事服务 Agent2：五类平级的重写版，现行版
-      {
-        index: 'doc-hr-service-agent',
-        label: '人事服务 v2',
-        icon: Reading,
-        to: '/docs/hr-service-agent',
-        children: hrServiceAgentChapterMenu
-      },
       // 政策资料仓库：通用支撑侧功能，服务于所有场景域
       {
         index: 'doc-policy-repo',
@@ -230,6 +256,22 @@ export const docMenuSource = [
         icon: Reading,
         to: '/docs/policy-repo',
         children: policyRepoChapterMenu
+      },
+      // 总部岗位薪酬：财务线下预算口径转模块化薪酬，先落数字化中心类样板
+      {
+        index: 'doc-hq-salary',
+        label: '总部岗位薪酬',
+        icon: Reading,
+        to: '/docs/hq-salary',
+        children: hqSalaryChapterMenu
+      },
+      // 发放策略：策略类型枚举（工资/常乐豆/补偿金）+ 补偿金类型如何接住数仓两个数据对象
+      {
+        index: 'doc-compensation-strategy',
+        label: '发放策略v2',
+        icon: Reading,
+        to: '/docs/compensation-strategy',
+        children: compensationStrategyChapterMenu
       }
     ]
   },

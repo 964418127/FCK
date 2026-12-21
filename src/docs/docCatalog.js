@@ -20,7 +20,7 @@ export const docGroups = [
   {
     key: 'hr-center',
     label: '人事中心',
-    desc: '排班这件事的对象怎么分：容器承接什么、时段说什么、谁能占由谁定',
+    desc: '排班策略与员工统一人事服务：排班规则、五类场景分流、自助求证与人事工单',
     docs: [
       {
         gateId: 'doc-hr-center',
@@ -30,12 +30,30 @@ export const docGroups = [
         scope: '8 章 + 10 个功能章节',
         updated: '2026-11-24',
         path: '/docs/hr-schedule'
+      },
+      {
+        gateId: 'doc-salary-agent',
+        title: '人事服务 v1',
+        meta: 'v2.10 · 2026-12-01',
+        desc: '员工日常找人事的统一入口【人事服务】：Agent 一线接待、按域分流——薪酬查询与求证（三岗位底账、两层围墙、四层应答深度、支撑侧数据源与政策资料仓库、完整求证链、争议升级与薪酬工单）走薪酬域，请假 / 离职 / 参保等域外事项走事务单',
+        scope: '7 章 + 5 个功能章节',
+        updated: '2026-12-01',
+        path: '/docs/salary-agent'
+      },
+      {
+        gateId: 'doc-hr-service-agent',
+        title: '人事服务 v2',
+        meta: 'v1.0 · 2026-12-01',
+        desc: '五类场景平级的重写版：薪酬 / 请假 / 调班顶班 / 离职 / 特殊联系各成一章，共用规则（三道围墙、四层作答深度、通道额度、会话生命周期）抽到 6.8 只写一遍；薪酬既有口径一项不丢，只换位置',
+        scope: '7 章 + 10 个功能章节',
+        updated: '2026-12-01',
+        path: '/docs/hr-service-agent'
       }
     ]
   },
   {
     key: 'payroll',
-    label: '模块化薪酬',
+    label: '薪酬引擎',
     desc: '薪酬项怎么配、钱怎么算出来、工资条怎么组装',
     docs: [
       {
@@ -74,24 +92,6 @@ export const docGroups = [
         path: '/docs/general-param'
       },
       {
-        gateId: 'doc-salary-agent',
-        title: '人事服务 v1',
-        meta: 'v2.10 · 2026-12-01',
-        desc: '员工日常找人事的统一入口【人事服务】：Agent 一线接待、按域分流——薪酬查询与求证（三岗位底账、两层围墙、四层应答深度、支撑侧数据源与政策资料仓库、完整求证链、争议升级与薪酬工单）走薪酬域，请假 / 离职 / 参保等域外事项走事务单',
-        scope: '7 章 + 5 个功能章节',
-        updated: '2026-12-01',
-        path: '/docs/salary-agent'
-      },
-      {
-        gateId: 'doc-hr-service-agent',
-        title: '人事服务 v2',
-        meta: 'v1.0 · 2026-12-01',
-        desc: '五类场景平级的重写版：薪酬 / 请假 / 调班顶班 / 离职 / 特殊联系各成一章，共用规则（三道围墙、四层作答深度、通道额度、会话生命周期）抽到 6.8 只写一遍；薪酬既有口径一项不丢，只换位置',
-        scope: '7 章 + 10 个功能章节',
-        updated: '2026-12-01',
-        path: '/docs/hr-service-agent'
-      },
-      {
         gateId: 'doc-policy-repo',
         title: '政策资料仓库',
         meta: 'v1.0 · 2026-12-02',
@@ -99,6 +99,24 @@ export const docGroups = [
         scope: '7 章 + 5 个功能章节',
         updated: '2026-12-02',
         path: '/docs/policy-repo'
+      },
+      {
+        gateId: 'doc-hq-salary',
+        title: '总部岗位薪酬',
+        meta: 'v0.2 · 2026-12-15',
+        desc: '把财务线下预算口径翻译成模块化薪酬：第五章讲设计架构（四层全景 + 通用计算逻辑 + 职责边界），第六章 6.1 通用说明、6.2 分岗位概览、6.3 分岗位薪酬项与数据对象（数据对象设计主章节）',
+        scope: '7 章 + 3 个功能章节',
+        updated: '2026-12-15',
+        path: '/docs/hq-salary'
+      },
+      {
+        gateId: 'doc-compensation-strategy',
+        title: '发放策略v2',
+        meta: 'v0.2 · 2026-12-16',
+        desc: '发放策略加【策略类型】内部枚举（工资 / 常乐豆 / 补偿金）：一条策略只属一类、只挂本类单据，详情按类型只渲染本类映射；补偿金类型从数仓两个数据对象接住，配薪酬项 / 扣减项（按条件取值）+ 新增【补偿金个税】系统项，产出补偿金单，人员薪酬明细按单据类型拆行',
+        scope: '7 章 + 5 个功能章节',
+        updated: '2026-12-16',
+        path: '/docs/compensation-strategy'
       }
     ]
   },
