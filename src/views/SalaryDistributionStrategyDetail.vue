@@ -24,6 +24,12 @@
             <span class="info-value">{{ strategyData.id }}</span>
           </div>
           <div class="info-item">
+            <span class="info-label">策略类型</span>
+            <span class="info-value">
+              <el-tag size="small" :type="TYPE_TAG[strategyData.type]" effect="plain">{{ strategyData.type || '工资' }}</el-tag>
+            </span>
+          </div>
+          <div class="info-item">
             <span class="info-label">策略名称</span>
             <span class="info-value" v-if="!isEdit">{{ strategyData.name }}</span>
             <el-input v-else v-model="strategyData.name" style="width: 200px;" />
@@ -166,607 +172,493 @@
         </div>
       </div>
 
-      <!-- 工资单映射 / 常乐豆映射 Tab -->
-      <div class="card">
-        <el-tabs v-model="activeTab">
-          <!-- 工资单映射 -->
-          <el-tab-pane label="工资单映射" name="payroll">
-            <div class="mapping-section">
-              <!-- 工资单配置 - 左右结构 -->
-              <div class="payroll-mapping-layout">
-                <!-- 左侧：工资单列表 -->
-                <div class="payroll-list-panel">
-                  <div class="panel-header">
-                    <span class="panel-title">工资单列表</span>
-                  </div>
-                  <div class="payroll-slip-list">
-                    <div
-                      v-for="(slip, index) in payrollSlips"
-                      :key="index"
-                      :class="['payroll-slip-item', { active: currentPayrollSlipIndex === index }]"
-                      @click="selectPayrollSlip(index)"
-                    >
-                      <span class="slip-name">{{ slip.name }}</span>
+      <!-- 按策略类型只呈现本类型映射（工资 / 常乐豆 / 补偿金，内部枚举三选一） -->
+      <div class="card mapping-card">
+        <h3>{{ mappingTitle }}</h3>
+
+        <!-- 工资策略：工资单映射 -->
+        <template v-if="strategyType === '工资'">
+        <div class="mapping-section">
+          <!-- 工资单配置 - 左右结构 -->
+          <div class="payroll-mapping-layout">
+            <!-- 左侧：工资单列表 -->
+            <div class="payroll-list-panel">
+              <div class="panel-header">
+                <span class="panel-title">工资单列表</span>
+              </div>
+              <div class="payroll-slip-list">
+                <div
+                  v-for="(slip, index) in payrollSlips"
+                  :key="index"
+                  :class="['payroll-slip-item', { active: currentPayrollSlipIndex === index }]"
+                  @click="selectPayrollSlip(index)"
+                >
+                  <span class="slip-name">{{ slip.name }}</span>
+                </div>
+              </div>
+              <div class="panel-footer">
+                <el-button v-if="isEdit" type="primary" size="small" link @click="addPayrollSlip">+ 新增工资单</el-button>
+              </div>
+            </div>
+
+            <!-- 右侧：工资单详情 -->
+            <div class="payroll-detail-panel" v-if="currentPayrollSlip">
+              <!-- 工资单标题栏 -->
+              <div class="detail-header-bar">
+                <template v-if="editingSlipIndex === 'header' && isEdit">
+                  <el-input v-model="currentPayrollSlip.name" size="default" style="width: 160px;" @keyup.enter="editingSlipIndex = -1" @blur="editingSlipIndex = -1" />
+                </template>
+                <template v-else>
+                  <span class="detail-title" @dblclick="editingSlipIndex = 'header'">{{ currentPayrollSlip.name }}</span>
+                </template>
+                <el-button v-if="isEdit" type="danger" size="small" link @click="removePayrollSlip(currentPayrollSlipIndex)">解散工资条</el-button>
+              </div>
+              <!-- 工资单基础配置 -->
+              <SalaryBaseConfig :slip="currentPayrollSlip" :editable="isEdit" title="工资单基础配置" />
+
+              <div class="detail-section">
+                <div class="section-header">
+                  <h5>薪酬项分组</h5>
+                  <el-button v-if="isEdit" type="primary" size="small" link @click="addIncomeGroup('payroll')">+ 新增分组</el-button>
+                </div>
+                <div class="group-list">
+                  <div v-for="(group, gIndex) in currentPayrollSlip.incomeGroups" :key="gIndex" class="group-card">
+                    <div class="group-header" @click="toggleGroup('payroll', gIndex)">
+                      <div class="group-title">
+                        <el-icon class="expand-icon" :class="{ expanded: expandedGroups.payrollIncome === gIndex }"><ArrowRight /></el-icon>
+                        <template v-if="editingGroupIndex.payrollIncome === gIndex && isEdit">
+                          <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.payrollIncome = -1" @blur="editingGroupIndex.payrollIncome = -1" />
+                        </template>
+                        <template v-else>
+                          <span class="group-name" @dblclick.stop="editingGroupIndex.payrollIncome = gIndex">{{ group.name }}</span>
+                        </template>
+                        <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
+                      </div>
+                      <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeIncomeGroup('payroll', gIndex)">解散</el-button>
+                    </div>
+                    <div class="group-content" v-show="expandedGroups.payrollIncome === gIndex">
+                      <el-table :data="group.items" size="small" border style="width: 100%;">
+                        <el-table-column prop="id" label="编号" width="50" align="center" />
+                        <el-table-column prop="displayName" label="映射展示名称" min-width="120">
+                          <template #default="{ row }">
+                            <el-input v-if="isEdit" v-model="row.displayName" size="small" />
+                            <span v-else>{{ row.displayName }}</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column prop="category" label="薪酬项类型" min-width="120" />
+                        <el-table-column prop="itemName" label="薪酬项名称" min-width="120" />
+                        <el-table-column label="支付形式" width="80" align="center">
+                          <template #default>
+                            <el-tag size="small">现金</el-tag>
+                          </template>
+                        </el-table-column>
+                        <el-table-column label="来源" width="70" align="center">
+                          <template #default>
+                            <span class="source-text">自动</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column v-if="isEdit" label="操作" width="60" align="center">
+                          <template #default>
+                            <el-button type="danger" size="small" link>移除</el-button>
+                          </template>
+                        </el-table-column>
+                      </el-table>
+                      <div v-if="isEdit" class="add-item-row">
+                        <el-button type="primary" size="small" link>+ 关联薪酬项</el-button>
+                      </div>
                     </div>
                   </div>
-                  <div class="panel-footer">
-                    <el-button v-if="isEdit" type="primary" size="small" link @click="addPayrollSlip">+ 新增工资单</el-button>
+                  <div v-if="!currentPayrollSlip.incomeGroups.length" class="empty-group">
+                    暂无分组，点击上方按钮添加
                   </div>
                 </div>
+              </div>
 
-                <!-- 右侧：工资单详情 -->
-                <div class="payroll-detail-panel" v-if="currentPayrollSlip">
-                  <!-- 工资单标题栏 -->
-                  <div class="detail-header-bar">
-                    <template v-if="editingSlipIndex === 'header' && isEdit">
-                      <el-input v-model="currentPayrollSlip.name" size="default" style="width: 160px;" @keyup.enter="editingSlipIndex = -1" @blur="editingSlipIndex = -1" />
-                    </template>
-                    <template v-else>
-                      <span class="detail-title" @dblclick="editingSlipIndex = 'header'">{{ currentPayrollSlip.name }}</span>
-                    </template>
-                    <el-button v-if="isEdit" type="danger" size="small" link @click="removePayrollSlip(currentPayrollSlipIndex)">解散工资条</el-button>
-                  </div>
-                  <!-- 工资单基础配置 -->
-                  <div class="detail-config-block">
-                    <h5>工资单基础配置</h5>
-                    <div class="info-grid">
-                      <div class="info-item">
-                        <span class="info-label">计算周期频次</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentPayrollSlip.frequency }}</span>
-                        <el-select v-else v-model="currentPayrollSlip.frequency" style="width: 80px;">
-                          <el-option label="月" value="月" />
-                          <el-option label="周" value="周" />
-                        </el-select>
+              <div class="detail-section">
+                <div class="section-header">
+                  <h5>扣缴项分组</h5>
+                  <el-button v-if="isEdit" type="primary" size="small" link @click="addDeductGroup('payroll')">+ 新增分组</el-button>
+                </div>
+                <div class="group-list">
+                  <div v-for="(group, gIndex) in currentPayrollSlip.deductGroups" :key="gIndex" class="group-card">
+                    <div class="group-header" @click="toggleGroup('payrollDeduct', gIndex)">
+                      <div class="group-title">
+                        <el-icon class="expand-icon" :class="{ expanded: expandedGroups.payrollDeduct === gIndex }"><ArrowRight /></el-icon>
+                        <template v-if="editingGroupIndex.payrollDeduct === gIndex && isEdit">
+                          <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.payrollDeduct = -1" @blur="editingGroupIndex.payrollDeduct = -1" />
+                        </template>
+                        <template v-else>
+                          <span class="group-name" @dblclick.stop="editingGroupIndex.payrollDeduct = gIndex">{{ group.name }}</span>
+                        </template>
+                        <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
                       </div>
-                      <div class="info-item">
-                        <span class="info-label">计算日期节点</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentPayrollSlip.calculateDate }}</span>
-                        <el-input v-else v-model="currentPayrollSlip.calculateDate" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">数据日期起</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentPayrollSlip.dataDateStart }}</span>
-                        <el-input v-else v-model="currentPayrollSlip.dataDateStart" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">数据日期止</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentPayrollSlip.dataDateEnd }}</span>
-                        <el-input v-else v-model="currentPayrollSlip.dataDateEnd" style="width: 90px;" />
-                      </div>
+                      <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeDeductGroup('payroll', gIndex)">解散</el-button>
                     </div>
-                  </div>
-
-                  <div class="detail-section">
-                    <div class="section-header">
-                      <h5>薪酬项分组</h5>
-                      <el-button v-if="isEdit" type="primary" size="small" link @click="addIncomeGroup('payroll')">+ 新增分组</el-button>
-                    </div>
-                    <div class="group-list">
-                      <div v-for="(group, gIndex) in currentPayrollSlip.incomeGroups" :key="gIndex" class="group-card">
-                        <div class="group-header" @click="toggleGroup('payroll', gIndex)">
-                          <div class="group-title">
-                            <el-icon class="expand-icon" :class="{ expanded: expandedGroups.payrollIncome === gIndex }"><ArrowRight /></el-icon>
-                            <template v-if="editingGroupIndex.payrollIncome === gIndex && isEdit">
-                              <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.payrollIncome = -1" @blur="editingGroupIndex.payrollIncome = -1" />
-                            </template>
-                            <template v-else>
-                              <span class="group-name" @dblclick.stop="editingGroupIndex.payrollIncome = gIndex">{{ group.name }}</span>
-                            </template>
-                            <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
-                          </div>
-                          <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeIncomeGroup('payroll', gIndex)">解散</el-button>
-                        </div>
-                        <div class="group-content" v-show="expandedGroups.payrollIncome === gIndex">
-                          <el-table :data="group.items" size="small" border style="width: 100%;">
-                            <el-table-column prop="id" label="编号" width="50" align="center" />
-                            <el-table-column prop="displayName" label="映射展示名称" min-width="120">
-                              <template #default="{ row }">
-                                <el-input v-if="isEdit" v-model="row.displayName" size="small" />
-                                <span v-else>{{ row.displayName }}</span>
-                              </template>
-                            </el-table-column>
-                            <el-table-column prop="category" label="薪酬项类型" min-width="120" />
-                            <el-table-column prop="itemName" label="薪酬项名称" min-width="120" />
-                            <el-table-column label="支付形式" width="80" align="center">
-                              <template #default>
-                                <el-tag size="small">现金</el-tag>
-                              </template>
-                            </el-table-column>
-                            <el-table-column label="来源" width="70" align="center">
-                              <template #default>
-                                <span class="source-text">自动</span>
-                              </template>
-                            </el-table-column>
-                            <el-table-column v-if="isEdit" label="操作" width="60" align="center">
-                              <template #default>
-                                <el-button type="danger" size="small" link>移除</el-button>
-                              </template>
-                            </el-table-column>
-                          </el-table>
-                          <div v-if="isEdit" class="add-item-row">
-                            <el-button type="primary" size="small" link>+ 关联薪酬项</el-button>
-                          </div>
-                        </div>
-                      </div>
-                      <div v-if="!currentPayrollSlip.incomeGroups.length" class="empty-group">
-                        暂无分组，点击上方按钮添加
+                    <div class="group-content" v-show="expandedGroups.payrollDeduct === gIndex">
+                      <el-table :data="group.items" size="small" border style="width: 100%;">
+                        <el-table-column prop="id" label="编号" width="50" align="center" />
+                        <el-table-column prop="displayName" label="映射展示名称" min-width="120">
+                          <template #default="{ row }">
+                            <el-input v-if="isEdit" v-model="row.displayName" size="small" />
+                            <span v-else>{{ row.displayName }}</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column prop="category" label="扣缴项类型" min-width="120" />
+                        <el-table-column prop="itemName" label="扣缴项名称" min-width="120" />
+                        <el-table-column label="支付形式" width="80" align="center">
+                          <template #default>
+                            <el-tag size="small">现金</el-tag>
+                          </template>
+                        </el-table-column>
+                        <el-table-column label="来源" width="70" align="center">
+                          <template #default>
+                            <span class="source-text">自动</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column v-if="isEdit" label="操作" width="60" align="center">
+                          <template #default>
+                            <el-button type="danger" size="small" link>移除</el-button>
+                          </template>
+                        </el-table-column>
+                      </el-table>
+                      <div v-if="isEdit" class="add-item-row">
+                        <el-button type="primary" size="small" link>+ 关联扣缴项</el-button>
                       </div>
                     </div>
                   </div>
-
-                  <div class="detail-section">
-                    <div class="section-header">
-                      <h5>扣缴项分组</h5>
-                      <el-button v-if="isEdit" type="primary" size="small" link @click="addDeductGroup('payroll')">+ 新增分组</el-button>
-                    </div>
-                    <div class="group-list">
-                      <div v-for="(group, gIndex) in currentPayrollSlip.deductGroups" :key="gIndex" class="group-card">
-                        <div class="group-header" @click="toggleGroup('payrollDeduct', gIndex)">
-                          <div class="group-title">
-                            <el-icon class="expand-icon" :class="{ expanded: expandedGroups.payrollDeduct === gIndex }"><ArrowRight /></el-icon>
-                            <template v-if="editingGroupIndex.payrollDeduct === gIndex && isEdit">
-                              <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.payrollDeduct = -1" @blur="editingGroupIndex.payrollDeduct = -1" />
-                            </template>
-                            <template v-else>
-                              <span class="group-name" @dblclick.stop="editingGroupIndex.payrollDeduct = gIndex">{{ group.name }}</span>
-                            </template>
-                            <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
-                          </div>
-                          <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeDeductGroup('payroll', gIndex)">解散</el-button>
-                        </div>
-                        <div class="group-content" v-show="expandedGroups.payrollDeduct === gIndex">
-                          <el-table :data="group.items" size="small" border style="width: 100%;">
-                            <el-table-column prop="id" label="编号" width="50" align="center" />
-                            <el-table-column prop="displayName" label="映射展示名称" min-width="120">
-                              <template #default="{ row }">
-                                <el-input v-if="isEdit" v-model="row.displayName" size="small" />
-                                <span v-else>{{ row.displayName }}</span>
-                              </template>
-                            </el-table-column>
-                            <el-table-column prop="category" label="扣缴项类型" min-width="120" />
-                            <el-table-column prop="itemName" label="扣缴项名称" min-width="120" />
-                            <el-table-column label="支付形式" width="80" align="center">
-                              <template #default>
-                                <el-tag size="small">现金</el-tag>
-                              </template>
-                            </el-table-column>
-                            <el-table-column label="来源" width="70" align="center">
-                              <template #default>
-                                <span class="source-text">自动</span>
-                              </template>
-                            </el-table-column>
-                            <el-table-column v-if="isEdit" label="操作" width="60" align="center">
-                              <template #default>
-                                <el-button type="danger" size="small" link>移除</el-button>
-                              </template>
-                            </el-table-column>
-                          </el-table>
-                          <div v-if="isEdit" class="add-item-row">
-                            <el-button type="primary" size="small" link>+ 关联扣缴项</el-button>
-                          </div>
-                        </div>
-                      </div>
-                      <div v-if="!currentPayrollSlip.deductGroups.length" class="empty-group">
-                        暂无分组，点击上方按钮添加
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 发放策略配置 -->
-                  <div class="detail-config-block">
-                    <h5>发放策略配置</h5>
-                    <div class="info-grid">
-                      <div class="info-item">
-                        <span class="info-label">工资单通知</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentPayrollSlip.notifyDate }}</span>
-                        <el-input v-else v-model="currentPayrollSlip.notifyDate" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">工资发放时间</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentPayrollSlip.paymentDate }}</span>
-                        <el-input v-else v-model="currentPayrollSlip.paymentDate" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">延迟确认发放</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentPayrollSlip.delayConfirm }}</span>
-                        <el-select v-else v-model="currentPayrollSlip.delayConfirm" style="width: 90px;">
-                          <el-option label="次日发放" value="次日发放" />
-                          <el-option label="当月发放" value="当月发放" />
-                        </el-select>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">发放主体</span>
-                        <span class="info-value">合作主体</span>
-                      </div>
-                    </div>
+                  <div v-if="!currentPayrollSlip.deductGroups.length" class="empty-group">
+                    暂无分组，点击上方按钮添加
                   </div>
                 </div>
-                <div class="payroll-detail-panel empty" v-else>
-                  <div class="empty-tip">请选择工资单查看详情</div>
+              </div>
+
+              <!-- 发放策略配置 -->
+              <SalaryPayoutConfig :slip="currentPayrollSlip" :editable="isEdit" variant="payroll" />
+            </div>
+            <div class="payroll-detail-panel empty" v-else>
+              <div class="empty-tip">请选择工资单查看详情</div>
+            </div>
+          </div>
+        </div>
+        </template>
+
+        <!-- 常乐豆策略：常乐豆映射 -->
+        <template v-else-if="strategyType === '常乐豆'">
+        <div class="mapping-section">
+          <!-- 常乐豆配置 - 左右结构 -->
+          <div class="payroll-mapping-layout">
+            <!-- 左侧：常乐豆单列表 -->
+            <div class="payroll-list-panel">
+              <div class="panel-header">
+                <span class="panel-title">常乐豆单列表</span>
+              </div>
+              <div class="payroll-slip-list">
+                <div
+                  v-for="(slip, index) in beanSlips"
+                  :key="index"
+                  :class="['payroll-slip-item', { active: currentBeanSlipIndex === index }]"
+                  @click="selectBeanSlip(index)"
+                >
+                  <span class="slip-name">{{ slip.name }}</span>
                 </div>
               </div>
             </div>
-          </el-tab-pane>
 
-          <!-- 常乐豆映射 -->
-          <el-tab-pane :label="hasBeanSlips ? '常乐豆映射' : '常乐豆映射（未配置）'" name="bean">
-            <div v-if="!hasBeanSlips" class="empty-tip" style="padding: 40px; text-align: center;">
-              <el-icon style="font-size: 32px; color: hsl(var(--muted-foreground));"><InfoFilled /></el-icon>
-              <p style="margin-top: 8px;">该合作模式下未配置常乐豆</p>
+            <!-- 右侧：常乐豆单详情 -->
+            <div class="payroll-detail-panel" v-if="currentBeanSlip">
+              <!-- 常乐豆单标题栏 -->
+              <div class="detail-header-bar">
+                <template v-if="editingBeanSlipIndex === 'header' && isEdit">
+                  <el-input v-model="currentBeanSlip.name" size="default" style="width: 160px;" @keyup.enter="editingBeanSlipIndex = -1" @blur="editingBeanSlipIndex = -1" />
+                </template>
+                <template v-else>
+                  <span class="detail-title" @dblclick="editingBeanSlipIndex = 'header'">{{ currentBeanSlip.name }}</span>
+                </template>
+                <el-button v-if="isEdit" type="danger" size="small" link @click="removeBeanSlip(currentBeanSlipIndex)">解散常乐豆单</el-button>
+              </div>
+
+              <!-- 常乐豆基础配置 -->
+              <SalaryBaseConfig :slip="currentBeanSlip" :editable="isEdit" title="常乐豆基础配置" />
+
+              <div class="detail-section">
+                <div class="section-header">
+                  <h5>获豆分组</h5>
+                  <el-button v-if="isEdit" type="primary" size="small" link @click="addIncomeGroup('bean')">+ 新增分组</el-button>
+                </div>
+                <div class="group-list">
+                  <div v-for="(group, gIndex) in currentBeanSlip.incomeGroups" :key="gIndex" class="group-card">
+                    <div class="group-header" @click="toggleGroup('beanIncome', gIndex)">
+                      <div class="group-title">
+                        <el-icon class="expand-icon" :class="{ expanded: expandedGroups.beanIncome === gIndex }"><ArrowRight /></el-icon>
+                        <template v-if="editingGroupIndex.beanIncome === gIndex && isEdit">
+                          <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.beanIncome = -1" @blur="editingGroupIndex.beanIncome = -1" />
+                        </template>
+                        <template v-else>
+                          <span class="group-name" @dblclick.stop="editingGroupIndex.beanIncome = gIndex">{{ group.name }}</span>
+                        </template>
+                        <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
+                      </div>
+                      <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeIncomeGroup('bean', gIndex)">解散</el-button>
+                    </div>
+                    <div class="group-content" v-show="expandedGroups.beanIncome === gIndex">
+                      <el-table :data="group.items" size="small" border style="width: 100%;">
+                        <el-table-column prop="id" label="编号" width="50" align="center" />
+                        <el-table-column prop="displayName" label="映射展示名称" min-width="120">
+                          <template #default="{ row }">
+                            <el-input v-if="isEdit" v-model="row.displayName" size="small" />
+                            <span v-else>{{ row.displayName }}</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column prop="category" label="获豆项类型" min-width="120" />
+                        <el-table-column prop="itemName" label="获豆项名称" min-width="120" />
+                        <el-table-column label="支付形式" width="80" align="center">
+                          <template #default>
+                            <el-tag size="small">常乐豆</el-tag>
+                          </template>
+                        </el-table-column>
+                        <el-table-column label="来源" width="70" align="center">
+                          <template #default>
+                            <span class="source-text">自动</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column v-if="isEdit" label="操作" width="60" align="center">
+                          <template #default>
+                            <el-button type="danger" size="small" link>移除</el-button>
+                          </template>
+                        </el-table-column>
+                      </el-table>
+                      <div v-if="isEdit" class="add-item-row">
+                        <el-button type="primary" size="small" link>+ 关联获豆项</el-button>
+                      </div>
+                    </div>
+                  </div>
+                  <div v-if="!currentBeanSlip.incomeGroups.length" class="empty-group">
+                    暂无分组，点击上方按钮添加
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-section">
+                <div class="section-header">
+                  <h5>扣豆分组</h5>
+                  <el-button v-if="isEdit" type="primary" size="small" link @click="addDeductGroup('bean')">+ 新增分组</el-button>
+                </div>
+                <div class="group-list">
+                  <div v-for="(group, gIndex) in currentBeanSlip.deductGroups" :key="gIndex" class="group-card">
+                    <div class="group-header" @click="toggleGroup('beanDeduct', gIndex)">
+                      <div class="group-title">
+                        <el-icon class="expand-icon" :class="{ expanded: expandedGroups.beanDeduct === gIndex }"><ArrowRight /></el-icon>
+                        <template v-if="editingGroupIndex.beanDeduct === gIndex && isEdit">
+                          <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.beanDeduct = -1" @blur="editingGroupIndex.beanDeduct = -1" />
+                        </template>
+                        <template v-else>
+                          <span class="group-name" @dblclick.stop="editingGroupIndex.beanDeduct = gIndex">{{ group.name }}</span>
+                        </template>
+                        <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
+                      </div>
+                      <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeDeductGroup('bean', gIndex)">解散</el-button>
+                    </div>
+                    <div class="group-content" v-show="expandedGroups.beanDeduct === gIndex">
+                      <el-table :data="group.items" size="small" border style="width: 100%;">
+                        <el-table-column prop="id" label="编号" width="50" align="center" />
+                        <el-table-column prop="displayName" label="映射展示名称" min-width="120">
+                          <template #default="{ row }">
+                            <el-input v-if="isEdit" v-model="row.displayName" size="small" />
+                            <span v-else>{{ row.displayName }}</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column prop="category" label="扣豆项类型" min-width="120" />
+                        <el-table-column prop="itemName" label="扣豆项名称" min-width="120" />
+                        <el-table-column label="支付形式" width="80" align="center">
+                          <template #default>
+                            <el-tag size="small">常乐豆</el-tag>
+                          </template>
+                        </el-table-column>
+                        <el-table-column label="来源" width="70" align="center">
+                          <template #default>
+                            <span class="source-text">自动</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column v-if="isEdit" label="操作" width="60" align="center">
+                          <template #default>
+                            <el-button type="danger" size="small" link>移除</el-button>
+                          </template>
+                        </el-table-column>
+                      </el-table>
+                      <div v-if="isEdit" class="add-item-row">
+                        <el-button type="primary" size="small" link>+ 关联扣豆项</el-button>
+                      </div>
+                    </div>
+                  </div>
+                  <div v-if="!currentBeanSlip.deductGroups.length" class="empty-group">
+                    暂无分组，点击上方按钮添加
+                  </div>
+                </div>
+              </div>
+
+              <!-- 发放策略配置 -->
+              <SalaryPayoutConfig :slip="currentBeanSlip" :editable="isEdit" variant="bean" />
             </div>
-            <div v-else class="mapping-section">
-              <!-- 常乐豆配置 - 左右结构 -->
-              <div class="payroll-mapping-layout">
-                <!-- 左侧：常乐豆单列表 -->
-                <div class="payroll-list-panel">
-                  <div class="panel-header">
-                    <span class="panel-title">常乐豆单列表</span>
-                  </div>
-                  <div class="payroll-slip-list">
-                    <div
-                      v-for="(slip, index) in beanSlips"
-                      :key="index"
-                      :class="['payroll-slip-item', { active: currentBeanSlipIndex === index }]"
-                      @click="selectBeanSlip(index)"
-                    >
-                      <span class="slip-name">{{ slip.name }}</span>
-                    </div>
-                  </div>
-                </div>
+            <div class="payroll-detail-panel empty" v-else>
+              <div class="empty-tip">请选择常乐豆单查看详情</div>
+            </div>
+          </div>
+        </div>
+        </template>
 
-                <!-- 右侧：常乐豆单详情 -->
-                <div class="payroll-detail-panel" v-if="currentBeanSlip">
-                  <!-- 常乐豆单标题栏 -->
-                  <div class="detail-header-bar">
-                    <template v-if="editingBeanSlipIndex === 'header' && isEdit">
-                      <el-input v-model="currentBeanSlip.name" size="default" style="width: 160px;" @keyup.enter="editingBeanSlipIndex = -1" @blur="editingBeanSlipIndex = -1" />
-                    </template>
-                    <template v-else>
-                      <span class="detail-title" @dblclick="editingBeanSlipIndex = 'header'">{{ currentBeanSlip.name }}</span>
-                    </template>
-                    <el-button v-if="isEdit" type="danger" size="small" link @click="removeBeanSlip(currentBeanSlipIndex)">解散工资条</el-button>
-                  </div>
-
-                  <!-- 常乐豆基础配置 -->
-                  <div class="detail-config-block">
-                    <h5>常乐豆基础配置</h5>
-                    <div class="info-grid">
-                      <div class="info-item">
-                        <span class="info-label">计算周期频次</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentBeanSlip.frequency }}</span>
-                        <el-select v-else v-model="currentBeanSlip.frequency" style="width: 80px;">
-                          <el-option label="月" value="月" />
-                          <el-option label="周" value="周" />
-                        </el-select>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">计算日期节点</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentBeanSlip.calculateDate }}</span>
-                        <el-input v-else v-model="currentBeanSlip.calculateDate" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">数据日期起</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentBeanSlip.dataDateStart }}</span>
-                        <el-input v-else v-model="currentBeanSlip.dataDateStart" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">数据日期止</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentBeanSlip.dataDateEnd }}</span>
-                        <el-input v-else v-model="currentBeanSlip.dataDateEnd" style="width: 90px;" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="detail-section">
-                    <div class="section-header">
-                      <h5>获豆分组</h5>
-                      <el-button v-if="isEdit" type="primary" size="small" link @click="addIncomeGroup('bean')">+ 新增分组</el-button>
-                    </div>
-                    <div class="group-list">
-                      <div v-for="(group, gIndex) in currentBeanSlip.incomeGroups" :key="gIndex" class="group-card">
-                        <div class="group-header" @click="toggleGroup('beanIncome', gIndex)">
-                          <div class="group-title">
-                            <el-icon class="expand-icon" :class="{ expanded: expandedGroups.beanIncome === gIndex }"><ArrowRight /></el-icon>
-                            <template v-if="editingGroupIndex.beanIncome === gIndex && isEdit">
-                              <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.beanIncome = -1" @blur="editingGroupIndex.beanIncome = -1" />
-                            </template>
-                            <template v-else>
-                              <span class="group-name" @dblclick.stop="editingGroupIndex.beanIncome = gIndex">{{ group.name }}</span>
-                            </template>
-                            <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
-                          </div>
-                          <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeIncomeGroup('bean', gIndex)">解散</el-button>
-                        </div>
-                        <div class="group-content" v-show="expandedGroups.beanIncome === gIndex">
-                          <el-table :data="group.items" size="small" border style="width: 100%;">
-                            <el-table-column prop="id" label="编号" width="50" align="center" />
-                            <el-table-column prop="displayName" label="映射展示名称" min-width="120">
-                              <template #default="{ row }">
-                                <el-input v-if="isEdit" v-model="row.displayName" size="small" />
-                                <span v-else>{{ row.displayName }}</span>
-                              </template>
-                            </el-table-column>
-                            <el-table-column prop="category" label="获豆项类型" min-width="120" />
-                            <el-table-column prop="itemName" label="获豆项名称" min-width="120" />
-                            <el-table-column label="支付形式" width="80" align="center">
-                              <template #default>
-                                <el-tag size="small">常乐豆</el-tag>
-                              </template>
-                            </el-table-column>
-                            <el-table-column label="来源" width="70" align="center">
-                              <template #default>
-                                <span class="source-text">自动</span>
-                              </template>
-                            </el-table-column>
-                            <el-table-column v-if="isEdit" label="操作" width="60" align="center">
-                              <template #default>
-                                <el-button type="danger" size="small" link>移除</el-button>
-                              </template>
-                            </el-table-column>
-                          </el-table>
-                          <div v-if="isEdit" class="add-item-row">
-                            <el-button type="primary" size="small" link>+ 关联获豆项</el-button>
-                          </div>
-                        </div>
-                      </div>
-                      <div v-if="!currentBeanSlip.incomeGroups.length" class="empty-group">
-                        暂无分组，点击上方按钮添加
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="detail-section">
-                    <div class="section-header">
-                      <h5>扣豆分组</h5>
-                      <el-button v-if="isEdit" type="primary" size="small" link @click="addDeductGroup('bean')">+ 新增分组</el-button>
-                    </div>
-                    <div class="group-list">
-                      <div v-for="(group, gIndex) in currentBeanSlip.deductGroups" :key="gIndex" class="group-card">
-                        <div class="group-header" @click="toggleGroup('beanDeduct', gIndex)">
-                          <div class="group-title">
-                            <el-icon class="expand-icon" :class="{ expanded: expandedGroups.beanDeduct === gIndex }"><ArrowRight /></el-icon>
-                            <template v-if="editingGroupIndex.beanDeduct === gIndex && isEdit">
-                              <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.beanDeduct = -1" @blur="editingGroupIndex.beanDeduct = -1" />
-                            </template>
-                            <template v-else>
-                              <span class="group-name" @dblclick.stop="editingGroupIndex.beanDeduct = gIndex">{{ group.name }}</span>
-                            </template>
-                            <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
-                          </div>
-                          <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeDeductGroup('bean', gIndex)">解散</el-button>
-                        </div>
-                        <div class="group-content" v-show="expandedGroups.beanDeduct === gIndex">
-                          <el-table :data="group.items" size="small" border style="width: 100%;">
-                            <el-table-column prop="id" label="编号" width="50" align="center" />
-                            <el-table-column prop="displayName" label="映射展示名称" min-width="120">
-                              <template #default="{ row }">
-                                <el-input v-if="isEdit" v-model="row.displayName" size="small" />
-                                <span v-else>{{ row.displayName }}</span>
-                              </template>
-                            </el-table-column>
-                            <el-table-column prop="category" label="扣豆项类型" min-width="120" />
-                            <el-table-column prop="itemName" label="扣豆项名称" min-width="120" />
-                            <el-table-column label="支付形式" width="80" align="center">
-                              <template #default>
-                                <el-tag size="small">常乐豆</el-tag>
-                              </template>
-                            </el-table-column>
-                            <el-table-column label="来源" width="70" align="center">
-                              <template #default>
-                                <span class="source-text">自动</span>
-                              </template>
-                            </el-table-column>
-                            <el-table-column v-if="isEdit" label="操作" width="60" align="center">
-                              <template #default>
-                                <el-button type="danger" size="small" link>移除</el-button>
-                              </template>
-                            </el-table-column>
-                          </el-table>
-                          <div v-if="isEdit" class="add-item-row">
-                            <el-button type="primary" size="small" link>+ 关联扣豆项</el-button>
-                          </div>
-                        </div>
-                      </div>
-                      <div v-if="!currentBeanSlip.deductGroups.length" class="empty-group">
-                        暂无分组，点击上方按钮添加
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 发放策略配置 -->
-                  <div class="detail-config-block">
-                    <h5>发放策略配置</h5>
-                    <div class="info-grid">
-                      <div class="info-item">
-                        <span class="info-label">结算通知</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentBeanSlip.notifyDate }}</span>
-                        <el-input v-else v-model="currentBeanSlip.notifyDate" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">到账时间</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentBeanSlip.paymentDate }}</span>
-                        <el-input v-else v-model="currentBeanSlip.paymentDate" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">发放主体</span>
-                        <span class="info-value">合作主体</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">结算账户</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentBeanSlip.settlementAccount }}</span>
-                        <el-input v-else v-model="currentBeanSlip.settlementAccount" style="width: 100px;" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="payroll-detail-panel empty" v-else>
-                  <div class="empty-tip">请选择常乐豆单查看详情</div>
+        <!-- 补偿金策略：补偿金映射 -->
+        <template v-else>
+        <div class="mapping-section">
+          <div class="payroll-mapping-layout">
+            <!-- 左侧：补偿金单列表 -->
+            <div class="payroll-list-panel">
+              <div class="panel-header">
+                <span class="panel-title">补偿金单列表</span>
+              </div>
+              <div class="payroll-slip-list">
+                <div
+                  v-for="(slip, index) in compSlips"
+                  :key="index"
+                  :class="['payroll-slip-item', { active: currentCompSlipIndex === index }]"
+                  @click="selectCompSlip(index)"
+                >
+                  <span class="slip-name">{{ slip.name }}</span>
                 </div>
               </div>
             </div>
-          </el-tab-pane>
 
-          <!-- 补偿金映射 -->
-          <el-tab-pane label="补偿金映射" name="comp">
-            <div class="mapping-section">
-              <div class="payroll-mapping-layout">
-                <!-- 左侧：补偿金单列表 -->
-                <div class="payroll-list-panel">
-                  <div class="panel-header">
-                    <span class="panel-title">补偿金单列表</span>
-                  </div>
-                  <div class="payroll-slip-list">
-                    <div
-                      v-for="(slip, index) in compSlips"
-                      :key="index"
-                      :class="['payroll-slip-item', { active: currentCompSlipIndex === index }]"
-                      @click="selectCompSlip(index)"
-                    >
-                      <span class="slip-name">{{ slip.name }}</span>
-                    </div>
-                  </div>
+            <!-- 右侧：补偿金单详情 -->
+            <div class="payroll-detail-panel" v-if="currentCompSlip">
+              <div class="detail-header-bar">
+                <template v-if="editingCompSlipIndex === 'header' && isEdit">
+                  <el-input v-model="currentCompSlip.name" size="default" style="width: 160px;" @keyup.enter="editingCompSlipIndex = -1" @blur="editingCompSlipIndex = -1" />
+                </template>
+                <template v-else>
+                  <span class="detail-title" @dblclick="editingCompSlipIndex = 'header'">{{ currentCompSlip.name }}</span>
+                </template>
+                <el-button v-if="isEdit" type="danger" size="small" link @click="removeCompSlip(currentCompSlipIndex)">解散补偿金单</el-button>
+              </div>
+
+              <!-- 补偿金基础配置 -->
+              <SalaryBaseConfig :slip="currentCompSlip" :editable="isEdit" title="补偿金基础配置" />
+
+              <div class="detail-section">
+                <div class="section-header">
+                  <h5>补偿金分组</h5>
+                  <el-button v-if="isEdit" type="primary" size="small" link @click="addIncomeGroup('comp')">+ 新增分组</el-button>
                 </div>
-
-                <!-- 右侧：补偿金单详情 -->
-                <div class="payroll-detail-panel" v-if="currentCompSlip">
-                  <div class="detail-header-bar">
-                    <span class="detail-title">{{ currentCompSlip.name }}</span>
-                    <el-button v-if="isEdit" type="danger" size="small" link @click="removeCompSlip(currentCompSlipIndex)">解散补偿金单</el-button>
-                  </div>
-
-                  <!-- 补偿金基础配置 -->
-                  <div class="detail-config-block">
-                    <h5>补偿金基础配置</h5>
-                    <div class="info-grid">
-                      <div class="info-item">
-                        <span class="info-label">薪酬模板</span>
-                        <span class="info-value">{{ strategyData.templateName || '／' }}<span class="info-sub">（默认跟随）</span></span>
+                <div class="group-list">
+                  <div v-for="(group, gIndex) in currentCompSlip.incomeGroups" :key="gIndex" class="group-card">
+                    <div class="group-header" @click="toggleGroup('compIncome', gIndex)">
+                      <div class="group-title">
+                        <el-icon class="expand-icon" :class="{ expanded: expandedGroups.compIncome === gIndex }"><ArrowRight /></el-icon>
+                        <template v-if="editingGroupIndex.compIncome === gIndex && isEdit">
+                          <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.compIncome = -1" @blur="editingGroupIndex.compIncome = -1" />
+                        </template>
+                        <template v-else>
+                          <span class="group-name" @dblclick.stop="editingGroupIndex.compIncome = gIndex">{{ group.name }}</span>
+                        </template>
+                        <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
                       </div>
-                      <div class="info-item">
-                        <span class="info-label">计算周期频次</span>
-                        <span class="info-value">{{ currentCompSlip.frequency }}</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">取数对象</span>
-                        <span class="info-value">{{ currentCompSlip.scope }}</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">取数起始</span>
-                        <span class="info-value">{{ currentCompSlip.dataDateStart }}</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">取数截止</span>
-                        <span class="info-value">{{ currentCompSlip.dataDateEnd }}</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">计算触发</span>
-                        <span class="info-value">{{ currentCompSlip.trigger }}</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">个税申报科目</span>
-                        <span class="info-value">{{ currentCompSlip.taxSubject }}</span>
+                      <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeIncomeGroup('comp', gIndex)">解散</el-button>
+                    </div>
+                    <div class="group-content" v-show="expandedGroups.compIncome === gIndex">
+                      <el-table :data="group.items" size="small" border style="width: 100%;">
+                        <el-table-column prop="id" label="编号" width="50" align="center" />
+                        <el-table-column prop="displayName" label="映射展示名称" min-width="120">
+                          <template #default="{ row }">
+                            <el-input v-if="isEdit" v-model="row.displayName" size="small" />
+                            <span v-else>{{ row.displayName }}</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column prop="category" label="补偿金项类型" min-width="120" />
+                        <el-table-column prop="itemName" label="补偿金项名称" min-width="150" />
+                        <el-table-column label="支付形式" width="80" align="center">
+                          <template #default>
+                            <el-tag size="small">现金</el-tag>
+                          </template>
+                        </el-table-column>
+                        <el-table-column prop="source" label="来源" min-width="120" />
+                        <el-table-column v-if="isEdit" label="操作" width="60" align="center">
+                          <template #default>
+                            <el-button type="danger" size="small" link>移除</el-button>
+                          </template>
+                        </el-table-column>
+                      </el-table>
+                      <div v-if="isEdit" class="add-item-row">
+                        <el-button type="primary" size="small" link>+ 关联补偿金项</el-button>
                       </div>
                     </div>
                   </div>
-
-                  <div class="detail-section">
-                    <div class="section-header">
-                      <h5>补偿金组成</h5>
-                    </div>
-                    <div class="group-list">
-                      <div v-for="(group, gIndex) in currentCompSlip.incomeGroups" :key="gIndex" class="group-card">
-                        <div class="group-header" style="cursor: default;">
-                          <div class="group-title">
-                            <span class="group-name">{{ group.name }}</span>
-                            <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
-                          </div>
-                        </div>
-                        <div class="group-content">
-                          <el-table :data="group.items" size="small" border style="width: 100%;">
-                            <el-table-column prop="id" label="编号" width="50" align="center" />
-                            <el-table-column prop="displayName" label="映射展示名称" min-width="140" />
-                            <el-table-column prop="itemName" label="薪酬项名称" min-width="170" />
-                            <el-table-column label="支付形式" width="80" align="center">
-                              <template #default>
-                                <el-tag size="small">现金</el-tag>
-                              </template>
-                            </el-table-column>
-                            <el-table-column prop="source" label="来源" min-width="120" />
-                          </el-table>
-                        </div>
-                      </div>
-                    </div>
+                  <div v-if="!currentCompSlip.incomeGroups.length" class="empty-group">
+                    暂无分组，点击上方按钮添加
                   </div>
-
-                  <div class="detail-section">
-                    <div class="section-header">
-                      <h5>扣缴项分组</h5>
-                    </div>
-                    <div class="group-list">
-                      <div v-for="(group, gIndex) in currentCompSlip.deductGroups" :key="gIndex" class="group-card">
-                        <div class="group-header" style="cursor: default;">
-                          <div class="group-title">
-                            <span class="group-name">{{ group.name }}</span>
-                            <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
-                          </div>
-                        </div>
-                        <div class="group-content">
-                          <el-table :data="group.items" size="small" border style="width: 100%;">
-                            <el-table-column prop="id" label="编号" width="50" align="center" />
-                            <el-table-column prop="displayName" label="映射展示名称" min-width="140" />
-                            <el-table-column prop="itemName" label="扣缴项名称" min-width="190" />
-                            <el-table-column label="支付形式" width="80" align="center">
-                              <template #default>
-                                <el-tag size="small">现金</el-tag>
-                              </template>
-                            </el-table-column>
-                            <el-table-column prop="source" label="来源" min-width="120" />
-                          </el-table>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 发放策略配置 -->
-                  <div class="detail-config-block">
-                    <h5>发放策略配置</h5>
-                    <div class="info-grid">
-                      <div class="info-item">
-                        <span class="info-label">通知时间</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentCompSlip.notifyDate }}</span>
-                        <el-input v-else v-model="currentCompSlip.notifyDate" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">发放时间</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentCompSlip.paymentDate }}</span>
-                        <el-input v-else v-model="currentCompSlip.paymentDate" style="width: 90px;" />
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">延迟确认发放</span>
-                        <span class="info-value" v-if="!isEdit">{{ currentCompSlip.delayConfirm }}</span>
-                        <el-select v-else v-model="currentCompSlip.delayConfirm" style="width: 100px;">
-                          <el-option label="次日发放" value="次日发放" />
-                          <el-option label="当月发放" value="当月发放" />
-                        </el-select>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">发放主体</span>
-                        <span class="info-value">{{ currentCompSlip.paymentEntity }}</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">收款账户</span>
-                        <span class="info-value">{{ currentCompSlip.payeeAccount }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="payroll-detail-panel empty" v-else>
-                  <div class="empty-tip">请选择补偿金单查看详情</div>
                 </div>
               </div>
+
+              <div class="detail-section">
+                <div class="section-header">
+                  <h5>扣缴项分组</h5>
+                  <el-button v-if="isEdit" type="primary" size="small" link @click="addDeductGroup('comp')">+ 新增分组</el-button>
+                </div>
+                <div class="group-list">
+                  <div v-for="(group, gIndex) in currentCompSlip.deductGroups" :key="gIndex" class="group-card">
+                    <div class="group-header" @click="toggleGroup('compDeduct', gIndex)">
+                      <div class="group-title">
+                        <el-icon class="expand-icon" :class="{ expanded: expandedGroups.compDeduct === gIndex }"><ArrowRight /></el-icon>
+                        <template v-if="editingGroupIndex.compDeduct === gIndex && isEdit">
+                          <el-input v-model="group.name" size="small" style="width: 120px;" @keyup.enter="editingGroupIndex.compDeduct = -1" @blur="editingGroupIndex.compDeduct = -1" />
+                        </template>
+                        <template v-else>
+                          <span class="group-name" @dblclick.stop="editingGroupIndex.compDeduct = gIndex">{{ group.name }}</span>
+                        </template>
+                        <el-tag size="small" style="margin-left: 8px;">{{ group.items.length }}项</el-tag>
+                      </div>
+                      <el-button v-if="isEdit" type="danger" size="small" link @click.stop="removeDeductGroup('comp', gIndex)">解散</el-button>
+                    </div>
+                    <div class="group-content" v-show="expandedGroups.compDeduct === gIndex">
+                      <el-table :data="group.items" size="small" border style="width: 100%;">
+                        <el-table-column prop="id" label="编号" width="50" align="center" />
+                        <el-table-column prop="displayName" label="映射展示名称" min-width="120">
+                          <template #default="{ row }">
+                            <el-input v-if="isEdit" v-model="row.displayName" size="small" />
+                            <span v-else>{{ row.displayName }}</span>
+                          </template>
+                        </el-table-column>
+                        <el-table-column prop="category" label="扣缴项类型" min-width="120" />
+                        <el-table-column prop="itemName" label="扣缴项名称" min-width="190" />
+                        <el-table-column label="支付形式" width="80" align="center">
+                          <template #default>
+                            <el-tag size="small">现金</el-tag>
+                          </template>
+                        </el-table-column>
+                        <el-table-column prop="source" label="来源" min-width="120" />
+                        <el-table-column v-if="isEdit" label="操作" width="60" align="center">
+                          <template #default>
+                            <el-button type="danger" size="small" link>移除</el-button>
+                          </template>
+                        </el-table-column>
+                      </el-table>
+                      <div v-if="isEdit" class="add-item-row">
+                        <el-button type="primary" size="small" link>+ 关联扣缴项</el-button>
+                      </div>
+                    </div>
+                  </div>
+                  <div v-if="!currentCompSlip.deductGroups.length" class="empty-group">
+                    暂无分组，点击上方按钮添加
+                  </div>
+                </div>
+              </div>
+
+              <!-- 发放策略配置 -->
+              <SalaryPayoutConfig :slip="currentCompSlip" :editable="isEdit" variant="comp" />
             </div>
-          </el-tab-pane>
-        </el-tabs>
+            <div class="payroll-detail-panel empty" v-else>
+              <div class="empty-tip">请选择补偿金单查看详情</div>
+            </div>
+          </div>
+        </div>
+        </template>
       </div>
 
       <!-- 编辑操作 -->
@@ -781,35 +673,65 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, ArrowRight, Close, InfoFilled } from '@element-plus/icons-vue'
+import { ArrowLeft, ArrowRight, Close } from '@element-plus/icons-vue'
 import { distributionStrategies } from '../mock/data.js'
+import SalaryBaseConfig from '../components/SalaryBaseConfig.vue'
+import SalaryPayoutConfig from '../components/SalaryPayoutConfig.vue'
 
 const route = useRoute()
 const router = useRouter()
 
 const isEdit = ref(false)
-const activeTab = ref(route.query.tab || 'payroll')
 const editingSlipIndex = ref(-1)
 const editingBeanSlipIndex = ref(-1)
+const editingCompSlipIndex = ref(-1)
 
 // 分组展开/编辑状态
 const expandedGroups = reactive({
   payrollIncome: 0,
   payrollDeduct: 0,
   beanIncome: 0,
-  beanDeduct: 0
+  beanDeduct: 0,
+  compIncome: 0,
+  compDeduct: 0
 })
 
 const editingGroupIndex = reactive({
   payrollIncome: -1,
   payrollDeduct: -1,
   beanIncome: -1,
-  beanDeduct: -1
+  beanDeduct: -1,
+  compIncome: -1,
+  compDeduct: -1
 })
 
-// 根据策略ID获取策略数据
+// 策略类型：内部枚举三选一（工资 / 常乐豆 / 补偿金），不进下拉、运营不能自定义
+const TYPE_TAG = { 工资: 'primary', 常乐豆: 'success', 补偿金: 'warning' }
+const STRATEGY_TYPES = ['工资', '常乐豆', '补偿金']
+
+// 根据策略ID获取策略数据；新增行（NEW_*）用地址栏带过来的类型兜底
 const getStrategyById = (id) => {
-  return distributionStrategies.find(s => s.id === id) || distributionStrategies[0]
+  const hit = distributionStrategies.find(s => s.id === id)
+  if (hit) return hit
+  const type = STRATEGY_TYPES.includes(route.query.type) ? route.query.type : '工资'
+  return {
+    id,
+    type,
+    name: `新增${type}策略`,
+    business: '业务',
+    position: '推拿师',
+    templateName: '全职推拿师模板',
+    coopMode: '劳动合同-全职',
+    validityType: 'longterm',
+    validityPeriod: '长期有效',
+    dateRange: null,
+    personCount: 0,
+    updateTime: '',
+    conditions: [],
+    payrollSlips: [],
+    beanSlips: [],
+    compSlips: []
+  }
 }
 
 const sourceStrategy = getStrategyById(route.params.id)
@@ -817,15 +739,17 @@ const sourceStrategy = getStrategyById(route.params.id)
 // 策略数据（深拷贝避免直接修改源数据）
 const strategyData = ref(JSON.parse(JSON.stringify(sourceStrategy)))
 
-// 工资单列表（独立拷贝，便于编辑时增删）
+// 策略类型：决定只渲染哪一块映射（三类互斥，策略不跨类型）
+const strategyType = computed(() => strategyData.value.type || '工资')
+const mappingTitle = computed(() => ({ 工资: '工资单映射', 常乐豆: '常乐豆映射', 补偿金: '补偿金映射' }[strategyType.value]))
+
+// 三类单据各自独立拷贝（只读本类型那一组，便于编辑时增删）
 const currentPayrollSlipIndex = ref(0)
 const payrollSlips = ref(JSON.parse(JSON.stringify(strategyData.value.payrollSlips || [])))
 
-// 常乐豆单列表（独立拷贝，便于编辑时增删）
 const currentBeanSlipIndex = ref(0)
 const beanSlips = ref(JSON.parse(JSON.stringify(strategyData.value.beanSlips || [])))
 
-// 补偿金单列表（第三类单据，独立拷贝）
 const currentCompSlipIndex = ref(0)
 const compSlips = ref(JSON.parse(JSON.stringify(strategyData.value.compSlips || [])))
 
@@ -835,7 +759,6 @@ const matchedPersonCount = ref(sourceStrategy.personCount || 0)
 const currentPayrollSlip = computed(() => payrollSlips.value[currentPayrollSlipIndex.value])
 const currentBeanSlip = computed(() => beanSlips.value[currentBeanSlipIndex.value])
 const currentCompSlip = computed(() => compSlips.value[currentCompSlipIndex.value])
-const hasBeanSlips = computed(() => beanSlips.value.length > 0)
 
 // 返回列表
 const goBack = () => {
@@ -890,10 +813,10 @@ const addPayrollSlip = () => {
     calculateDate: '次月/10日',
     dataDateStart: '本月/1日',
     dataDateEnd: '本月/31日',
-    notifyDate: '次月1日',
-    paymentDate: '次月2日',
+    notifyDate: '次月8日',
+    paymentDate: '次月9日',
     delayConfirm: '次日发放',
-    paymentEntity: '合作主体',
+    paymentEntity: '合同主体',
     incomeGroups: [],
     deductGroups: []
   })
@@ -913,6 +836,24 @@ const selectBeanSlip = (index) => {
   currentBeanSlipIndex.value = index
 }
 
+const addBeanSlip = () => {
+  beanSlips.value.push({
+    name: '新常乐豆单',
+    frequency: '月',
+    calculateDate: '次月/10日',
+    dataDateStart: '本月/1日',
+    dataDateEnd: '本月/末日',
+    notifyDate: '次月5日',
+    paymentDate: '次月6日',
+    paymentEntity: '合同主体',
+    settlementAccount: '余额账户',
+    incomeGroups: [],
+    deductGroups: []
+  })
+  currentBeanSlipIndex.value = beanSlips.value.length - 1
+  editingBeanSlipIndex.value = 'header'
+}
+
 const removeBeanSlip = (index) => {
   beanSlips.value.splice(index, 1)
   if (currentBeanSlipIndex.value >= beanSlips.value.length) {
@@ -925,6 +866,7 @@ const selectCompSlip = (index) => {
   currentCompSlipIndex.value = index
 }
 
+
 const removeCompSlip = (index) => {
   compSlips.value.splice(index, 1)
   if (currentCompSlipIndex.value >= compSlips.value.length) {
@@ -936,9 +878,15 @@ const removeCompSlip = (index) => {
 const toggleGroup = (type, index) => {  expandedGroups[type] = expandedGroups[type] === index ? -1 : index
 }
 
+const slipOf = (type) => {
+  if (type === 'payroll') return currentPayrollSlip.value
+  if (type === 'bean') return currentBeanSlip.value
+  return currentCompSlip.value
+}
+
 const addIncomeGroup = (type) => {
-  const slip = type === 'payroll' ? currentPayrollSlip.value : currentBeanSlip.value
-  const groupType = type === 'payroll' ? 'payrollIncome' : 'beanIncome'
+  const slip = slipOf(type)
+  const groupType = type === 'payroll' ? 'payrollIncome' : type === 'bean' ? 'beanIncome' : 'compIncome'
   slip.incomeGroups.push({
     name: '新分组',
     items: []
@@ -949,8 +897,8 @@ const addIncomeGroup = (type) => {
 }
 
 const addDeductGroup = (type) => {
-  const slip = type === 'payroll' ? currentPayrollSlip.value : currentBeanSlip.value
-  const groupType = type === 'payroll' ? 'payrollDeduct' : 'beanDeduct'
+  const slip = slipOf(type)
+  const groupType = type === 'payroll' ? 'payrollDeduct' : type === 'bean' ? 'beanDeduct' : 'compDeduct'
   slip.deductGroups.push({
     name: '新分组',
     items: []
@@ -961,13 +909,11 @@ const addDeductGroup = (type) => {
 }
 
 const removeIncomeGroup = (type, index) => {
-  const slip = type === 'payroll' ? currentPayrollSlip.value : currentBeanSlip.value
-  slip.incomeGroups.splice(index, 1)
+  slipOf(type).incomeGroups.splice(index, 1)
 }
 
 const removeDeductGroup = (type, index) => {
-  const slip = type === 'payroll' ? currentPayrollSlip.value : currentBeanSlip.value
-  slip.deductGroups.splice(index, 1)
+  slipOf(type).deductGroups.splice(index, 1)
 }
 
 onMounted(() => {
@@ -1131,9 +1077,15 @@ onMounted(() => {
   overflow: hidden;
 }
 
-.condition-table-header {
-  display: flex;
+.condition-table-header,
+.condition-row {
+  display: grid;
+  grid-template-columns: 30px minmax(120px, 1fr) minmax(110px, 1fr) minmax(100px, 1fr) minmax(150px, 1.4fr) 70px;
   align-items: center;
+  gap: 8px;
+}
+
+.condition-table-header {
   padding: 10px 12px;
   background: hsl(var(--muted) / 0.1);
   font-size: 13px;
@@ -1143,11 +1095,8 @@ onMounted(() => {
 }
 
 .condition-row {
-  display: flex;
-  align-items: center;
   padding: 8px 12px;
   border-bottom: 1px solid hsl(var(--border));
-  gap: 8px;
 }
 
 .condition-row:last-child {
@@ -1161,24 +1110,13 @@ onMounted(() => {
   color: hsl(var(--muted-foreground));
 }
 
-.col-field {
-  width: 120px;
-}
-
-.col-operator {
-  width: 100px;
-}
-
 .text-left {
   text-align: left;
 }
 
-.col-value-type {
-  width: 80px;
-}
-
-.col-value {
-  flex: 1;
+.condition-row :deep(.el-select),
+.condition-row :deep(.el-input) {
+  width: 100%;
 }
 
 .col-actions {

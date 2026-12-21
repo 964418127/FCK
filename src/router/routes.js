@@ -15,6 +15,8 @@ import { hrScheduleChapters, hrScheduleFeatureChapters } from '../docs/hrSchedul
 import { hrServiceAgentChapters, hrServiceAgentFeatureChapters } from '../docs/hrServiceAgentChapters.js'
 import { policyRepoChapters, policyRepoFeatureChapters } from '../docs/policyRepoChapters.js'
 import { salaryAgentChapters, salaryAgentFeatureChapters, salaryAgentAppendixChapters } from '../docs/salaryAgentChapters.js'
+import { hqSalaryChapters, hqSalaryFeatureChapters } from '../docs/hqSalaryChapters.js'
+import { compensationStrategyChapters, compensationStrategyFeatureChapters } from '../docs/compensationStrategyChapters.js'
 
 // Vite 编译时把所有章节 SFC 转成静态映射（SSR 也能解析）
 const chapterModules = import.meta.glob('../views/v2phase1/*.vue')
@@ -50,6 +52,14 @@ const hrScheduleChapterModules = {
 const salaryAgentChapterModules = {
   ...import.meta.glob('../views/salary-agent-guide/*.vue'),
   ...import.meta.glob('../views/salary-agent-guide/sections/*.vue')
+}
+const hqSalaryChapterModules = {
+  ...import.meta.glob('../views/hq-salary-guide/*.vue'),
+  ...import.meta.glob('../views/hq-salary-guide/sections/*.vue')
+}
+const compensationStrategyChapterModules = {
+  ...import.meta.glob('../views/compensation-strategy-guide/*.vue'),
+  ...import.meta.glob('../views/compensation-strategy-guide/sections/*.vue')
 }
 
 export const routes = [
@@ -130,6 +140,14 @@ export const routes = [
         component: () => import('../views/SalaryItemManagement.vue'),
         meta: {
           title: '薪酬项配置'
+        }
+      },
+      {
+        path: 'deduction-item-management',
+        name: 'deduction-item-management',
+        component: () => import('../views/DeductionItemManagement.vue'),
+        meta: {
+          title: '扣缴项配置'
         }
       },
       {
@@ -689,7 +707,7 @@ export const routes = [
         name: 'salary-distribution-strategy',
         component: () => import('../views/SalaryDistributionStrategy.vue'),
         meta: {
-          title: '薪酬发放策略'
+          title: '薪酬计算&发放'
         }
       },
       {
@@ -1524,6 +1542,44 @@ export const routes = [
         name: ch.routeName,
         component: policyRepoChapterModules[`../views/policy-repo/${ch.file}`],
         meta: { title: `政策资料仓库 / 六、功能详细说明 / ${ch.no} ${ch.title}` }
+      })),
+      // 总部岗位薪酬：索引 + 七章 + 6.x（先落数字化中心类样板）
+      {
+        path: 'hq-salary',
+        name: 'doc-hq-salary-index',
+        component: () => import('../views/hq-salary-guide/HqSalaryGuide.vue'),
+        meta: { title: '总部岗位薪酬 / 产品需求说明' }
+      },
+      ...hqSalaryChapters.map(ch => ({
+        path: `hq-salary/${ch.id}`,
+        name: ch.routeName,
+        component: hqSalaryChapterModules[`../views/hq-salary-guide/${ch.file}`],
+        meta: { title: `总部岗位薪酬 / ${ch.order}、${ch.title}` }
+      })),
+      ...hqSalaryFeatureChapters.map(ch => ({
+        path: `hq-salary/${ch.id}`,
+        name: ch.routeName,
+        component: hqSalaryChapterModules[`../views/hq-salary-guide/${ch.file}`],
+        meta: { title: `总部岗位薪酬 / 六、功能详细说明 / ${ch.no} ${ch.title}` }
+      })),
+      // 补偿金发放策略：分工调整后薪酬侧那一截（从数仓两个数据对象接住补偿金）
+      {
+        path: 'compensation-strategy',
+        name: 'doc-compensation-strategy-index',
+        component: () => import('../views/compensation-strategy-guide/CompensationStrategyGuide.vue'),
+        meta: { title: '补偿金发放策略 / 产品需求说明' }
+      },
+      ...compensationStrategyChapters.map(ch => ({
+        path: `compensation-strategy/${ch.id}`,
+        name: ch.routeName,
+        component: compensationStrategyChapterModules[`../views/compensation-strategy-guide/${ch.file}`],
+        meta: { title: `补偿金发放策略 / ${ch.order}、${ch.title}` }
+      })),
+      ...compensationStrategyFeatureChapters.map(ch => ({
+        path: `compensation-strategy/${ch.id}`,
+        name: ch.routeName,
+        component: compensationStrategyChapterModules[`../views/compensation-strategy-guide/${ch.file}`],
+        meta: { title: `补偿金发放策略 / 六、功能详细说明 / ${ch.no} ${ch.title}` }
       }))
     ]
   },

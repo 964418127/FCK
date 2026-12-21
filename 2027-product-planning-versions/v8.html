@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人事薪酬产线 2027 规划 · v8</title>
+<style>
+:root{
+  --brand:#a40035;--brand-deep:#7d0029;--brand-soft:#fbeef1;
+  --ink:#2b2321;--ink-2:#6b5e5a;--ink-3:#9a8d89;
+  --bg:#faf8f7;--card:#fff;--line:#ebe3e0;
+  --blue:#416b8c;--blue-soft:#eef4f8;--green:#2f7d5b;--green-soft:#eaf5ef;
+  --amber:#a96d18;--amber-soft:#fbf2e4;--gray-soft:#f2eeec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:1.0625rem;line-height:1.72;-webkit-font-smoothing:antialiased}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:258px;background:#fff;border-right:1px solid var(--line);padding:32px 0;z-index:20;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;padding:0 24px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;flex:none}
+.brand-txt strong{display:block;font-size:15px;font-weight:650;letter-spacing:.2px}
+.brand-txt span{display:block;font-size:11px;color:var(--ink-3);margin-top:2px}
+.nav-label{padding:0 24px;font-size:12px;color:var(--ink-3);letter-spacing:1px;margin-bottom:8px}
+.nav{overflow-y:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 24px;color:var(--ink-2);text-decoration:none;font-size:1rem;border-left:3px solid transparent;transition:.18s}
+.nav a:hover{background:var(--bg)}
+.nav a.active{color:var(--brand);border-left-color:var(--brand);background:var(--brand-soft);font-weight:650}
+.nav a .num{font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-3);width:18px;flex:none}
+.nav a.active .num{color:var(--brand)}
+main{margin-left:258px}
+.fig-fold{margin:10px 0 4px}
+.fig-fold summary{font-size:12.5px;color:var(--ink-3);cursor:pointer;user-select:none;width:fit-content}
+.fig-fold summary:hover{color:var(--brand)}
+.fig-fold[open] summary{margin-bottom:6px}
+.fig-fold figcaption{font-size:13px;color:var(--ink-3);line-height:1.6}
+.cover-hero{background:linear-gradient(135deg,#a40035 0%,#8d002e 100%);border-radius:20px;padding:64px 64px 56px;margin:8px 0 0;color:#fff;min-height:420px;display:flex;flex-direction:column;justify-content:center}
+.cover-kicker{font-size:12px;font-weight:700;letter-spacing:2.5px;color:#f6d9ce;margin-bottom:34px}
+.cover-title{font-size:clamp(40px,4.6vw,58px);line-height:1.18;font-weight:750;letter-spacing:-.5px;color:#fff;margin:0}
+.cover-sub{font-size:clamp(20px,2.2vw,28px);font-weight:700;color:#f6d9ce;margin-top:14px;letter-spacing:.5px}
+.cover-tags{margin-top:64px;padding-top:26px;border-top:1px solid rgba(255,255,255,.22)}
+.cover-tags span{font-size:15px;font-weight:650;color:#fff;margin-right:14px}
+.cover-tags i{font-style:normal;color:rgba(255,255,255,.4);margin-right:14px}
+.cover-tags em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,.75);margin-top:12px}
+.chapter{max-width:1320px;margin:0 auto;padding:78px 72px 68px;border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.chapter:last-child{border-bottom:none}
+.ch-tag{display:inline-block;font-size:11px;letter-spacing:2px;color:var(--brand);font-weight:650;margin-bottom:14px}
+h1{font-size:clamp(36px,4.4vw,56px);line-height:1.22;font-weight:750;letter-spacing:-.7px}
+h2{font-size:clamp(30px,3.4vw,42px);line-height:1.28;font-weight:750;letter-spacing:-.4px;margin-bottom:8px}
+h3{font-size:1.125rem;font-weight:650;line-height:1.4}
+.lead{font-size:17px;color:var(--ink-2);margin-top:18px;max-width:820px}
+.section-sub{font-size:1rem;color:var(--ink-3);margin-bottom:26px}
+.meta-line{margin-top:38px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);display:flex;gap:28px;flex-wrap:wrap}
+.meta-line span{display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.outline{margin-top:22px}
+.outline-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px dashed var(--line)}
+.outline-item:last-child{border-bottom:none}
+.outline-no{width:30px;height:30px;border-radius:9px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:13px;font-weight:750;flex:none;margin-top:2px}
+.outline-body{flex:1}
+.outline-body h3{margin-bottom:6px}
+.outline-body p{font-size:13.5px;color:var(--ink-2)}
+.outline-body ul{margin:8px 0 0 18px;font-size:13px;color:var(--ink-2)}
+.outline-body li{margin:4px 0}
+.src{display:inline-block;font-size:11px;padding:2px 9px;border-radius:12px;margin:6px 6px 0 0;font-weight:600}
+.src.ok{background:var(--green-soft);color:var(--green)}
+.src.need{background:var(--amber-soft);color:var(--amber)}
+.src.new{background:var(--blue-soft);color:var(--blue)}
+/* 01 范围和职责 */
+.lede-rows{display:flex;flex-direction:column;gap:16px;margin-top:26px}
+.lede-row{display:flex;align-items:center;gap:16px}
+.lede-pill{flex:none;width:108px;text-align:center;font-size:13px;font-weight:650;padding:10px 0;border-radius:20px;background:var(--brand-soft);color:var(--brand)}
+.lede-pill-hot{background:var(--brand);color:#fff}
+.lede-row > .own,
+.lede-row > .handoff,
+.lede-row > .scene-grid,
+.lede-row > .link-note{flex:1;min-width:0;margin-top:0}
+.scene-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+.scene-card{border-radius:16px;padding:24px 26px;position:relative;overflow:hidden}
+.scene-hr{background:#f4f7fa;border:1px solid #dde7ef}
+.scene-pr{background:#fdf5f6;border:1px solid #ecd5da}
+.scene-name{font-size:32px;font-weight:750;letter-spacing:-.3px;line-height:1.1;color:var(--ink)}
+.scene-name em{font-style:normal;color:var(--brand)}
+.scene-desc{font-size:13px;color:var(--ink-2);margin:6px 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:9px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.chip i{display:block;font-style:normal;font-size:10.5px;font-weight:400;color:var(--ink-3);margin-top:2px}
+.link-note{display:flex;align-items:center;gap:12px;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;flex-wrap:wrap}
+.link-side{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:12.5px;color:var(--ink-2)}
+.link-side b{display:block;font-size:12px;font-weight:650;color:var(--ink);margin-bottom:3px}
+.link-side strong{color:var(--ink)}
+.link-plus{font-size:15px;font-weight:650;color:var(--ink-3)}
+.link-out{background:var(--brand-soft);border:1px solid #ecd5da;border-radius:10px;padding:10px 18px;font-size:13.5px;font-weight:650;color:var(--brand)}
+/* 06 风险表格 */
+.table-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:0.9375rem;line-height:1.68}
+.table-wrap th{background:var(--bg);text-align:left;padding:12px 14px;font-size:0.875rem;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.table-wrap td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+.table-wrap tr:last-child td{border-bottom:none}
+.table-wrap td strong{color:var(--ink)}
+/* 04 规划内容 */
+.plan-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-top:18px}
+.plan-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:10px}
+.plan-head h3{font-size:16px;font-weight:700;color:var(--ink);margin:0}
+.plan-pill{flex:none;font-size:11.5px;font-weight:650;padding:4px 12px;border-radius:14px;background:var(--brand-soft);color:var(--brand)}
+.plan-status,.plan-do{font-size:1rem;color:var(--ink-2);line-height:1.7;margin:6px 0 0}
+.plan-status strong,.plan-do strong{color:var(--ink)}
+.plan-batch{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.batch-step{font-size:12px;font-weight:650;padding:6px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);color:var(--ink-2)}
+.batch-step.done{background:var(--brand);border-color:var(--brand);color:#fff}
+.batch-arrow{font-size:12px;color:var(--ink-3);font-weight:650}
+.plan-note{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 22px;margin-top:18px;font-size:13px;color:var(--ink-2);line-height:1.7}
+.plan-note strong{color:var(--ink)}
+.sample-link{color:var(--brand);text-decoration:underline;text-decoration-color:#ecd5da;text-underline-offset:3px}
+.sample-link:hover{color:#7d0028}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.plan-step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;align-items:flex-start}
+.ps-no{flex:none;font-size:22px;font-weight:750;color:var(--brand);font-variant-numeric:tabular-nums;line-height:1.1;width:36px}
+.ps-body b{display:block;font-size:1.0625rem;color:var(--ink);margin-bottom:5px}
+.ps-body span{display:block;font-size:0.9375rem;color:var(--ink-2);line-height:1.6}
+.sub-head{font-size:22px;font-weight:700;color:var(--ink);margin:56px 0 4px;padding-top:36px;border-top:1px solid var(--line)}
+.handoff{display:flex;align-items:stretch;gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:18px}
+.handoff-step{flex:1;padding:15px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.handoff-step:first-child{border-left:none}
+.handoff-step b{font-size:14px;font-weight:650;margin-bottom:3px}
+.handoff-step span{font-size:12px;color:var(--ink-3)}
+.handoff-step.hot{background:#fdf5f6}
+.handoff-step.hot b{color:var(--brand)}
+.handoff-arrow{display:grid;place-items:center;padding:0 18px;font-size:13px;font-weight:650;color:var(--ink-2);background:var(--card);border-left:1px solid var(--line)}
+.own{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 24px;margin-top:18px}
+.own-side{display:flex;gap:20px;align-items:flex-start}
+.own-badge{flex:none;writing-mode:vertical-rl;letter-spacing:5px;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:650;padding:14px 10px;border-radius:10px}
+.own-main{flex:1}
+.own-title{font-size:14px;font-weight:650;margin-bottom:12px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.own-note{font-size:12px;font-weight:400;color:var(--ink-3)}
+.own-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.own-pills .pill-pill{width:100%}
+.pill-pill{display:inline-block;font-size:13.5px;font-weight:650;padding:10px 22px;border-radius:22px;text-align:center}
+.pill-pill em{display:block;font-style:normal;font-size:11px;font-weight:400;margin-top:3px;opacity:.75}
+.pill-pill.solid{background:#eef3f8;color:#4a6b8a}
+.pill-pill.solid.dark{background:var(--gray-soft);color:var(--ink-2)}
+.pill-pill.future{background:none;border:1.5px dashed #b8b2af;color:var(--ink-2)}
+.own p{margin-top:12px;font-size:13px;color:var(--ink-2)}
+/* 02 现状盘点 */
+.inv-list{display:flex;flex-direction:column;gap:26px}
+.inv-row{display:flex;gap:0;align-items:stretch}
+.inv-label{writing-mode:horizontal-tb;flex:none;width:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:750;writing-mode:vertical-rl;letter-spacing:6px}
+.label-hr{background:#eef3f8;color:#4a6b8a}
+.label-pr{background:#fdf0f2;color:var(--brand)}
+.inv-body{flex:1;margin-left:18px}
+.inv-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.inv-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.inv-title{font-size:14.5px;font-weight:650;margin-bottom:7px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.inv-card p{font-size:12.5px;color:var(--ink-2);line-height:1.6;margin:0}
+.inv-card p strong{color:var(--ink)}
+.inv-sub{font-size:13px;font-weight:600;color:var(--ink);line-height:1.6;margin:2px 0 0}
+.inv-caps{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+.cap-block{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.cap-block b{display:block;font-size:12px;font-weight:650;color:var(--ink)}
+.cap-block i{font-size:14px;display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+/* 03 目标解读 */
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.goal-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px}
+.goal-kicker{font-size:0.875rem;font-weight:650;color:var(--ink-3);margin-bottom:12px}
+.goal-num{font-size:40px;font-weight:750;letter-spacing:-1px;color:var(--brand);line-height:1.1;margin-bottom:12px}
+.goal-card p{font-size:1rem;font-size:13.5px;color:var(--ink-2);line-height:1.7;margin:0}
+/* 3.2 要求解读 */
+.draft-tag{display:inline-block;font-size:11px;font-weight:650;padding:3px 10px;border-radius:12px;background:var(--amber-soft);color:var(--amber);vertical-align:middle}
+.req-block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px}
+.req-title{font-size:17px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:650;margin-bottom:10px}
+.req-no{flex:none;font-size:12px;font-weight:650;padding:4px 12px;border-radius:14px;background:var(--brand);color:#fff}
+.req-lead{font-size:13px;color:var(--ink-2);line-height:1.7;background:var(--bg);border-radius:10px;padding:12px 16px;margin:0 0 14px}
+.req-items{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.req-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.req-item b{font-size:16px;display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:var(--ink)}
+.req-item p{font-size:1rem;font-size:12.5px;color:var(--ink-2);line-height:1.65;margin:0}
+.req-item p strong{color:var(--ink)}
+.svg-wrap{margin:16px 0 4px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.toc-note{margin-top:20px;background:var(--gray-soft);border-radius:12px;padding:16px 20px;font-size:13px;color:var(--ink-2)}
+/* 目录流式卡 */
+.toc-flow{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.toc-flow .toc-arrow{display:none}
+.toc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px 16px;text-decoration:none;transition:.18s;position:relative}
+.toc-card:hover{border-color:var(--brand);box-shadow:0 3px 14px rgba(164,0,53,.08);transform:translateY(-2px)}
+.toc-card b{display:block;font-size:16px;font-weight:650;color:var(--ink);margin-bottom:6px}
+.toc-card b em{font-style:normal;color:var(--brand);margin-right:6px;font-variant-numeric:tabular-nums}
+.toc-card span{display:block;font-size:13px;color:var(--ink-3);line-height:1.55}
+@media(max-width:980px){.sidebar{display:none}main{margin-left:0}.fig-fold{margin:10px 0 4px}
+.fig-fold summary{font-size:12.5px;color:var(--ink-3);cursor:pointer;user-select:none;width:fit-content}
+.fig-fold summary:hover{color:var(--brand)}
+.fig-fold[open] summary{margin-bottom:6px}
+.fig-fold figcaption{font-size:13px;color:var(--ink-3);line-height:1.6}
+.cover-hero{background:linear-gradient(135deg,#a40035 0%,#8d002e 100%);border-radius:20px;padding:64px 64px 56px;margin:8px 0 0;color:#fff;min-height:420px;display:flex;flex-direction:column;justify-content:center}
+.cover-kicker{font-size:12px;font-weight:700;letter-spacing:2.5px;color:#f6d9ce;margin-bottom:34px}
+.cover-title{font-size:clamp(40px,4.6vw,58px);line-height:1.18;font-weight:750;letter-spacing:-.5px;color:#fff;margin:0}
+.cover-sub{font-size:clamp(20px,2.2vw,28px);font-weight:700;color:#f6d9ce;margin-top:14px;letter-spacing:.5px}
+.cover-tags{margin-top:64px;padding-top:26px;border-top:1px solid rgba(255,255,255,.22)}
+.cover-tags span{font-size:15px;font-weight:650;color:#fff;margin-right:14px}
+.cover-tags i{font-style:normal;color:rgba(255,255,255,.4);margin-right:14px}
+.cover-tags em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,.75);margin-top:12px}
+.chapter{padding:52px 24px}}
+@media print{.sidebar{display:none}main{margin-left:0}.fig-fold{margin:10px 0 4px}
+.fig-fold summary{font-size:12.5px;color:var(--ink-3);cursor:pointer;user-select:none;width:fit-content}
+.fig-fold summary:hover{color:var(--brand)}
+.fig-fold[open] summary{margin-bottom:6px}
+.fig-fold figcaption{font-size:13px;color:var(--ink-3);line-height:1.6}
+.cover-hero{background:linear-gradient(135deg,#a40035 0%,#8d002e 100%);border-radius:20px;padding:64px 64px 56px;margin:8px 0 0;color:#fff;min-height:420px;display:flex;flex-direction:column;justify-content:center}
+.cover-kicker{font-size:12px;font-weight:700;letter-spacing:2.5px;color:#f6d9ce;margin-bottom:34px}
+.cover-title{font-size:clamp(40px,4.6vw,58px);line-height:1.18;font-weight:750;letter-spacing:-.5px;color:#fff;margin:0}
+.cover-sub{font-size:clamp(20px,2.2vw,28px);font-weight:700;color:#f6d9ce;margin-top:14px;letter-spacing:.5px}
+.cover-tags{margin-top:64px;padding-top:26px;border-top:1px solid rgba(255,255,255,.22)}
+.cover-tags span{font-size:15px;font-weight:650;color:#fff;margin-right:14px}
+.cover-tags i{font-style:normal;color:rgba(255,255,255,.4);margin-right:14px}
+.cover-tags em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,.75);margin-top:12px}
+.chapter{min-height:auto;page-break-after:always}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">策</div>
+    <div class="brand-txt"><strong>人事薪酬产线 2027 规划</strong></div>
+  </div>
+  <div class="nav-label">章节目录</div>
+  <nav class="nav" id="nav">
+    <a href="#ch1" class="active"><span class="num">00</span>主题</a>
+    <a href="#ch2"><span class="num">01</span>目标解读</a>
+    <a href="#ch3"><span class="num">02</span>范围与现状</a>
+    <a href="#ch4"><span class="num">03</span>规划内容</a>
+    <a href="#ch5"><span class="num">04</span>交付计划</a>
+  </nav>
+</aside>
+<main>
+<section class="chapter" id="ch1">
+  <div class="cover-hero">
+    <div class="cover-kicker">2027 PRODUCT PLAN · 人事薪酬产线</div>
+    <h1 class="cover-title">人事薪酬 AI 提效</h1>
+    <p class="cover-sub">用工成本 53% × 智能排班 × 薪酬引擎</p>
+    <div class="cover-tags">
+      <span>人事服务 Agent</span><i>|</i><span>排班策略整合</span><i>|</i><span>薪酬模板 AI 化</span><i>|</i><span>假勤重构</span><i>|</i><span>事件引擎</span>
+      <em>基于用工成本，重构两条提升线：单店经营利润 + 员工个人收入</em>
+    </div>
+  </div>
+  <div class="toc-flow" style="margin-top:44px">
+    <a class="toc-card" href="#ch2"><b><em>01</em>目标解读</b><span>企业目标 · 对本线的要求</span></a>
+    <a class="toc-card" href="#ch3"><b><em>02</em>范围与现状</b><span>岗位归属 · 人事 / 薪酬场景 · 能力覆盖</span></a>
+    <a class="toc-card" href="#ch4"><b><em>03</em>规划内容</b><span>五项规划 · 现状 → 2027 动作 · 挂靠目标</span></a>
+    <a class="toc-card" href="#ch5"><b><em>04</em>交付计划</b><span>节奏甘特 · 交付口径</span></a>
+  </div>
+</section>
+<section class="chapter" id="ch2">
+  <span class="ch-tag">人事薪酬产线 · 2027 规划</span>
+  <h2>01 目标解读</h2>
+  <p class="section-sub">先摆企业目标，再解读对本线的要求。</p>
+
+  <h3 style="margin-top:26px">3.1 企业目标</h3>
+  <p class="section-sub" style="margin-bottom:16px">本线的核心本质：<strong style="color:var(--brand)">将有限资源（人 · 床 · 时段）的价值最大化</strong>——排班策略是主战场，AI 提效是释放注意力的手段。</p>
+  <div class="goal-grid">
+    <div class="goal-card">
+      <div class="goal-kicker">目标一 · 用工成本（成本约束）</div>
+      <div class="goal-num">53.9% → 53.0%</div>
+      <p>用工成本占收入比下降 0.9 个百分点。靠<strong>用工结构调整</strong>实现：非全占比提升（客经向 35%、推拿 27.6% → 35%），≤40 客次门店 1 个客户经理——结构变了，单店成本结构随之改变。</p>
+    </div>
+    <div class="goal-card">
+      <div class="goal-kicker">目标二 · 双提升（价值结果）</div>
+      <div class="goal-num">单店利润 ↑ · 个人收入 ↑</div>
+      <p>两个提升都藏在用工结构调整里：成本结构优化释放<strong>利润</strong>；时段匹配到最合适的员工，撮合成单带来<strong>收入</strong>。</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">3.2 对本线的要求</h3>
+  <p class="section-sub" style="margin-bottom:18px">企业目标落到人事薪酬各场景的承接动作。</p>
+
+  <div class="req-block">
+    <div class="req-title"><span class="req-no">目标一</span>用工成本 53.9% → 53.0% —— 用工结构调整</div>
+    <p class="req-lead">成本控制不是裁人，是<strong>把用工结构调整出来</strong>：非全占比改变成本结构、门店按客次配置人力、薪酬结构按非全口径优化——本线承接结构落地的全链路。</p>
+    <figure class="svg-wrap" style="margin:16px 0 4px">
+    <svg viewBox="0 0 900 300" role="img" aria-label="目标一承接结构图">
+      <defs>
+        <marker id="ga1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker>
+      </defs>
+      <text x="450" y="26" text-anchor="middle" font-size="11" fill="#9a8d89">关键词：非全占比 · 门店配置 · 薪酬结构 · 智能排班 · AI 提效</text>
+      <rect x="24" y="48" width="200" height="66" rx="10" fill="#fbeef1" stroke="#e3c0cb"/>
+      <text x="124" y="76" text-anchor="middle" font-size="14" font-weight="750" fill="#a40035">53.9% → 53.0%</text>
+      <text x="124" y="98" text-anchor="middle" font-size="10.5" fill="#6b5e5a">用工成本占收入比 · 结构调出</text>
+      <line x1="224" y1="81" x2="262" y2="81" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga1)"/>
+      <rect x="264" y="40" width="180" height="56" rx="10" fill="#fff" stroke="#e3c0cb"/>
+      <text x="354" y="62" text-anchor="middle" font-size="12.5" font-weight="650" fill="#a40035">非全占比提升</text>
+      <text x="354" y="82" text-anchor="middle" font-size="10" fill="#6b5e5a">客经 35% 方向 · 推拿 35%</text>
+      <rect x="264" y="112" width="180" height="56" rx="10" fill="#fff" stroke="#e3c0cb"/>
+      <text x="354" y="134" text-anchor="middle" font-size="12.5" font-weight="650" fill="#a40035">门店按客次配置</text>
+      <text x="354" y="154" text-anchor="middle" font-size="10" fill="#6b5e5a">≤40 客次 1 个客户经理</text>
+      <rect x="264" y="184" width="180" height="56" rx="10" fill="#fff" stroke="#e3c0cb"/>
+      <text x="354" y="206" text-anchor="middle" font-size="12.5" font-weight="650" fill="#a40035">薪酬结构非全化</text>
+      <text x="354" y="226" text-anchor="middle" font-size="10" fill="#6b5e5a">AI 测算薪酬模版</text>
+      <line x1="444" y1="68" x2="486" y2="128" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga1)"/>
+      <line x1="444" y1="140" x2="486" y2="140" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga1)"/>
+      <line x1="444" y1="212" x2="486" y2="152" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga1)"/>
+      <rect x="488" y="96" width="200" height="88" rx="10" fill="#a40035"/>
+      <text x="588" y="126" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">本线承接 · 全链路</text>
+      <text x="588" y="150" text-anchor="middle" font-size="10.5" fill="#f3d9e0">非全批量入职承接（合同·福利·商险）</text>
+      <text x="588" y="168" text-anchor="middle" font-size="10.5" fill="#f3d9e0">智能排班支撑用工模式落地</text>
+      <line x1="688" y1="140" x2="726" y2="140" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga1)"/>
+      <rect x="728" y="104" width="148" height="72" rx="10" fill="#fdf5f6" stroke="#ecd5da"/>
+      <text x="802" y="132" text-anchor="middle" font-size="12.5" font-weight="650" fill="#a40035">成本结构改变</text>
+      <text x="802" y="152" text-anchor="middle" font-size="10" fill="#6b5e5a">社保公积金按非全口径</text>
+      <line x1="802" y1="176" x2="802" y2="216" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga1)"/>
+      <rect x="700" y="218" width="176" height="52" rx="10" fill="#fbeef1" stroke="#e3c0cb"/>
+      <text x="788" y="240" text-anchor="middle" font-size="12" font-weight="650" fill="#a40035">单店经营利润提升</text>
+      <text x="788" y="258" text-anchor="middle" font-size="9.5" fill="#6b5e5a">成本约束达成</text>
+      <text x="24" y="272" font-size="12" fill="#2b2321">AI 提效的角色：把人事从日常事务中解放 —— 结合人事 AI 数据服务，<tspan fill="#a40035" font-weight="650">思考和执行用工成本经营</tspan></text>
+    </svg>
+    <details class="fig-fold"><summary>图注说明</summary><figcaption>目标一承接：非全占比提升 / 门店按客次配置 / 薪酬结构非全化（AI 测算模版）三路并进 → 本线承接全链路（非全批量入职 · 智能排班落地）→ 单店成本结构改变 → 单店经营利润提升；AI 提效是人事思考与执行用工成本的前提</figcaption></details>
+    </figure>
+    <div class="req-items">
+      <div class="req-item">
+        <b>非全批量承接 · 吞吐能力</b>
+        <p>非全占比提升 = 入职放量——<strong>合同、福利开户、商业险</strong>要撑得住批量办理。</p>
+      </div>
+      <div class="req-item">
+        <b>智能排班 · 用工模式落地</b>
+        <p>客次配置与班次政策落地都靠排班执行——<strong>排班是用工模式的主执行面</strong>。</p>
+      </div>
+      <div class="req-item">
+        <b>薪酬结构 · AI 测算模版</b>
+        <p>岗位薪酬模板支撑<strong>非全口径的薪酬结构</strong>（AI 测算模版），入职自动挂账正确策略。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="req-block" style="margin-top:20px">
+    <div class="req-title"><span class="req-no">目标二</span>单店经营利润 ↑ · 员工个人收入 ↑ —— 匹配效率</div>
+    <p class="req-lead">两个提升都<strong>藏在用工结构调整中</strong>：利润来自成本结构变化；收入来自<strong>时段与员工的最佳匹配</strong>——合适的时段荐给合适的人，撮合成单。</p>
+    <figure class="svg-wrap" style="margin:16px 0 4px">
+    <svg viewBox="0 0 900 280" role="img" aria-label="目标二承接结构图">
+      <defs>
+        <marker id="ga2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker>
+      </defs>
+      <text x="450" y="26" text-anchor="middle" font-size="11" fill="#9a8d89">关键词：时段匹配 · 撮合成单 · 收入实时可感 · 公平触点</text>
+      <rect x="24" y="52" width="210" height="72" rx="10" fill="#fff" stroke="#e3c0cb"/>
+      <text x="129" y="80" text-anchor="middle" font-size="12.5" font-weight="650" fill="#a40035">候选时段池</text>
+      <text x="129" y="102" text-anchor="middle" font-size="10" fill="#6b5e5a">开放中的名额 · 过滤后可抢</text>
+      <line x1="234" y1="88" x2="272" y2="88" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga2)"/>
+      <rect x="274" y="52" width="200" height="72" rx="10" fill="#a40035"/>
+      <text x="374" y="80" text-anchor="middle" font-size="12.5" font-weight="650" fill="#fff">最佳匹配推荐</text>
+      <text x="374" y="102" text-anchor="middle" font-size="10" fill="#f3d9e0">时段 × 员工 · 上班与休假都荐</text>
+      <line x1="474" y1="88" x2="512" y2="88" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga2)"/>
+      <rect x="514" y="52" width="180" height="72" rx="10" fill="#fff" stroke="#e3c0cb"/>
+      <text x="604" y="80" text-anchor="middle" font-size="12.5" font-weight="650" fill="#a40035">撮合成单</text>
+      <text x="604" y="102" text-anchor="middle" font-size="10" fill="#6b5e5a">更多订单有对口的人</text>
+      <line x1="694" y1="88" x2="732" y2="88" stroke="#b9adaa" stroke-width="1.6" marker-end="url(#ga2)"/>
+      <rect x="734" y="52" width="142" height="72" rx="10" fill="#fbeef1" stroke="#e3c0cb"/>
+      <text x="805" y="80" text-anchor="middle" font-size="12.5" font-weight="650" fill="#a40035">个人收入提升</text>
+      <text x="805" y="102" text-anchor="middle" font-size="10" fill="#6b5e5a">干得合适的收入更高</text>
+      <rect x="24" y="156" width="852" height="56" rx="10" fill="#fdf5f6" stroke="#ecd5da"/>
+      <text x="450" y="180" text-anchor="middle" font-size="12" fill="#2b2321">收入结构变化后，<tspan fill="#a40035" font-weight="650">薪酬看板（实时预估收入）是员工感知公平的第一触点</tspan>——收入怎么算的、本期能拿多少，员工看得见</text>
+      <text x="450" y="200" text-anchor="middle" font-size="10.5" fill="#6b5e5a">同时承接利润侧：单店成本结构（目标一）已释放利润，匹配效率保证释放出来的产能被接住而非闲置</text>
+      <rect x="24" y="228" width="852" height="40" rx="10" fill="#eef4f8"/>
+      <text x="450" y="253" text-anchor="middle" font-size="11.5" fill="#416b8c">AI 提效的角色：人事被解放后，结合人事 AI 数据服务持续调优匹配策略——<tspan font-weight="650">有限的人 · 床 · 时段，价值最大化</tspan></text>
+    </svg>
+    <details class="fig-fold"><summary>图注说明</summary><figcaption>目标二承接：候选时段池 → 最佳匹配推荐（上班与休假时段都荐）→ 撮合成单 → 个人收入提升；薪酬看板是员工感知公平的第一触点；AI 提效释放的人事注意力持续调优匹配策略，实现有限资源价值最大化</figcaption></details>
+    </figure>
+    <div class="req-items">
+      <div class="req-item">
+        <b>推荐 · 时段与员工双向匹配</b>
+        <p>合适的上班/休假时段荐给最合适的员工——推荐只排序不隐藏，<strong>没被推荐的名额依然可见可抢</strong>；价值在"敢信"不在多。</p>
+      </div>
+      <div class="req-item">
+        <b>撮合 · 成单率是检验</b>
+        <p>匹配好不好，看<strong>更多订单有"对口的人"可成</strong>——成单带来收入提升，员工可感知。</p>
+      </div>
+      <div class="req-item">
+        <b>收入可感 · 薪酬看板</b>
+        <p><strong>实时预估收入</strong>让员工随时知道"这个月能拿多少"——看得见才有公平感，公平感留得住人。</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section class="chapter" id="ch3">
+  <span class="ch-tag">人事薪酬产线 · 2027 规划</span>
+  <h2>02 范围与现状</h2>
+  <p class="section-sub">本产线负责<strong style="color:var(--brand)">人事薪酬</strong>，分为<strong>人事</strong>和<strong>薪酬</strong> 2 个主要场景——先管谁、管什么，再盘能力底座。</p>
+
+    <div class="lede-rows">
+    <div class="lede-row">
+      <div class="lede-pill">01 管谁</div>
+      <div class="own">
+        <div class="own-side">
+          <div class="own-main">
+            <div class="own-title">岗位归属三类 —— 同一套人事薪酬场景<span class="own-note">品牌小店为未来扩展，具体岗位待明确</span></div>
+            <div class="own-pills">
+              <span class="pill-pill solid">业务侧<em>推拿师 / 客户经理</em></span>
+              <span class="pill-pill solid dark">总部<em>职能部门岗位</em></span>
+              <span class="pill-pill future">品牌小店<em>未来扩展 · 待明确</em></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+<div class="lede-row">
+      <div class="lede-pill">02 从哪开始</div>
+      <div class="handoff">
+        <div class="handoff-step">
+          <b>招聘与培训线</b>
+          <span>人员供给 · 认证 · 初始定级定价</span>
+        </div>
+        <div class="handoff-arrow">交棒</div>
+        <div class="handoff-step hot">
+          <b>入职成功</b>
+          <span>本产线服务从这里开始</span>
+        </div>
+        <div class="handoff-arrow">→</div>
+        <div class="handoff-step">
+          <b>员工生命周期</b>
+          <span>在岗 → 变化 → 离职 / 再入职</span>
+        </div>
+      </div>
+    </div>
+    <div class="lede-row">
+      <div class="lede-pill lede-pill-hot">03 管什么</div>
+      <div class="scene-grid" style="margin-top:0">
+        <div class="scene-card scene-hr">
+          <div class="scene-name"><em>人事</em>场景</div>
+          <div class="scene-desc">人的关系与状态管理</div>
+          <div class="chips">
+            <span class="chip">排班 · 排假 · 打卡出勤</span>
+            <span class="chip">调店 · 调岗</span>
+            <span class="chip">涨价降价</span>
+            <span class="chip">合作形式变更<i>全职与非全转换</i></span>
+            <span class="chip">合同签署与续签</span>
+            <span class="chip">员工福利<i>社保 · 公积金 · 商业险</i></span>
+            <span class="chip">离职</span>
+          </div>
+        </div>
+        <div class="scene-card scene-pr">
+          <div class="scene-name"><em>薪酬</em>场景</div>
+          <div class="scene-desc">钱的标准与核算发放</div>
+          <div class="chips">
+            <span class="chip">岗位薪酬策略</span>
+            <span class="chip">收入计算</span>
+            <span class="chip">个税申报</span>
+            <span class="chip">薪酬发放策略</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lede-row">
+      <div class="lede-pill">04 怎么联动</div>
+      <div class="link-note" style="margin-top:0">
+        <span class="link-side"><b>人事侧</b>排班 · 异动 · 离职等<strong>状态事实</strong></span>
+        <span class="link-plus">+</span>
+        <span class="link-side"><b>薪酬侧</b>基于<strong>多段员工关系事实</strong></span>
+        <span class="link-arrow">→</span>
+        <span class="link-out">分段计算 · 按主体获得多份薪酬</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-head" style="margin-top:56px;padding-top:0;border-top:none">现状盘点 · 能力覆盖</h3>
+  <p class="section-sub">按人事、薪酬两个场景盘点现状——每个部分先盘底座，再盘能力覆盖。</p>
+
+  <div class="inv-list" style="margin-top:26px">
+    <div class="inv-row">
+      <div class="inv-label label-hr">人事场景</div>
+      <div class="inv-body">
+        <div class="inv-cards">
+          <div class="inv-card">
+            <div class="inv-title">员工关系 <span class="st-tag" style="background:#eef3f8;color:#4a6b8a">强依赖 · 基建</span></div>
+            <p>新版构建完成，基本稳定。<strong>人事板块所有功能都建立在此基建上。</strong></p>
+          </div>
+          <div class="inv-card">
+            <div class="inv-title">排班排假 <span class="st-tag" style="background:#eef3f8;color:#4a6b8a">分岗位独立</span></div>
+            <p>当前系统分岗位各自独立排班和排假。</p>
+          </div>
+          <div class="inv-card">
+            <div class="inv-title">调店调岗 <span class="st-tag" style="background:#eef3f8;color:#4a6b8a">部分覆盖</span></div>
+            <p>可支持推拿师和客户经理，尚未覆盖总部岗位。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="inv-row">
+      <div class="inv-label label-pr">薪酬场景</div>
+      <div class="inv-body">
+        <div class="inv-cards">
+          <div class="inv-card">
+            <div class="inv-title">薪酬引擎 <span class="st-tag" style="background:#fdf0f2;color:var(--brand)">部分覆盖</span></div>
+            <p>已覆盖推拿师（全职和非全）、客户经理（全职）；<strong>尚未覆盖总部、非全客户经理。</strong>根据员工关系多段计算，产出人员薪酬明细、工资单。</p>
+            <div class="inv-caps">
+              <span class="cap-block"><b>数据对象管理</b><i>元数据管理 · 薪酬项配置 · 扣缴项配置 · 通用参数配置</i></span>
+              <span class="cap-block"><b>人员薪酬规划</b><i>岗位模板列表 · 人员薪酬规划明细</i></span>
+              <span class="cap-block"><b>薪酬发放策略</b><i>调整项发放策略 · 薪酬重算策略 · 薪酬测算</i></span>
+            </div>
+          </div>
+          <div class="inv-card">
+            <div class="inv-title">员工福利 <span class="st-tag" style="background:#fdf0f2;color:var(--brand)">部分覆盖</span></div>
+            <div class="inv-sub">RPA 自动化增员 · 减员，已覆盖 11 座城市</div>
+            <div class="inv-caps">
+              <span class="cap-block"><b>社保</b><i>RPA 自动化：增员 · 减员</i></span>
+              <span class="cap-block"><b>公积金</b><i>RPA 自动化：增员 · 减员</i></span>
+              <span class="cap-block"><b>商业险</b><i><strong style="color:var(--brand)">线下手动办理</strong></i></span>
+            </div>
+          </div>
+          <div class="inv-card">
+            <div class="inv-title">人员薪酬明细</div>
+            <p>根据员工关系多段计算，产出人员薪酬明细。</p>
+            <div class="inv-caps">
+              <span class="cap-block"><b>工资单</b><i>按员工产出的薪酬明细生成工资单</i></span>
+              <span class="cap-block"><b>薪酬看板</b><i>实时预估收入 · 月度收入明细</i></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+<section class="chapter" id="ch4">
+  <span class="ch-tag">人事薪酬产线 · 2027 规划</span>
+  <h2>03 规划内容</h2>
+  <p class="section-sub">实现企业两目标，除了系统升级还有"人"——把人事从事务性工作中释放出来，投向用工成本经营与时段匹配策略调优。</p>
+
+  <figure class="svg-wrap" style="margin:20px 0 8px">
+  <svg viewBox="0 0 900 372" role="img" aria-label="04 规划架构图">
+    <defs>
+      <marker id="arch1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b9adaa" stroke-width="1.6"/></marker>
+    </defs>
+    <style>
+      .at{font:650 13px system-ui;fill:#2b2321}.as{font:10.5px system-ui;fill:#6b5e5a}
+      .ab{fill:#fff;stroke:#e3c0cb}.ah{fill:#a40035}.al{fill:#fdf5f6;stroke:#ecd5da}
+      .aa{stroke:#b9adaa;stroke-width:1.6;fill:none;marker-end:url(#arch1)}
+      .aline{stroke:#b9adaa;stroke-width:1.2;fill:none}
+    </style>
+    <rect x="372" y="60" width="180" height="180" rx="12" class="ah"/>
+    <text x="462" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">AI 提效</text>
+    <text x="462" y="112" text-anchor="middle" font-size="10.5" fill="#f3d9e0">系统承接确定性动作</text>
+    <text x="462" y="146" text-anchor="middle" font-size="10.5" fill="#f3d9e0">人事日常服务</text>
+    <text x="462" y="164" text-anchor="middle" font-size="10.5" fill="#f3d9e0">排班策略 · 排假策略</text>
+    <text x="462" y="182" text-anchor="middle" font-size="10.5" fill="#f3d9e0">薪酬配置 · 薪酬核查</text>
+    <text x="462" y="222" text-anchor="middle" font-size="10" fill="#f3d9e0">注意力释放 → 用工成本经营</text>
+    <text x="462" y="240" text-anchor="middle" font-size="10" fill="#f3d9e0">匹配策略持续调优</text>
+    <rect x="24" y="24" width="300" height="108" rx="12" class="ab"/>
+    <text x="174" y="50" text-anchor="middle" class="at">② 排班策略系统整合</text>
+    <text x="174" y="70" text-anchor="middle" class="as">孤岛整合抽象 · 一套系统</text>
+    <rect x="44" y="84" width="120" height="32" rx="8" fill="#fdf5f6" stroke="#ecd5da"/>
+    <text x="104" y="105" text-anchor="middle" font-size="10.5" font-weight="650" fill="#a40035">非全客户经理</text>
+    <rect x="172" y="84" width="66" height="32" rx="8" fill="#fdf5f6" stroke="#ecd5da"/>
+    <text x="205" y="105" text-anchor="middle" font-size="10.5" fill="#6b5e5a">全职客经</text>
+    <rect x="246" y="84" width="66" height="32" rx="8" fill="#fdf5f6" stroke="#ecd5da"/>
+    <text x="279" y="105" text-anchor="middle" font-size="10.5" fill="#6b5e5a">非全推拿</text>
+    <rect x="24" y="132" width="300" height="34" rx="8" fill="#fff" stroke="#e3c0cb"/>
+    <text x="174" y="154" text-anchor="middle" font-size="11" fill="#2b2321">③ 岗位薪酬模板 AI 化配置 <tspan fill="#a40035" font-weight="650">入职自动挂账</tspan></text>
+    <rect x="24" y="180" width="300" height="60" rx="12" class="ab"/>
+    <text x="174" y="204" text-anchor="middle" class="at">④ 假勤系统重构</text>
+    <text x="174" y="224" text-anchor="middle" class="as">员工时间线 · 事件系统 · 时间用途可查</text>
+    <rect x="24" y="248" width="300" height="44" rx="12" fill="#fbeef1" stroke="#a40035"/>
+    <text x="174" y="268" text-anchor="middle" font-size="13" font-weight="650" fill="#a40035">⑤ 事件引擎（底座）</text>
+    <text x="174" y="284" text-anchor="middle" font-size="10" fill="#6b5e5a">组织级事件编排 · 动作完成 = 事件完成</text>
+    <line x1="324" y1="78" x2="368" y2="120" class="aa"/>
+    <line x1="324" y1="149" x2="368" y2="150" class="aa"/>
+    <line x1="324" y1="210" x2="368" y2="180" class="aa"/>
+    <rect x="600" y="24" width="276" height="268" rx="12" class="al"/>
+    <text x="738" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2321">人事时间重分配</text>
+    <text x="738" y="76" text-anchor="middle" font-size="10.5" fill="#6b5e5a">事务性占用 ↓ · 策略性投入 ↑</text>
+    <line x1="624" y1="92" x2="852" y2="92" stroke="#e3c0cb" stroke-width="1"/>
+    <text x="738" y="118" text-anchor="middle" font-size="11.5" font-weight="650" fill="#a40035">思考与执行 · 用工成本经营</text>
+    <text x="738" y="136" text-anchor="middle" font-size="10" fill="#6b5e5a">用工结构设计 · 薪酬政策测算</text>
+    <text x="738" y="166" text-anchor="middle" font-size="11.5" font-weight="650" fill="#a40035">调优 · 时段与员工匹配策略</text>
+    <text x="738" y="184" text-anchor="middle" font-size="10" fill="#6b5e5a">结合人事 AI 数据服务</text>
+    <line x1="624" y1="204" x2="852" y2="204" stroke="#e3c0cb" stroke-width="1"/>
+    <text x="738" y="230" text-anchor="middle" font-size="10.5" fill="#2b2321">指向 · 单店经营利润提升</text>
+    <text x="738" y="250" text-anchor="middle" font-size="10.5" fill="#2b2321">指向 · 员工个人收入提升</text>
+    <line x1="552" y1="120" x2="596" y2="100" class="aa"/>
+    <line x1="552" y1="149" x2="596" y2="130" class="aa"/>
+    <line x1="552" y1="180" x2="596" y2="160" class="aa"/>
+    <rect x="600" y="24" width="276" height="268" rx="12" class="al"/>
+    <text x="738" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2321">人事时间重分配</text>
+    <text x="738" y="76" text-anchor="middle" font-size="10.5" fill="#6b5e5a">事务性占用 ↓ · 策略性投入 ↑</text>
+    <line x1="624" y1="92" x2="852" y2="92" stroke="#e3c0cb" stroke-width="1"/>
+    <text x="738" y="118" text-anchor="middle" font-size="11.5" font-weight="650" fill="#a40035">思考与执行 · 用工成本经营</text>
+    <text x="738" y="136" text-anchor="middle" font-size="10" fill="#6b5e5a">用工结构设计 · 薪酬政策测算</text>
+    <text x="738" y="166" text-anchor="middle" font-size="11.5" font-weight="650" fill="#a40035">调优 · 时段与员工匹配策略</text>
+    <text x="738" y="184" text-anchor="middle" font-size="10" fill="#6b5e5a">结合人事 AI 数据服务</text>
+    <line x1="624" y1="204" x2="852" y2="204" stroke="#e3c0cb" stroke-width="1"/>
+    <text x="738" y="230" text-anchor="middle" font-size="10.5" fill="#2b2321">指向 · 单店经营利润提升</text>
+    <text x="738" y="250" text-anchor="middle" font-size="10.5" fill="#2b2321">指向 · 员工个人收入提升</text>
+    <line x1="552" y1="120" x2="596" y2="100" class="aa"/>
+    <line x1="552" y1="149" x2="596" y2="130" class="aa"/>
+    <line x1="552" y1="180" x2="596" y2="160" class="aa"/>
+    <rect x="24" y="296" width="852" height="64" rx="10" fill="#fff" stroke="#a40035"/>
+    <text x="450" y="318" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a40035">底座 · 用工合规</text>
+    <text x="450" y="336" text-anchor="middle" font-size="10.5" fill="#6b5e5a">上面所有内容均基于用工合规</text>
+    <text x="450" y="352" text-anchor="middle" font-size="10.5" font-weight="650" fill="#a40035">驱动业务系统升级改造</text>
+  </svg>
+  <details class="fig-fold"><summary>图注说明</summary><figcaption>03 规划架构：左侧四个系统动作承接（②排班整合含四岗位分批、③模板 AI 化、④假勤重构，⑤事件引擎为底座托底），中间 AI 提效（人事日常服务 · 排班策略 · 排假策略 · 薪酬配置 · 薪酬核查），右侧人事时间重分配——思考与执行用工成本经营、调优时段与员工匹配策略，指向单店经营利润提升与员工个人收入提升；人事服务 Agent 作为 AI 提效的员工侧出口（详见规划①）</figcaption></details>
+  </figure>
+
+  <div class="plan-card">
+    <div class="plan-head"><h3>① 人事服务 Agent</h3><span class="plan-pill">挂：人事时间分配</span></div>
+    <p class="plan-status"><strong>背景：</strong>前身是薪酬查询 Agent——初版设计狭隘，只接薪酬咨询一类事；全面梳理一线业务员工都因为什么事情找人事后，升级为【人事服务 Agent】。</p>
+    <p class="plan-do"><strong>2027 动作：</strong>Agent 承接员工找人事的事务性咨询与办理，<strong>将一定需要人事介入处理的事情减少</strong>——人事被占用的时间逐步投向用工成本经营与时段匹配策略调优。</p>
+  </div>
+
+  <div class="plan-card">
+    <div class="plan-head"><h3>② 排班策略系统整合</h3><span class="plan-pill">挂：用工模式落地</span></div>
+    <p class="plan-status"><strong>现状：</strong>排班策略按岗位各自独立建设，重复造轮子的孤岛功能。</p>
+    <p class="plan-do"><strong>2027 动作：</strong>整合抽象为一套排班策略系统。<strong>当期先上非全客户经理</strong>，后续分批次陆续迁移：全职客户经理 → 非全推拿师 → 全职推拿师。另有<a class="sample-link" href="2027-design-stage1.html" target="_blank">排班名额分配策略优化</a>的设计展开样本：撮合价值评分、工时三层防线、时段推荐、出勤意愿分。</p>
+    <div class="plan-batch">
+      <span class="batch-step done">非全客户经理 · 当期</span>
+      <span class="batch-arrow">→</span>
+      <span class="batch-step">全职客户经理 · 二批</span>
+      <span class="batch-arrow">→</span>
+      <span class="batch-step">非全推拿师 · 三批</span>
+      <span class="batch-arrow">→</span>
+      <span class="batch-step">全职推拿师 · 四批</span>
+    </div>
+  </div>
+
+  <div class="plan-card">
+    <div class="plan-head"><h3>③ 岗位薪酬模板 AI 化配置</h3><span class="plan-pill">挂：薪酬线 · 人事时间分配</span></div>
+    <p class="plan-status"><strong>现状：</strong>总部薪酬进入模块化薪酬、新员工入职，都要给员工配置岗位薪酬模板——目前非全自动化。</p>
+    <p class="plan-do"><strong style="color:var(--brand)">前置任务 · 总部薪酬进入薪酬引擎</strong>：需确认任务，分 3 批完成迁移，是模板 AI 化配置的地基。</p>
+    <p class="plan-do"><strong>2027 动作：</strong>薪酬项 AI 化自动配置。理想形态：人事使用 Agent 对一个全新岗位的薪酬项进行全面定义并生成岗位薪酬模板；员工入职成功<strong>自动挂账薪酬策略</strong>。</p>
+  </div>
+
+  <div class="plan-card">
+    <div class="plan-head"><h3>④ 假勤系统重构</h3><span class="plan-pill">挂：员工时间线</span></div>
+    <p class="plan-status"><strong>现状：</strong>假勤按流程审批处理，员工的各类时间事实分散在各流程中。</p>
+    <p class="plan-do"><strong>2027 动作：</strong>围绕<strong>员工时间线</strong>重构假勤系统，逐步构建完善事件系统，全面支撑<strong>员工的时间用于何处有依据可查</strong>。事件引擎（⑤）作为底座，假勤是其首个深度复用场景。</p>
+  </div>
+
+  <div class="plan-card">
+    <div class="plan-head"><h3>⑤ 事件引擎</h3><span class="plan-pill">挂：全域事件编排</span></div>
+    <p class="plan-status"><strong>现状：</strong>事件编排 v2 已完成契约设计（离职事件流转即其应用）。</p>
+    <p class="plan-do"><strong>2027 动作：</strong>事件引擎作为组织级编排底座——<strong>定义一大堆动作完成后，对组织而言"一个事件完成了"</strong>；员工时间线中的事件（③）则是很明确的一件事。引擎支撑假勤重构与后续更多场景复用。</p>
+  </div>
+
+  <div class="plan-note">
+    <strong>贯穿主线：</strong>⑤事件引擎是底座——③假勤消费它；②排班整合与③模板 AI 化把人事从"配模板、排班维护"中释放；①人事服务 Agent 承接员工侧事务——四个动作共同把人事时间从事务性占用中调整出来，投向用工成本经营与时段匹配策略调优——指向单店经营利润提升与员工个人收入提升。
+  </div>
+</section>
+<section class="chapter" id="ch5">
+  <span class="ch-tag">人事薪酬产线 · 2027 规划</span>
+  <h2>04 交付计划</h2>
+  <p class="section-sub">按依赖排布：先地基、再底座、后场景，排班迁移分批推进。</p>
+
+  <div class="plan-grid">
+    <div class="plan-step">
+      <div class="ps-no">01</div>
+      <div class="ps-body"><b>人事服务 Agent</b><span>承接员工侧事务（从薪酬咨询扩展到全部人事事务），随各系统落地逐步扩大承接面</span></div>
+    </div>
+    <div class="plan-step">
+      <div class="ps-no">02</div>
+      <div class="ps-body"><b>排班策略系统整合</b><span>非全客户经理当期先上，全职客户经理、非全推拿师、全职推拿师分批迁移</span></div>
+    </div>
+    <div class="plan-step">
+      <div class="ps-no">03</div>
+      <div class="ps-body"><b>岗位薪酬模板 AI 化</b><span>岗位薪酬模板自动配置 → Agent 定义薪酬项 → 入职自动挂账薪酬策略</span></div>
+    </div>
+    <div class="plan-step">
+      <div class="ps-no">04</div>
+      <div class="ps-body"><b>假勤系统重构</b><span>员工时间线 · 事件系统逐步完善（消费事件引擎）</span></div>
+    </div>
+    <div class="plan-step">
+      <div class="ps-no">05</div>
+      <div class="ps-body"><b>事件引擎底座</b><span>事件编排引擎稳定运行（离职事件流转已在跑），支撑假勤等场景复用</span></div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="zoom-ctl" title="调整字体大小">
+  <button id="zoom-out">A−</button><span id="zoom-label">100%</span><button id="zoom-in">A+</button>
+</div>
+<script>
+(function(){
+  var steps=[100,112,125], idx=0;
+  try{ var saved=localStorage.getItem('fck-zoom'); if(saved){ idx=steps.indexOf(parseInt(saved)); if(idx<0) idx=0; } }catch(e){}
+  function apply(){
+    var pct=steps[idx];
+    document.documentElement.style.fontSize=(pct/100*16)+'px';
+    document.getElementById('zoom-label').textContent=pct+'%';
+    try{ localStorage.setItem('fck-zoom',pct); }catch(e){}
+  }
+  document.getElementById('zoom-in').onclick=function(){ idx=Math.min(steps.length-1,idx+1); apply(); };
+  document.getElementById('zoom-out').onclick=function(){ idx=Math.max(0,idx-1); apply(); };
+  apply();
+})();
+</script>
+<style>
+.zoom-ctl{position:fixed;right:22px;bottom:22px;z-index:50;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:6px 10px;box-shadow:0 4px 16px rgba(43,35,33,.1)}
+.zoom-ctl button{width:30px;height:30px;border:1px solid var(--line);background:var(--bg);border-radius:50%;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink-2);display:grid;place-items:center}
+.zoom-ctl button:hover{color:var(--brand);border-color:var(--brand)}
+.zoom-ctl span{font-size:12px;font-weight:650;color:var(--ink-2);width:38px;text-align:center}
+@media print{.zoom-ctl{display:none}}
+</style>
+
+<script>
+(function(){
+  var links=Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function activate(id){
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id);});
+  }
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){if(entry.isIntersecting){activate(entry.target.id);}});
+    },{rootMargin:'-20% 0px -65% 0px',threshold:0});
+    sections.forEach(function(s){if(s)obs.observe(s);});
+  }
+  links.forEach(function(a){a.addEventListener('click',function(){activate(a.getAttribute('href').slice(1));});});
+})();
+</script>
+</body>
+</html>

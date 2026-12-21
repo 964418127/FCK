@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>腰背 / 核心康复训练指导图</title>
+<style>
+  :root{
+    --ink:#1f2e2c; --muted:#5b6b69; --accent:#0f766e; --accent-soft:#e6f2f0;
+    --line:#dbe5e3; --paper:#ffffff; --bg:#f2f6f5;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; padding:28px 18px 48px; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.55;
+  }
+  .sheet{max-width:860px; margin:0 auto;}
+  /* ---------- header ---------- */
+  .hero{
+    background:linear-gradient(135deg,#0f766e,#115e59);
+    color:#fff; border-radius:18px; padding:26px 28px 24px; margin-bottom:18px;
+  }
+  .hero .kicker{font-size:12px; letter-spacing:.18em; opacity:.8; margin:0 0 6px;}
+  .hero h1{margin:0 0 8px; font-size:26px; letter-spacing:.02em;}
+  .hero p{margin:0; font-size:13.5px; opacity:.92;}
+  .hero .tags{margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;}
+  .hero .tag{font-size:12px; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.16);}
+  /* ---------- principle ---------- */
+  .panel{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin-bottom:16px;}
+  .panel h2{margin:0 0 10px; font-size:15px; color:var(--accent); display:flex; align-items:center; gap:8px;}
+  .panel h2::before{content:""; width:4px; height:15px; border-radius:2px; background:var(--accent);}
+  .rules{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 22px; margin:0; padding:0; list-style:none; font-size:13.5px;}
+  .rules li{padding-left:18px; position:relative;}
+  .rules li::before{content:"✓"; position:absolute; left:0; color:var(--accent); font-weight:700;}
+  /* ---------- exercise card ---------- */
+  .ex{
+    background:var(--paper); border:1px solid var(--line); border-radius:16px;
+    padding:16px 20px 14px; margin-bottom:14px; page-break-inside:avoid; break-inside:avoid;
+  }
+  .ex-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+  .ex-head .num{
+    font-size:12px; font-weight:700; color:#fff; background:var(--accent);
+    border-radius:8px; padding:2px 8px; letter-spacing:.04em;
+  }
+  .ex-head h3{margin:0; font-size:17px;}
+  .ex-head .dose{
+    margin-left:auto; font-size:12.5px; color:var(--accent); background:var(--accent-soft);
+    padding:2px 10px; border-radius:999px; white-space:nowrap;
+  }
+  .figs{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 8px;}
+  .figs figure{margin:0; background:#f8fbfa; border:1px solid #e7efed; border-radius:12px; padding:6px 8px 4px;}
+  .figs svg{display:block; width:100%; height:auto;}
+  .figs figcaption{font-size:12px; color:var(--muted); text-align:center; padding:2px 0 2px;}
+  .cues{margin:0; padding:0 0 0 2px; list-style:none; font-size:13px; color:#334240; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px 22px;}
+  .cues li{padding-left:16px; position:relative;}
+  .cues li::before{content:"•"; position:absolute; left:2px; color:var(--accent); font-weight:700;}
+  .cues li.warn{color:#9a3412;}
+  /* ---------- svg primitives ---------- */
+  .stick{fill:none; stroke:#243b3b; stroke-width:5.5; stroke-linecap:round; stroke-linejoin:round;}
+  .stick-ghost{fill:none; stroke:#9fb3b3; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:6 6;}
+  .head{fill:#243b3b; stroke:none;}
+  .head-ghost{fill:#9fb3b3; stroke:none;}
+  .mat{stroke:#cfdcda; stroke-width:4; stroke-linecap:round;}
+  .arrow{fill:none; stroke:#0f766e; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round;}
+  .arrowhead{fill:#0f766e; stroke:none;}
+  /* ---------- safety ---------- */
+  .safety{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px;}
+  .box{border-radius:14px; padding:14px 18px; font-size:13px; page-break-inside:avoid; break-inside:avoid;}
+  .box h2{margin:0 0 8px; font-size:14px;}
+  .box.stop{background:#fff7ed; border:1px solid #fdba74; color:#7c2d12;}
+  .box.stop h2{color:#c2410c;}
+  .box.red{background:#fef2f2; border:1px solid #fca5a5; color:#7f1d1d;}
+  .box.red h2{color:#b91c1c;}
+  .box ul{margin:0; padding-left:18px;}
+  .box li{margin:3px 0;}
+  .box li b{font-weight:600;}
+  .foot{margin-top:16px; font-size:11.5px; color:#7b8a88; text-align:center;}
+  /* ---------- print ---------- */
+  @page{size:A4; margin:11mm 10mm;}
+  @media print{
+    body{background:#fff; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .sheet{max-width:none;}
+    .hero{border-radius:12px; padding:18px 22px;}
+    .hero h1{font-size:22px;}
+    .ex, .panel, .box{box-shadow:none;}
+    .figs figure{background:#f8fbfa;}
+  }
+  @media (max-width:620px){
+    body{padding:16px 10px 32px;}
+    .rules, .cues{grid-template-columns:1fr;}
+    .safety{grid-template-columns:1fr;}
+    .figs{gap:6px;}
+    .ex-head .dose{margin-left:0;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="hero">
+    <p class="kicker">LOW BACK &amp; CORE · REHAB GUIDE</p>
+    <h1>腰背 / 核心康复训练指导图</h1>
+    <p>适用于腰背不适缓解期与核心稳定性训练 · 全套约 12–15 分钟 · 每日 1–2 次</p>
+    <div class="tags">
+      <span class="tag">全程无痛范围内进行</span>
+      <span class="tag">动作慢而稳</span>
+      <span class="tag">呼吸不憋气</span>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h2>训练前先记住 6 条原则</h2>
+    <ul class="rules">
+      <li>先做第 1 步呼吸与骨盆活动，再进入正式动作。</li>
+      <li>只在「轻微拉伸感、无痛」的范围内活动。</li>
+      <li>发力时呼气，还原时吸气，全程不要憋气。</li>
+      <li>动作宁慢勿快，每个动作停留 1–2 秒更有效。</li>
+      <li>质量优先于数量；累了就停，不追求力竭。</li>
+      <li>疼痛加重、向臀部或腿放射、出现麻木时立即停止。</li>
+    </ul>
+  </section>
+
+  <!-- 01 腹式呼吸 -->
+  <section class="ex">
+    <div class="ex-head">
+      <span class="num">01</span>
+      <h3>腹式呼吸（放松与激活深层核心）</h3>
+      <span class="dose">5–8 次 · 1–2 组</span>
+    </div>
+    <div class="figs">
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="仰卧腹式呼吸起始姿势">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="44" cy="128" r="13"/>
+          <path class="stick" d="M64 132 L158 134"/>
+          <path class="stick" d="M158 134 L194 90 L206 148"/>
+          <path class="stick" d="M66 130 L90 112 L114 122"/>
+          <path class="arrow" d="M118 116 L118 96"/>
+          <polygon class="arrowhead" points="112,102 124,102 118,92"/>
+          <path class="arrow" d="M138 96 L138 114"/>
+          <polygon class="arrowhead" points="132,110 144,110 138,120"/>
+        </svg>
+        <figcaption>仰卧屈膝，双手轻放腹部</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="吸气时腹部隆起，呼气时腹部回落">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="44" cy="128" r="13"/>
+          <path class="stick" d="M64 132 L158 134"/>
+          <path class="stick" d="M158 134 L194 90 L206 148"/>
+          <path class="stick" d="M66 130 L90 112 L114 122"/>
+          <text x="26" y="70" font-size="12" fill="#0f766e" font-weight="600">吸气 ↑ 腹部轻轻隆起</text>
+          <text x="26" y="92" font-size="12" fill="#64748b" font-weight="600">呼气 ↓ 腹部缓慢回落</text>
+        </svg>
+        <figcaption>鼻吸 3 秒腹部隆起 · 口呼 5 秒腹部回落</figcaption>
+      </figure>
+    </div>
+    <ul class="cues">
+      <li>吸 3 秒：腹部像气球一样轻轻鼓起。</li>
+      <li>呼 5 秒：腹部缓慢回收，腰背仍贴向地面。</li>
+      <li>肩膀和脖子保持放松，不要耸肩。</li>
+      <li>如果呼吸时头晕，恢复正常呼吸再继续。</li>
+    </ul>
+  </section>
+
+  <!-- 02 骨盆前后倾 -->
+  <section class="ex">
+    <div class="ex-head">
+      <span class="num">02</span>
+      <h3>骨盆前后倾（骨盆时钟）</h3>
+      <span class="dose">8–10 次 · 2 组</span>
+    </div>
+    <div class="figs">
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="骨盆前后倾起始姿势：仰卧屈膝，腰部自然微拱">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="42" cy="124" r="13"/>
+          <path class="stick" d="M64 130 Q86 122 108 122 Q133 124 158 130"/>
+          <path class="stick" d="M158 130 L192 86 L204 148"/>
+          <path class="stick" d="M66 132 L88 142"/>
+        </svg>
+        <figcaption>① 起始：仰卧屈膝，腰部自然微拱</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="骨盆后倾：腰部压向地面">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="42" cy="126" r="13"/>
+          <path class="stick" d="M64 132 L108 137 L158 132"/>
+          <path class="stick" d="M158 132 L188 86 L204 148"/>
+          <path class="stick" d="M66 132 L88 142"/>
+          <path class="arrow" d="M108 104 L108 118"/>
+          <polygon class="arrowhead" points="102,114 114,114 108,126"/>
+        </svg>
+        <figcaption>② 呼气：骨盆后倾，腰部轻压向地面</figcaption>
+      </figure>
+    </div>
+    <ul class="cues">
+      <li>动作很小，靠骨盆轻轻滚动完成，不要抬臀。</li>
+      <li>呼气时腰部贴向地面，吸气时回到微拱。</li>
+      <li>感受腰背逐渐放松，不要用手或腿猛拉。</li>
+      <li>若某个方向引起刺痛，立即减小幅度或停止。</li>
+    </ul>
+  </section>
+
+  <!-- 03 猫牛式 -->
+  <section class="ex">
+    <div class="ex-head">
+      <span class="num">03</span>
+      <h3>猫牛式（脊柱逐节活动）</h3>
+      <span class="dose">8–10 次 · 2 组</span>
+    </div>
+    <div class="figs">
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="猫式：拱背低头">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="50" cy="110" r="12"/>
+          <path class="stick" d="M72 102 Q94 70 116 74 Q140 82 160 106"/>
+          <path class="stick" d="M72 102 L72 148"/>
+          <path class="stick" d="M160 106 L160 148 L190 148"/>
+          <path class="stick" d="M65 104 L57 108"/>
+        </svg>
+        <figcaption>① 猫式：呼气，拱背低头，肚脐内收</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="牛式：塌腰抬头">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="46" cy="82" r="12"/>
+          <path class="stick" d="M72 102 Q95 126 118 122 Q140 116 160 106"/>
+          <path class="stick" d="M72 102 L72 148"/>
+          <path class="stick" d="M160 106 L160 148 L190 148"/>
+          <path class="stick" d="M64 98 L56 90"/>
+        </svg>
+        <figcaption>② 牛式：吸气，塌腰抬头，胸口向前</figcaption>
+      </figure>
+    </div>
+    <ul class="cues">
+      <li>手在肩正下方、膝在髋正下方，四点均匀受力。</li>
+      <li>从尾骨开始逐节带动腰、背、颈，不要只甩头。</li>
+      <li>动作幅度由小渐大，在舒适范围内即可。</li>
+    </ul>
+  </section>
+
+  <!-- 04 臀桥 -->
+  <section class="ex">
+    <div class="ex-head">
+      <span class="num">04</span>
+      <h3>臀桥（激活臀部与后链）</h3>
+      <span class="dose">10–12 次 · 2 组</span>
+    </div>
+    <div class="figs">
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="臀桥起始姿势">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="42" cy="124" r="13"/>
+          <path class="stick" d="M64 130 Q110 124 158 132"/>
+          <path class="stick" d="M158 132 L192 88 L204 148"/>
+          <path class="stick" d="M66 132 L88 142"/>
+        </svg>
+        <figcaption>① 起始：仰卧屈膝，双脚与髋同宽</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="臀桥顶峰：臀部抬起，肩髋膝成直线">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="42" cy="126" r="13"/>
+          <path class="stick" d="M66 130 L150 102"/>
+          <path class="stick" d="M150 102 L192 86 L204 148"/>
+          <path class="stick" d="M66 134 L92 142"/>
+          <path class="arrow" d="M150 88 L150 74"/>
+          <polygon class="arrowhead" points="144,80 156,80 150,68"/>
+        </svg>
+        <figcaption>② 呼气抬臀至肩、髋、膝成直线，停 2 秒</figcaption>
+      </figure>
+    </div>
+    <ul class="cues">
+      <li>发力点在臀部，不要把腰使劲往上顶。</li>
+      <li>抬到肩、髋、膝呈一条直线即可，不用过高。</li>
+      <li>下落时慢慢放下，臀部轻触垫子再起下一次。</li>
+      <li class="warn">腰部出现疼痛或大腿后侧抽筋时，降低高度或暂停。</li>
+    </ul>
+  </section>
+
+  <!-- 05 仰卧抱膝 -->
+  <section class="ex">
+    <div class="ex-head">
+      <span class="num">05</span>
+      <h3>仰卧抱膝（放松腰背部）</h3>
+      <span class="dose">保持 20–30 秒 · 2 组</span>
+    </div>
+    <div class="figs">
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="仰卧抱膝起始：单膝或双膝屈曲">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="42" cy="128" r="13"/>
+          <path class="stick" d="M64 132 L158 134"/>
+          <path class="stick" d="M158 134 L194 90 L206 148"/>
+          <path class="stick" d="M66 132 L88 142"/>
+        </svg>
+        <figcaption>① 起始：仰卧屈膝，全身放松</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="仰卧抱膝：双手抱膝向胸口">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="42" cy="130" r="13"/>
+          <path class="stick" d="M64 132 L158 134"/>
+          <path class="stick" d="M158 134 L100 94 L136 120"/>
+          <path class="stick" d="M68 128 L96 100"/>
+          <path class="arrow" d="M128 78 L110 74"/>
+          <polygon class="arrowhead" points="112,68 116,80 104,72"/>
+        </svg>
+        <figcaption>② 双手抱膝，缓慢拉向胸口，保持呼吸</figcaption>
+      </figure>
+    </div>
+    <ul class="cues">
+      <li>感觉到腰背部温和拉伸即可，不要用力猛拉。</li>
+      <li>可以单膝交替，也可以双膝一起，选舒服的方式。</li>
+      <li>保持自然呼吸，头和肩膀贴地放松。</li>
+      <li>臀部明显离开地面时，说明拉得过高，放轻一点。</li>
+    </ul>
+  </section>
+
+  <!-- 06 死虫式 -->
+  <section class="ex">
+    <div class="ex-head">
+      <span class="num">06</span>
+      <h3>死虫式（核心抗伸展控制）</h3>
+      <span class="dose">每侧 8–10 次 · 2 组</span>
+    </div>
+    <div class="figs">
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="死虫式起始：仰卧手臂上举，双腿桌面式">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="38" cy="128" r="13"/>
+          <path class="stick" d="M60 130 L150 134"/>
+          <path class="stick" d="M64 130 L66 84"/>
+          <path class="stick" d="M150 134 L150 92 L190 92"/>
+        </svg>
+        <figcaption>① 起始：仰卧，手臂上举，髋膝 90°</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="死虫式伸展：对侧手臂与腿缓慢伸出">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="38" cy="128" r="13"/>
+          <path class="stick" d="M60 130 L150 134"/>
+          <path class="stick" d="M64 126 L30 88"/>
+          <path class="stick" d="M150 134 L192 124 L232 118"/>
+          <path class="stick-ghost" d="M150 134 L150 92 L190 92"/>
+          <path class="arrow" d="M172 108 L196 100"/>
+          <polygon class="arrowhead" points="196,94 200,106 186,102"/>
+        </svg>
+        <figcaption>② 呼气：对侧手脚缓慢伸出，腰部贴稳地面</figcaption>
+      </figure>
+    </div>
+    <ul class="cues">
+      <li>先收紧腹部，让腰部贴向地面，全程不要拱腰。</li>
+      <li>手脚伸到「腰还能贴地」的位置就回来，不必伸平。</li>
+      <li>速度越慢越好，呼气伸出、吸气收回。</li>
+      <li class="warn">腰一离地或腰疼，就缩小伸展幅度或先退回一步。</li>
+    </ul>
+  </section>
+
+  <!-- 07 鸟狗式 -->
+  <section class="ex">
+    <div class="ex-head">
+      <span class="num">07</span>
+      <h3>鸟狗式（四点跪撑交替伸展）</h3>
+      <span class="dose">每侧 8–10 次 · 2 组</span>
+    </div>
+    <div class="figs">
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="鸟狗式起始：四点跪撑">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="48" cy="92" r="12"/>
+          <path class="stick" d="M66 98 L70 100 L158 108"/>
+          <path class="stick" d="M70 100 L70 148"/>
+          <path class="stick" d="M158 108 L158 148 L188 148"/>
+        </svg>
+        <figcaption>① 起始：手在肩下、膝在髋下，背部平直</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="鸟狗式伸展：对侧手臂前伸、对侧腿后伸">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="48" cy="92" r="12"/>
+          <path class="stick" d="M66 98 L70 100 L158 108"/>
+          <path class="stick" d="M70 100 L70 148"/>
+          <path class="stick" d="M158 108 L158 148 L188 148"/>
+          <path class="stick" d="M68 98 L18 116"/>
+          <path class="stick" d="M160 104 L218 92"/>
+          <path class="arrow" d="M182 78 L200 74"/>
+          <polygon class="arrowhead" points="196,68 200,80 190,72"/>
+        </svg>
+        <figcaption>② 对侧手脚伸直，停 2 秒后缓慢收回</figcaption>
+      </figure>
+    </div>
+    <ul class="cues">
+      <li>先收紧腹部，像背上放着一杯水，保持不晃。</li>
+      <li>伸腿时不要塌腰、不要抬太高，与身体成直线即可。</li>
+      <li>骨盆保持水平，宁可伸短一点，也不要歪斜。</li>
+      <li>先只伸手、再只伸腿，熟练后再手脚同时伸。</li>
+    </ul>
+  </section>
+
+  <!-- 08 侧桥 -->
+  <section class="ex">
+    <div class="ex-head">
+      <span class="num">08</span>
+      <h3>侧桥（屈膝版，强化侧向核心）</h3>
+      <span class="dose">每侧 15–25 秒 · 2 组</span>
+    </div>
+    <div class="figs">
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="侧桥起始：侧卧屈膝，前臂支撑">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="60" cy="118" r="13"/>
+          <path class="stick" d="M70 122 L84 124 L156 140"/>
+          <path class="stick" d="M84 124 L86 142 L108 148"/>
+          <path class="stick" d="M156 140 L192 146 L226 146"/>
+        </svg>
+        <figcaption>① 起始：侧卧，肘在肩正下方，双膝微屈</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 165" role="img" aria-label="侧桥抬起：髋部抬离地面，肩髋膝成直线">
+          <line class="mat" x1="20" y1="148" x2="240" y2="148"/>
+          <circle class="head" cx="58" cy="98" r="13"/>
+          <path class="stick" d="M70 102 L84 106 L156 133 L196 146"/>
+          <path class="stick" d="M84 106 L86 140 L108 148"/>
+          <path class="stick" d="M196 146 L230 146"/>
+          <path class="arrow" d="M150 118 L150 104"/>
+          <polygon class="arrowhead" points="144,110 156,110 150,98"/>
+        </svg>
+        <figcaption>② 呼气抬髋，肩—髋—膝成一直线，保持身体不晃</figcaption>
+      </figure>
+    </div>
+    <ul class="cues">
+      <li>手肘放在肩膀正下方，前臂贴着地面支撑。</li>
+      <li>只抬起髋部，不要塌腰，也不要向前后转体。</li>
+      <li>保持自然呼吸；25 秒太难就改成 10–15 秒做起。</li>
+      <li class="warn">如果肩膀或腰部不适，减小保持时间或改做侧卧骨盆微抬。</li>
+    </ul>
+  </section>
+
+  <!-- safety -->
+  <div class="safety">
+    <section class="box stop">
+      <h2>⚠ 出现这些情况，先停下来</h2>
+      <ul>
+        <li>动作中疼痛比开始时<b>更重</b>，或休息后不缓解。</li>
+        <li>疼痛向臀部、大腿后侧或小腿<b>放射</b>。</li>
+        <li>出现腿脚<b>麻木、无力、发凉</b>。</li>
+        <li>头晕、胸闷、心慌或呼吸不适。</li>
+      </ul>
+    </section>
+    <section class="box red">
+      <h2>🏥 这些情况请尽快就医</h2>
+      <ul>
+        <li>摔倒、撞击等外伤后出现的剧烈腰背痛。</li>
+        <li>夜间被痛醒，或休息后疼痛持续加重。</li>
+        <li>发热、寒战同时伴有腰背痛。</li>
+        <li>下肢进行性无力，或<b>鞍区麻木、大小便异常</b>。</li>
+      </ul>
+    </section>
+  </div>
+
+  <p class="foot">
+    本图仅为一般性运动康复参考，不能替代医生或物理治疗师的诊断与个体化方案。
+    腰背急性疼痛期、术后恢复期或合并其他疾病时，请先获得主诊医生的许可后再按图训练。
+  </p>
+
+</div>
+</body>
+</html>

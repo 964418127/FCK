@@ -507,6 +507,51 @@
   border: none;
 }
 
+/* ===== 页面级页签统一风格（配置规则管理 / 薪酬计算&发放 / 人员岗位薪酬规划） =====
+   灰底圆角顶部条、激活页签白底品牌色字、无下划线；首尾页签保留左右内边距（覆盖 Element Plus 的 nth-child(2)/last-child 归零规则） */
+.el-tabs.page-tabs {
+  --page-tabs-bleed: 20px;
+}
+.page-tabs.el-tabs--top > .el-tabs__header {
+  margin: 0 calc(-1 * var(--page-tabs-bleed)) 16px;
+  padding: 10px var(--page-tabs-bleed) 0;
+  background-color: hsl(var(--muted) / 0.55);
+  border-bottom: 1px solid hsl(var(--border));
+  border-radius: 8px 8px 0 0;
+}
+.page-tabs .el-tabs__nav-wrap::after,
+.page-tabs .el-tabs__active-bar {
+  display: none;
+}
+.page-tabs.el-tabs--top > .el-tabs__header .el-tabs__item {
+  height: 40px;
+  line-height: 40px;
+  padding: 0 22px;
+  margin: 0 4px -1px 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+}
+.page-tabs.el-tabs--top > .el-tabs__header .el-tabs__item:first-child {
+  padding-left: 22px;
+}
+.page-tabs.el-tabs--top > .el-tabs__header .el-tabs__item:last-child {
+  margin-right: 0;
+  padding-right: 22px;
+}
+.page-tabs.el-tabs--top > .el-tabs__header .el-tabs__item.is-active {
+  color: hsl(var(--primary));
+  font-weight: 600;
+  background-color: hsl(var(--background));
+  border-color: hsl(var(--border));
+}
+.page-tabs.el-tabs--top > .el-tabs__header .el-tabs__item:hover {
+  color: hsl(var(--primary));
+}
+
 /* ===== 全局工具类 ===== */
 .shadcn-card {
   border-radius: var(--radius-lg);

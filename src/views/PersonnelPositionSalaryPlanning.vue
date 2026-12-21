@@ -6,7 +6,7 @@
     </div>
 
     <div class="content-section">
-      <el-tabs v-model="activeTab" class="planning-tabs">
+      <el-tabs v-model="activeTab" class="page-tabs planning-tabs">
         <!-- 人员薪酬规划：最终记录视图（一个人可对应多条历史任职） -->
         <el-tab-pane label="人员薪酬规划" name="planning">
           <div class="tab-pane-inner">
@@ -557,12 +557,9 @@ pagination.total = filteredList.value.length
 .content-section {
   background: hsl(var(--background));
   border-radius: 8px;
-  padding: 20px;
+  padding: 4px 20px 24px;
   box-shadow: var(--shadow-sm);
 }
-
-.planning-tabs :deep(.el-tabs__nav-wrap::after) { height: 1px; }
-.planning-tabs :deep(.el-tabs__item) { font-size: 14px; font-weight: 500; }
 
 .tab-pane-inner { padding-top: 4px; }
 

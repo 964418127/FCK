@@ -9,6 +9,7 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 // 引入 Shadcn 风格主题覆盖样式（必须在 Element Plus 样式之后引入）
 import './styles/theme.css'
+import './styles/config-item-dialog.css'
 
 // 引入Element Plus图标
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'

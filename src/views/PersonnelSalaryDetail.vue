@@ -2,7 +2,7 @@
   <div class="personnel-salary-detail">
     <div class="page-header">
       <h1>人员薪酬明细</h1>
-      <p class="tip">查看各城市/门店/人员当月工资单、常乐豆结算单与离职补偿金单明细，支持按维度筛选并发起重算或测算</p>
+      <p class="tip">按【单据类型】分行查看同一人员同月的工资单 / 常乐豆结算单 / 离职补偿金单明细，支持按维度筛选并发起重算或测算</p>
     </div>
 
     <div class="content-section">
@@ -23,14 +23,19 @@
               <el-option label="客户经理" value="客户经理" />
             </el-select>
           </el-form-item>
+          <el-form-item label="单据类型">
+            <el-select v-model="searchForm.billType" placeholder="单据类型" clearable style="width: 130px;">
+              <el-option v-for="t in BILL_TYPES" :key="t" :label="t" :value="t" />
+            </el-select>
+          </el-form-item>
           <el-form-item label="城市">
             <el-input v-model="searchForm.city" placeholder="城市搜索" clearable style="width: 140px;" />
           </el-form-item>
           <el-form-item label="门店">
             <el-input v-model="searchForm.store" placeholder="门店搜索" clearable style="width: 140px;" />
           </el-form-item>
-          <el-form-item label="合作主体">
-            <el-input v-model="searchForm.cooperateEntity" placeholder="合作主体搜索" clearable style="width: 180px;" />
+          <el-form-item label="合同主体">
+            <el-input v-model="searchForm.cooperateEntity" placeholder="合同主体搜索" clearable style="width: 180px;" />
           </el-form-item>
           <el-form-item label="日期">
             <el-date-picker
@@ -68,7 +73,7 @@
         <el-table-column prop="cityName" label="城市名称" width="100" />
         <el-table-column prop="storeCode" label="门店编码" width="110" align="center" />
         <el-table-column prop="storeName" label="门店名称" min-width="150" />
-        <el-table-column prop="cooperateEntity" label="合作主体" min-width="180" />
+        <el-table-column prop="cooperateEntity" label="合同主体" min-width="180" />
         <el-table-column prop="employeeNo" label="工号" width="100" align="center" />
         <el-table-column label="姓名" width="140">
           <template #default="{ row }">
@@ -78,57 +83,56 @@
         </el-table-column>
         <el-table-column prop="position" label="岗位" width="90" />
         <el-table-column prop="cooperateType" label="合作类型" width="90" />
-        <el-table-column label="工资单" min-width="200">
+        <el-table-column label="单据类型" width="110" align="center">
           <template #default="{ row }">
-            <span v-if="row.weekIncome === 0" class="text-muted">/</span>
-            <a v-else class="cell-link" @click="handleViewPayroll(row)">
-              {{ row.payrollLabel || `第四周收入：${row.weekIncome}` }}
-            </a>
+            <el-tag size="small" :type="BILL_TAG[row.billType]" effect="plain">{{ row.billType }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="单据" min-width="210">
+          <template #default="{ row }">
+            <!-- 工资单：展示收入口径与金额 -->
+            <template v-if="row.billType === '工资单'">
+              <span v-if="row.weekIncome === 0" class="text-muted">/</span>
+              <a v-else class="cell-link" @click="handleViewPayroll(row)">
+                {{ row.payrollLabel || `第四周收入：${row.weekIncome}` }}
+              </a>
+            </template>
+            <!-- 常乐豆单：展示结算单号 -->
+            <template v-else-if="row.billType === '常乐豆单'">
+              <span v-if="!row.beanBillNo" class="text-muted">/</span>
+              <a v-else class="cell-link" @click="handleViewBeanBill(row)">
+                {{ row.beanBillNo }}
+              </a>
+            </template>
+            <!-- 补偿金单：金额显示在【单据】列 -->
+            <template v-else>
+              <a class="cell-link" @click="handleViewCompensation(row)">
+                补偿金：¥ {{ row.compSubtotal.toFixed(2) }}
+              </a>
+            </template>
           </template>
         </el-table-column>
         <el-table-column label="收入小计" width="110" align="right">
           <template #default="{ row }">
-            <span v-if="row.incomeSubtotal === 0" class="text-muted">/</span>
+            <span v-if="row.billType !== '工资单' || !row.incomeSubtotal" class="text-muted">/</span>
             <span v-else>¥ {{ row.incomeSubtotal.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="常乐豆结算单" width="130">
-          <template #default="{ row }">
-            <span v-if="!row.beanBillNo" class="text-muted">/</span>
-            <a v-else class="cell-link" @click="handleViewBeanBill(row)">
-              {{ row.beanBillNo }}
-            </a>
           </template>
         </el-table-column>
         <el-table-column label="常乐豆小计" width="110" align="right">
           <template #default="{ row }">
-            <span v-if="row.beanSubtotal === 0" class="text-muted">/</span>
+            <span v-if="row.billType !== '常乐豆单' || !row.beanSubtotal" class="text-muted">/</span>
             <span v-else>¥ {{ row.beanSubtotal.toFixed(2) }}</span>
           </template>
         </el-table-column>
         <el-table-column width="130" align="right">
           <template #header>
-            <el-tooltip content="工资单 + 常乐豆结算单；补偿金单列，不并入" placement="top">
+            <el-tooltip content="同一人同月：工资单 + 常乐豆结算单；补偿金单独立一行，不并入" placement="top">
               <span class="th-tip">收入合计</span>
             </el-tooltip>
           </template>
           <template #default="{ row }">
-            <span v-if="row.total === 0" class="text-muted">/</span>
+            <span v-if="!row.showTotal || !row.total" class="text-muted">/</span>
             <span v-else class="cell-total">¥ {{ row.total.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="补偿金" min-width="180">
-          <template #default="{ row }">
-            <span v-if="!row.compBillNo" class="text-muted">/</span>
-            <a v-else class="cell-link" @click="handleViewCompensation(row)">
-              补偿金：¥ {{ row.compSubtotal.toFixed(2) }}
-            </a>
-          </template>
-        </el-table-column>
-        <el-table-column label="补偿金小计" width="120" align="right">
-          <template #default="{ row }">
-            <span v-if="!row.compSubtotal" class="text-muted">/</span>
-            <span v-else>¥ {{ row.compSubtotal.toFixed(2) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="薪酬周期" width="200" align="center">
@@ -154,7 +158,7 @@
         <el-pagination
           v-model:current-page="pagination.currentPage"
           v-model:page-size="pagination.pageSize"
-          :total="pagination.total"
+          :total="filteredList.length"
           :page-sizes="[10, 20, 50]"
           layout="total, sizes, prev, pager, next"
           background
@@ -172,11 +176,15 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 // ==================== 路由 ====================
 const router = useRouter()
 
+const BILL_TYPES = ['工资单', '常乐豆单', '补偿金单']
+const BILL_TAG = { 工资单: 'primary', 常乐豆单: 'success', 补偿金单: 'warning' }
+
 // ==================== 搜索表单 ====================
 const searchForm = reactive({
   employeeNo: '',
   name: '',
   position: '',
+  billType: '',
   city: '',
   store: '',
   cooperateEntity: '',
@@ -184,8 +192,9 @@ const searchForm = reactive({
   calcDate: ''
 })
 
-// ==================== 表格数据 ====================
-const tableData = ref([
+// ==================== 源数据：按人一条（含各类单据） ====================
+// 一行 = 同一人同月的一类单据：有几种单据就拆成几行（工资单 + 补偿金单 → 2 行）
+const sourceRecords = ref([
   {
     talentId: '1061406619331489792',
     cityCode: '028',
@@ -218,9 +227,9 @@ const tableData = ref([
     cooperateType: '兼职',
     weekIncome: 3393.34,
     incomeSubtotal: 3393.34,
-    beanBillNo: '',
-    beanSubtotal: 0,
-    total: 3393.34,
+    beanBillNo: 'CLD20260531000188',
+    beanSubtotal: 320.5,
+    total: 3713.84,
     salaryPeriod: '2026-05-22 至 2026-05-31',
     calcTime: '2026-06-01'
   },
@@ -424,6 +433,42 @@ const tableData = ref([
   }
 ])
 
+// 同一人同月多类单据拆行：每类单据一行，同员工相邻
+// 收入合计 = 工资单 + 常乐豆结算单（两类合并口径），落在该人本月最后一个合并类单据行上
+const tableData = computed(() => sourceRecords.value.flatMap(r => {
+  const rows = []
+  const hasPayroll = r.weekIncome > 0 || (!r.beanBillNo && !r.compBillNo)
+  if (hasPayroll) {
+    rows.push({
+      ...r,
+      rowKey: `${r.talentId}-payroll`,
+      billType: '工资单',
+      billNo: `demo-${r.talentId || r.employeeNo}`
+    })
+  }
+  if (r.beanBillNo) {
+    rows.push({
+      ...r,
+      rowKey: `${r.talentId}-bean`,
+      billType: '常乐豆单',
+      billNo: r.beanBillNo
+    })
+  }
+  // 合并类（工资 / 常乐豆）的最后一行承载「收入合计」；补偿金单不并入
+  const mergedRows = rows.filter(x => x.billType !== '补偿金单')
+  if (mergedRows.length) mergedRows[mergedRows.length - 1].showTotal = true
+  if (r.compBillNo) {
+    rows.push({
+      ...r,
+      rowKey: `${r.talentId}-comp`,
+      billType: '补偿金单',
+      billNo: r.compBillNo,
+      showTotal: false
+    })
+  }
+  return rows
+}))
+
 // ==================== 过滤 ====================
 const filteredList = computed(() => {
   const kw = searchForm
@@ -431,6 +476,7 @@ const filteredList = computed(() => {
     if (kw.employeeNo && !row.employeeNo.includes(kw.employeeNo)) return false
     if (kw.name && !row.name.includes(kw.name)) return false
     if (kw.position && row.position !== kw.position) return false
+    if (kw.billType && row.billType !== kw.billType) return false
     if (kw.city && !row.cityName.includes(kw.city) && !row.cityCode.includes(kw.city)) return false
     if (kw.store && !row.storeName.includes(kw.store) && !row.storeCode.includes(kw.store)) return false
     if (kw.cooperateEntity && !row.cooperateEntity.includes(kw.cooperateEntity)) return false
@@ -450,13 +496,14 @@ pagination.total = tableData.value.length
 const handleSearch = () => {
   pagination.total = filteredList.value.length
   pagination.currentPage = 1
-  ElMessage.success(`已搜索到 ${filteredList.value.length} 条记录`)
+  ElMessage.success(`已搜索到 ${filteredList.value.length} 条单据记录`)
 }
 
 const handleReset = () => {
   searchForm.employeeNo = ''
   searchForm.name = ''
   searchForm.position = ''
+  searchForm.billType = ''
   searchForm.city = ''
   searchForm.store = ''
   searchForm.cooperateEntity = ''
@@ -468,7 +515,7 @@ const handleReset = () => {
 
 const handleExport = () => {
   ElMessageBox.confirm(
-    `确定导出当前 ${filteredList.value.length} 条人员薪酬明细记录？`,
+    `确定导出当前 ${filteredList.value.length} 条人员薪酬单据记录？`,
     '导出确认',
     { confirmButtonText: '确定导出', cancelButtonText: '取消', type: 'warning' }
   ).then(() => {
@@ -477,24 +524,25 @@ const handleExport = () => {
 }
 
 const handleViewPayroll = (row) => {
-  router.push({ name: 'personnel-salary-bill-detail', params: { billNo: `demo-${row.talentId || row.employeeNo}` } })
+  router.push({ name: 'personnel-salary-bill-detail', params: { billNo: row.billNo } })
 }
 
 const handleViewBeanBill = (row) => {
-  ElMessage.info(`查看 ${row.name} 常乐豆结算单`)
+  ElMessage.info(`查看 ${row.name} 常乐豆结算单 ${row.billNo}`)
 }
 
 const handleViewCompensation = (row) => {
   router.push({
     name: 'personnel-salary-bill-detail',
-    params: { billNo: row.compBillNo },
+    params: { billNo: row.billNo },
     query: { type: 'comp' }
   })
 }
 
 const handleRecalculate = (row) => {
+  const label = row.billType === '补偿金单' ? '补偿金单' : '工资单'
   ElMessageBox.confirm(
-    `确定对 ${row.name}（${row.storeName}）发起工资重算？`,
+    `确定对 ${row.name}（${row.storeName}）的${label}发起重算？`,
     '发起重算',
     { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }
   ).then(() => {
@@ -503,7 +551,7 @@ const handleRecalculate = (row) => {
 }
 
 const handleEstimate = (row) => {
-  ElMessage.info(`正在打开 ${row.name} 的测算面板`)
+  ElMessage.info(`正在打开 ${row.name} 的${row.billType}测算面板`)
 }
 </script>
 

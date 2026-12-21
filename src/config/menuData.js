@@ -47,18 +47,17 @@ export const employeeWelfareMenu = [
   }
 ]
 
-// 模块薪酬菜单数据
+// 薪酬引擎菜单数据
 export const moduleSalaryMenu = [
   {
     index: 'module-salary',
-    label: '模块薪酬',
+    label: '薪酬引擎',
     icon: Coin,
     children: [
-      { index: 'personnel-change-processing', label: '人员异动处理', icon: Document },
-      { index: 'personnel-position-salary-planning', label: '人员岗位薪酬规划', icon: Document },
-      { index: 'salary-distribution-strategy', label: '薪酬发放策略', icon: Coin },
-      { index: 'config-rule-management', label: '配置规则管理', icon: Coin },
       { index: 'personnel-salary-detail', label: '人员薪酬明细', icon: List },
+      { index: 'salary-distribution-strategy', label: '薪酬计算&发放', icon: Coin },
+      { index: 'personnel-position-salary-planning', label: '人员岗位薪酬规划', icon: Document },
+      { index: 'config-rule-management', label: '配置规则管理', icon: Coin },
       {
         index: 'negative-wage',
         label: '负工资',
@@ -68,6 +67,7 @@ export const moduleSalaryMenu = [
           { index: 'negative-wage-record-list', label: '负工资流水查询', icon: List }
         ]
       },
+      { index: 'personnel-change-processing', label: '人员异动处理', icon: Document },
       { index: 'dependency-calculation', label: '依赖计算', icon: List }
     ]
   }

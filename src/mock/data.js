@@ -2360,6 +2360,7 @@ export const compensationTemplates = [
 export const distributionStrategies = [
   {
     id: '1109493788878143489',
+    type: '工资',
     name: '全职推拿师发放策略（v1和v2具有营销折扣获豆和回头客补贴）',
     business: '业务',
     position: '推拿师',
@@ -2383,10 +2384,10 @@ export const distributionStrategies = [
         calculateDate: '次月/10日',
         dataDateStart: '本月/1日',
         dataDateEnd: '本月/末日',
-        notifyDate: '次月1日',
-        paymentDate: '次月2日',
+        notifyDate: '次月8日',
+        paymentDate: '次月9日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '计件收入',
@@ -2412,10 +2413,10 @@ export const distributionStrategies = [
         calculateDate: '次月/10日',
         dataDateStart: '本月/1日',
         dataDateEnd: '本月/末日',
-        notifyDate: '次月1日',
-        paymentDate: '次月3日',
+        notifyDate: '次月8日',
+        paymentDate: '次月9日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '加班费',
@@ -2433,40 +2434,11 @@ export const distributionStrategies = [
           }
         ]
       }
-    ],
-    beanSlips: [
-      {
-        name: '常乐豆发放',
-        frequency: '月',
-        calculateDate: '次月/10日',
-        dataDateStart: '本月/1日',
-        dataDateEnd: '本月/末日',
-        notifyDate: '次月30日',
-        paymentDate: '次月31日',
-        paymentEntity: '合作主体',
-        settlementAccount: '余额账户',
-        incomeGroups: [
-          {
-            name: '常乐豆',
-            items: [
-              { id: 1, displayName: '回头客补贴', category: '全职推拿师获豆13', itemName: '回头客补贴' },
-              { id: 2, displayName: '营销折扣补贴', category: '全职推拿师获豆13', itemName: '营销折扣补贴' }
-            ]
-          }
-        ],
-        deductGroups: [
-          {
-            name: '扣豆',
-            items: [
-              { id: 1, displayName: '卫生扣豆', category: '扣豆项13', itemName: '卫生未打扫扣豆' }
-            ]
-          }
-        ]
-      }
     ]
   },
   {
     id: '1109493788878143500',
+    type: '工资',
     name: '全职推拿师发放策略（v3没有营销折扣获豆和回头客补贴）',
     business: '业务',
     position: '推拿师',
@@ -2490,10 +2462,10 @@ export const distributionStrategies = [
         calculateDate: '次月/10日',
         dataDateStart: '本月/1日',
         dataDateEnd: '本月/末日',
-        notifyDate: '次月1日',
-        paymentDate: '次月2日',
+        notifyDate: '次月8日',
+        paymentDate: '次月9日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '计件收入',
@@ -2519,10 +2491,10 @@ export const distributionStrategies = [
         calculateDate: '次月/10日',
         dataDateStart: '本月/1日',
         dataDateEnd: '本月/末日',
-        notifyDate: '次月1日',
-        paymentDate: '次月3日',
+        notifyDate: '次月8日',
+        paymentDate: '次月9日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '加班费',
@@ -2540,11 +2512,11 @@ export const distributionStrategies = [
           }
         ]
       }
-    ],
-    beanSlips: []
+    ]
   },
   {
     id: '1109493788878143491',
+    type: '工资',
     name: '非全日制推拿师发放策略（没有常乐豆）',
     business: '业务',
     position: '推拿师',
@@ -2570,7 +2542,7 @@ export const distributionStrategies = [
         notifyDate: '次周/1日',
         paymentDate: '次周/2日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '计件收入',
@@ -2594,11 +2566,11 @@ export const distributionStrategies = [
           }
         ]
       }
-    ],
-    beanSlips: []
+    ]
   },
   {
     id: '1109493788878143488',
+    type: '工资',
     name: '兼职推拿师发放策略（无常乐豆）',
     business: '业务',
     position: '推拿师',
@@ -2624,7 +2596,7 @@ export const distributionStrategies = [
         notifyDate: '次周/1日',
         paymentDate: '次周/2日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '计件收入',
@@ -2648,11 +2620,11 @@ export const distributionStrategies = [
           }
         ]
       }
-    ],
-    beanSlips: []
+    ]
   },
   {
     id: '1109493788878143490',
+    type: '工资',
     name: '全职客户经理发放策略',
     business: '业务',
     position: '客户经理',
@@ -2675,10 +2647,10 @@ export const distributionStrategies = [
         calculateDate: '次月/10日',
         dataDateStart: '本月/1日',
         dataDateEnd: '本月/末日',
-        notifyDate: '次月1日',
-        paymentDate: '次月2日',
+        notifyDate: '次月8日',
+        paymentDate: '次月9日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '基本工资',
@@ -2706,7 +2678,7 @@ export const distributionStrategies = [
         notifyDate: '次月10日',
         paymentDate: '次月11日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '业绩提成',
@@ -2725,32 +2697,11 @@ export const distributionStrategies = [
           }
         ]
       }
-    ],
-    beanSlips: [
-      {
-        name: '常乐豆发放',
-        frequency: '月',
-        calculateDate: '次月/10日',
-        dataDateStart: '本月/1日',
-        dataDateEnd: '本月/末日',
-        notifyDate: '次月30日',
-        paymentDate: '次月31日',
-        paymentEntity: '合作主体',
-        settlementAccount: '余额账户',
-        incomeGroups: [
-          {
-            name: '常乐豆',
-            items: [
-              { id: 1, displayName: '管理津贴获豆', category: '客户经理获豆13', itemName: '管理津贴获豆' }
-            ]
-          }
-        ],
-        deductGroups: []
-      }
     ]
   },
   {
     id: '1109493788878143501',
+    type: '工资',
     name: '总部其他全职岗位发放策略',
     business: '职能',
     position: '总部职能',
@@ -2773,10 +2724,10 @@ export const distributionStrategies = [
         calculateDate: '次月/10日',
         dataDateStart: '本月/1日',
         dataDateEnd: '本月/末日',
-        notifyDate: '次月1日',
-        paymentDate: '次月2日',
+        notifyDate: '次月8日',
+        paymentDate: '次月9日',
         delayConfirm: '次日发放',
-        paymentEntity: '合作主体',
+        paymentEntity: '合同主体',
         incomeGroups: [
           {
             name: '基本收入',
@@ -2808,12 +2759,120 @@ export const distributionStrategies = [
           }
         ]
       }
+    ]
+  },
+  {
+    id: '1109493788878145101',
+    type: '常乐豆',
+    name: '全职推拿师常乐豆发放策略',
+    business: '业务',
+    position: '推拿师',
+    templateId: '1109491319435526144',
+    templateName: '全职推拿师模板',
+    coopMode: '劳动合同-全职',
+    validityType: 'longterm',
+    validityPeriod: '长期有效',
+    dateRange: null,
+    personCount: 1080,
+    updateTime: '2026-05-19 10:30:00',
+    conditions: [
+      { field: 'employmentType', operator: '=', valueType: 'reference', value: 'fulltime' },
+      { field: 'position', operator: '=', valueType: 'reference', value: '推拿师' }
     ],
-    beanSlips: []
+    beanSlips: [
+      {
+        name: '常乐豆发放',
+        frequency: '月',
+        calculateDate: '次月/10日',
+        dataDateStart: '本月/1日',
+        dataDateEnd: '本月/末日',
+        notifyDate: '次月5日',
+        paymentDate: '次月6日',
+        paymentEntity: '合同主体',
+        settlementAccount: '余额账户',
+        incomeGroups: [
+          {
+            name: '常乐豆',
+            items: [
+              { id: 1, displayName: '回头客补贴', category: '全职推拿师获豆13', itemName: '回头客补贴' },
+              { id: 2, displayName: '营销折扣补贴', category: '全职推拿师获豆13', itemName: '营销折扣补贴' }
+            ]
+          }
+        ],
+        deductGroups: [
+          {
+            name: '扣豆',
+            items: [
+              { id: 1, displayName: '卫生扣豆', category: '扣豆项13', itemName: '卫生未打扫扣豆' }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: '1109493788878145102',
+    type: '常乐豆',
+    name: '全职客户经理常乐豆发放策略',
+    business: '业务',
+    position: '客户经理',
+    templateId: '1109491319435526148',
+    templateName: '全职客户经理模板',
+    coopMode: '劳动合同-全职',
+    validityType: 'longterm',
+    validityPeriod: '长期有效',
+    dateRange: null,
+    personCount: 364,
+    updateTime: '2026-05-18 16:45:22',
+    conditions: [
+      { field: 'employmentType', operator: '=', valueType: 'reference', value: 'fulltime' },
+      { field: 'position', operator: '=', valueType: 'reference', value: '客户经理' }
+    ],
+    beanSlips: [
+      {
+        name: '常乐豆发放',
+        frequency: '月',
+        calculateDate: '次月/10日',
+        dataDateStart: '本月/1日',
+        dataDateEnd: '本月/末日',
+        notifyDate: '次月5日',
+        paymentDate: '次月6日',
+        paymentEntity: '合同主体',
+        settlementAccount: '余额账户',
+        incomeGroups: [
+          {
+            name: '常乐豆',
+            items: [
+              { id: 1, displayName: '管理津贴获豆', category: '客户经理获豆13', itemName: '管理津贴获豆' }
+            ]
+          }
+        ],
+        deductGroups: []
+      }
+    ]
+  },
+  {
+    id: 'TEST_STRATEGY_001',
+    type: '补偿金',
+    name: '离职补偿金发放策略',
+    business: '业务',
+    position: '推拿师',
+    templateId: '1109491319435526144',
+    templateName: '全职推拿师模板',
+    coopMode: '劳动合同-全职',
+    validityType: 'longterm',
+    validityPeriod: '长期有效',
+    dateRange: null,
+    personCount: 0,
+    updateTime: '2026-12-04 11:18:18',
+    conditions: [
+      { field: 'employmentType', operator: '=', valueType: 'reference', value: 'fulltime' },
+      { field: 'position', operator: '=', valueType: 'reference', value: '推拿师' }
+    ]
   }
 ]
 
-/* ---------------- 补偿金单（第三类单据） ----------------
+/* ---------------- 补偿金单（策略类型之一：补偿金） ----------------
    与工资单 / 常乐豆单并列的第三种单据，但有三点不同：
      · 默认跟随薪酬模板 —— 补偿金分类挂在策略所属的岗位薪酬模板下；但款项组成固定两项
        （人事协商的一次性金额 + 结转的常乐豆），不从模板公式计算
@@ -2824,21 +2883,21 @@ const defaultCompSlips = [
   {
     name: '离职补偿金',
     frequency: '月',
-    trigger: '常乐豆余额冻结完成后（次月 5 日）',
-    dataDateStart: '上月/1日',
-    dataDateEnd: '上月/末日',
+    calculateDate: '次月/10日',
+    dataDateStart: '本月/1日',
+    dataDateEnd: '本月/末日',
     scope: '上月内离职人员',
-    notifyDate: '次月5日',
+    notifyDate: '次月8日',
     paymentDate: '次月9日',
     delayConfirm: '次日发放',
-    paymentEntity: '合作主体',
+    paymentEntity: '合同主体',
     payeeAccount: '新员工关系（银行卡）',
     taxSubject: '解除劳动合同一次性补偿金',
     incomeGroups: [
       {
         name: '补偿金',
         items: [
-          { id: 1, displayName: '协商一次性现金', category: '补偿金', itemName: '协商一次性补偿金', source: '人事录入' },
+          { id: 1, displayName: '协商一次性现金', category: '补偿金', itemName: '协商一次性补偿金', source: '人事系统' },
           { id: 2, displayName: '常乐豆（离职通道）', category: '补偿金', itemName: '常乐豆结转补偿金', source: '余额冻结后取值' }
         ]
       }
@@ -2854,8 +2913,9 @@ const defaultCompSlips = [
   }
 ]
 
+// 每类策略只携带本类型单据：补偿金策略挂 compSlips，工资 / 常乐豆策略不挂
 distributionStrategies.forEach((s) => {
-  s.compSlips = JSON.parse(JSON.stringify(defaultCompSlips))
+  if (s.type === '补偿金') s.compSlips = JSON.parse(JSON.stringify(defaultCompSlips))
 })
 
 // 生成并导出 workPosts（依赖 users、positions、budgetPlans）
