@@ -1,0 +1,271 @@
+/* 模块化薪酬 · 配置规则管理：薪酬项配置 / 扣缴项配置 弹窗共用样式（el-dialog teleport 到 body，必须非 scoped） */
+/* el-dialog teleport 到 body，scoped 选择器命中不到 —— 用唯一类名 .ci-dialog 写全局样式 */
+.ci-dialog.el-dialog { padding: 0; border-radius: 10px; }
+.ci-dialog .el-dialog__header { padding: 22px 28px 10px; border-bottom: none; margin-right: 0; }
+.ci-dialog .el-dialog__title { font-size: 17px; font-weight: 600; color: hsl(var(--foreground)); }
+.ci-dialog .el-dialog__body { padding: 6px 28px 12px; max-height: 74vh; overflow-y: auto; }
+.ci-dialog .el-dialog__footer { padding: 8px 28px 22px; border-top: none; }
+.ci-dialog .el-dialog__headerbtn { top: 14px; right: 16px; }
+
+/* 基础信息表单：顶部标签、必填星号品牌色、两行三列紧凑排布 */
+.ci-dialog .ci-form .el-form-item__label { font-size: 13px; font-weight: 500; color: hsl(var(--foreground)); padding-bottom: 6px; line-height: 1.4; }
+.ci-dialog .ci-form .el-form-item { margin-bottom: 16px; }
+.ci-dialog .ci-form .el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before { color: hsl(var(--primary)); margin-right: 4px; }
+
+/* 详情只读态：输入框 / 下拉灰底、无描边（照截图）；el-select 的 is-disabled 挂在 .el-select__wrapper 上 */
+.ci-dialog .ci-form .el-input.is-disabled .el-input__wrapper,
+.ci-dialog .ci-form .el-select__wrapper.is-disabled,
+.ci-dialog .ci-inner-table .el-input.is-disabled .el-input__wrapper,
+.ci-dialog .ci-inner-table .el-select__wrapper.is-disabled {
+  background: hsl(var(--muted) / 0.55);
+  box-shadow: none;
+}
+.ci-dialog .ci-form .el-input.is-disabled .el-input__inner,
+.ci-dialog .ci-form .el-select__wrapper.is-disabled .el-select__selected-item,
+.ci-dialog .ci-inner-table .el-input.is-disabled .el-input__inner,
+.ci-dialog .ci-inner-table .el-select__wrapper.is-disabled .el-select__selected-item {
+  color: hsl(var(--foreground));
+  -webkit-text-fill-color: hsl(var(--foreground));
+}
+
+/* 灰底居中分隔条：薪酬条件计算公式配置 */
+.ci-dialog .ci-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  margin: 2px 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: hsl(var(--foreground));
+  background: hsl(var(--muted) / 0.45);
+  border-radius: 4px;
+}
+
+/* 分区：标题（左侧红色竖条） + 提示 + 右侧新增按钮 */
+.ci-dialog .ci-section { margin-bottom: 22px; }
+.ci-dialog .ci-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ci-dialog .ci-sec-title {
+  position: relative;
+  padding-left: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  flex: none;
+}
+.ci-dialog .ci-sec-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  transform: translateY(-50%);
+  background: hsl(var(--primary));
+  border-radius: 1px;
+}
+.ci-dialog .ci-sec-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.5;
+}
+.ci-dialog .ci-sec-tip .el-icon { font-size: 14px; flex: none; }
+.ci-dialog .ci-add-btn { margin-left: auto; font-size: 13px; font-weight: 500; }
+.ci-dialog .ci-add-btn:hover { opacity: 0.75; }
+
+/* 弹窗内表格：表头浅灰、细描边、单元格内下拉铺满 */
+.ci-dialog .ci-inner-table { width: 100%; }
+.ci-dialog .ci-inner-table th.el-table__cell {
+  background: hsl(var(--muted) / 0.4);
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+  font-size: 13px;
+}
+.ci-dialog .ci-inner-table .el-table__cell { padding: 8px 0; }
+.ci-dialog .ci-inner-table .ci-cell-ctl { width: 100%; }
+.ci-dialog .ci-inner-table .ci-rm { color: hsl(var(--muted-foreground)); font-size: 14px; }
+.ci-dialog .ci-inner-table .ci-rm:hover { color: hsl(var(--primary)); }
+
+/* 薪酬计算公式 */
+.ci-dialog .ci-formula-section { margin-bottom: 6px; }
+.ci-dialog .ci-calc-form .el-form-item { margin-bottom: 14px; }
+.ci-dialog .ci-calc-form .ci-cell-ctl { width: 100%; }
+.ci-dialog .ci-formula-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 10px;
+}
+.ci-dialog .ci-formula-title {
+  position: relative;
+  padding-left: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.ci-dialog .ci-formula-title::before { content: '* '; color: hsl(var(--primary)); }
+.ci-dialog .ci-branch-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: hsl(var(--muted-foreground));
+}
+
+/* 公式卡片：外边框 + 圆角 */
+.ci-dialog .ci-formula-box {
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  padding: 16px 18px 14px;
+}
+.ci-dialog .ci-formula-tag {
+  display: inline-block;
+  padding: 8px 16px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--primary));
+  background: hsl(var(--muted) / 0.5);
+  border-radius: 4px;
+}
+
+/* 分支块：标题灰条 + 左侧 "=" 图标 */
+.ci-dialog .ci-branch { margin-bottom: 10px; }
+.ci-dialog .ci-branch-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px 0 54px;
+  background: hsl(var(--muted) / 0.45);
+  border-radius: 4px;
+}
+.ci-dialog .ci-branch-eq {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  color: hsl(var(--primary));
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+}
+.ci-dialog .ci-branch-name { font-size: 14px; font-weight: 600; color: hsl(var(--foreground)); }
+.ci-dialog .ci-branch-del { margin-left: auto; }
+
+/* 分支体：白底 + 浅灰分隔 */
+.ci-dialog .ci-branch-body {
+  padding: 14px 16px 12px;
+  border: 1px solid hsl(var(--border));
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+}
+.ci-dialog .ci-branch-cond { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ci-dialog .ci-branch-cond-label { font-size: 13px; color: hsl(var(--foreground)); flex: none; }
+.ci-dialog .ci-branch-cond-ctl { width: 220px; }
+.ci-dialog .ci-branch-filter { margin-bottom: 12px; }
+.ci-dialog .ci-branch-filter .ci-add-branch-filter { margin-top: 8px; }
+
+/* 公式输入区：浅灰底圆角块（提示 + 输入框 + 运算符条） */
+.ci-dialog .ci-formula-input-wrap {
+  padding: 12px 16px 14px;
+  background: hsl(var(--muted) / 0.38);
+  border-radius: 6px;
+}
+.ci-dialog .ci-formula-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.5;
+}
+.ci-dialog .ci-formula-hint .el-icon { font-size: 14px; flex: none; }
+.ci-dialog .ci-formula-input .el-input__wrapper { background: hsl(var(--background)); }
+.ci-dialog .ci-formula-input.el-input.is-disabled .el-input__wrapper { background: hsl(var(--muted) / 0.55); box-shadow: none; }
+.ci-dialog .ci-formula-input.el-input.is-disabled .el-input__inner { color: hsl(var(--foreground)); -webkit-text-fill-color: hsl(var(--foreground)); }
+
+/* 运算符条：文字 + 小按钮（灰底圆角） + 通用参数品牌色 */
+.ci-dialog .ci-formula-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.ci-dialog .ci-ops-label { font-size: 12.5px; color: hsl(var(--muted-foreground)); margin-right: 2px; }
+.ci-dialog .ci-op-btn {
+  height: 26px;
+  padding: 0 10px;
+  margin-left: 0;
+  font-size: 12.5px;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 4px;
+}
+.ci-dialog .ci-op-btn:hover { color: hsl(var(--primary)); border-color: hsl(var(--primary)); }
+.ci-dialog .ci-op-param {
+  color: hsl(var(--primary));
+  border-color: hsl(var(--primary) / 0.55);
+  background: hsl(var(--primary) / 0.06);
+  font-weight: 500;
+}
+.ci-dialog .ci-op-param:hover { background: hsl(var(--primary) / 0.12); }
+.ci-dialog .ci-add-branch { margin-top: 8px; }
+
+/* 通用参数引用（公式下方 chip 列表） */
+.ci-dialog .ci-param-refs { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ci-dialog .ci-param-ref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  background: hsl(var(--background));
+  cursor: pointer;
+}
+.ci-dialog .ci-param-ref:hover { border-color: hsl(var(--primary)); }
+.ci-dialog .ci-param-ref-name { font-size: 13px; font-weight: 600; color: hsl(var(--primary)); }
+.ci-dialog .ci-param-ref-ops { display: flex; gap: 10px; flex: none; }
+.ci-dialog .ci-param-ref-op { font-size: 12px; color: hsl(var(--primary)); cursor: pointer; }
+.ci-dialog .ci-param-ref-op.danger { color: hsl(var(--muted-foreground)); }
+
+/* 底部按钮：关闭（灰底无描边） · 提交（品牌色） */
+.ci-dialog .ci-dialog-footer { display: flex; justify-content: center; gap: 14px; }
+.ci-dialog .ci-dialog-footer .el-button { min-width: 96px; }
+.ci-dialog .ci-btn-close {
+  background: hsl(var(--muted) / 0.6);
+  border-color: transparent;
+  color: hsl(var(--foreground));
+}
+.ci-dialog .ci-btn-close:hover { background: hsl(var(--muted)); border-color: transparent; color: hsl(var(--foreground)); }
+
+/* 通用参数插入弹窗（.param-dialog，两端共用） */
+.param-dialog .strategy-hint { font-size: 12px; color: #999; margin-left: 8px; }
+.param-dialog .strategy-hint.block { display: block; margin: 6px 0 0; line-height: 1.6; }
+.param-dialog .strategy-hint.warn { color: #c45656; }
+.param-dialog .prio-box { width: 100%; padding: 10px 12px; border: 1px solid #e4e7ed; border-radius: 6px; background: #fafafa; }
+.param-dialog .prio-mode { margin-bottom: 10px; }
+.param-dialog .rowmode-line { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.param-dialog .rowmode-label { flex: none; font-size: 12px; color: #606266; }
+.param-dialog .cond-box { width: 100%; padding: 10px 12px; border: 1px solid #e4e7ed; border-radius: 6px; background: #fafafa; }
+.param-dialog .cond-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.param-dialog .cond-col { width: 132px; flex: none; }
+.param-dialog .cond-op { width: 112px; flex: none; }
+.param-dialog .cond-fact { flex: 1 1 120px; min-width: 108px; }
+.param-dialog .cond-empty { font-size: 12px; color: #909399; margin-bottom: 8px; }
