@@ -408,6 +408,13 @@ const at0 = s => new Date(`${s}T00:00:00`)
 function blockDays(cycle) {
   return (cycle.unit === 'week' ? 7 : 1) * (cycle.n || 1)
 }
+/* 期后空档只属于循环周期：覆盖段不变，下一期起点整体后移 */
+function gapDays(cycle) {
+  return Math.max(0, Number(cycle?.gapDays) || 0)
+}
+function strideDays(cycle) {
+  return blockDays(cycle) + gapDays(cycle)
+}
 /* 期号从哪一天起算：自然周从 2026-01-05（周一）、业务周从对齐 startDow 的基日、自然月从 2026-01、自定义从起点 */
 function cycleBase(cycle) {
   if (cycle.anchor === 'monday') return '2026-01-05'
@@ -426,11 +433,16 @@ export function cycleStartOf(cycle, dateStr) {
   const base = at0(cycleBase(cycle))
   const n = cycle.n || 1
   if (cycle.unit === 'month') {
-    /* 按月切块，但保留起点那天（自定义 26 日 – 次月 25 日这种） */
+    /* 按月切块，但保留起点那天（自定义 26 日 – 次月 25 日这种）；空档按期累计后移 */
     const months = (dt.getFullYear() - base.getFullYear()) * 12 + (dt.getMonth() - base.getMonth())
+    const candAt = k => {
+      const d = monthAnchor(base, k)
+      d.setDate(d.getDate() + (k / n) * gapDays(cycle))
+      return d
+    }
     let k = Math.floor(months / n) * n
-    let cand = monthAnchor(base, k)
-    if (cand > dt) { k -= n; cand = monthAnchor(base, k) }
+    let cand = candAt(k)
+    if (cand > dt) { k -= n; cand = candAt(k) }
     return fmtDate(cand)
   }
   if (cycle.anchor === 'monday' || cycle.anchor === 'dow') {
@@ -438,12 +450,12 @@ export function cycleStartOf(cycle, dateStr) {
     const back = (dt.getDay() - target + 7) % 7
     const anchor = new Date(dt)
     anchor.setDate(anchor.getDate() - back)
-    if (n === 1) return fmtDate(anchor)
-    const len = blockDays(cycle)
+    if (n === 1 && !gapDays(cycle)) return fmtDate(anchor)
+    const len = strideDays(cycle)
     const k = Math.floor((anchor - base) / (DAY_MS * len))
     return fmtDate(new Date(base.getTime() + k * DAY_MS * len))
   }
-  const len = blockDays(cycle)
+  const len = strideDays(cycle)
   const k = Math.floor((dt - base) / (DAY_MS * len))
   return fmtDate(new Date(base.getTime() + k * DAY_MS * len))
 }
@@ -469,12 +481,16 @@ export function cycleIndex(cycle, startStr) {
     const s = at0(startStr)
     return (s.getFullYear() - base.getFullYear()) * 12 + (s.getMonth() - base.getMonth())
   }
-  return Math.round((at0(startStr) - base) / (DAY_MS * blockDays(cycle)))
+  return Math.round((at0(startStr) - base) / (DAY_MS * strideDays(cycle)))
 }
 function shiftCycle(cycle, startStr, k = 1) {
   const s = at0(startStr)
-  if (cycle.unit === 'month') return fmtDate(monthAnchor(s, (cycle.n || 1) * k))
-  return fmtDate(new Date(s.getTime() + blockDays(cycle) * k * DAY_MS))
+  if (cycle.unit === 'month') {
+    const d = monthAnchor(s, (cycle.n || 1) * k)
+    d.setDate(d.getDate() + gapDays(cycle) * k)
+    return fmtDate(d)
+  }
+  return fmtDate(new Date(s.getTime() + strideDays(cycle) * k * DAY_MS))
 }
 /* 业务周：把「每周几发布、发布几个业务周之后的那期」换算成相对周期起点的天数
    恒等式校验：起点周一 + 周四发布 + leadWeeks=2 → 7 + ((1-4+7)%7=4) = 11 天（周四发布） */

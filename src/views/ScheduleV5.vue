@@ -114,6 +114,10 @@
                       <el-option label="周" value="week" />
                       <el-option label="月" value="month" />
                     </el-select>
+                    <span class="rh-unit" style="margin-left: 10px;">期后空档</span>
+                    <el-input-number v-model="rhythm.cycle.gapDays" :min="0" :max="31" size="small" controls-position="right"
+                      style="width: 70px" @change="applyRhythm" />
+                    <span class="rh-unit">天</span>
                   </template>
                   <template v-else>
                     <span class="rh-unit">长度</span>
@@ -173,6 +177,10 @@
                   <text :x="rp.startX + rp.width / 2" y="82" text-anchor="middle" font-size="11" fill="#27500A">
                     这一轮铺 {{ short(round.nextSpan[0]) }} – {{ short(round.nextSpan[1]) }}
                   </text>
+                  <g v-if="rp.gapWidth > 0">
+                    <rect :x="rp.gapX" y="66" :width="rp.gapWidth" height="24" rx="4" fill="#F1F2F4" stroke="#C7C9CF" stroke-width="0.8" />
+                    <text :x="rp.gapX + rp.gapWidth / 2" y="82" text-anchor="middle" font-size="11" fill="#6a6a75">空档 {{ rp.gapDays }} 天</text>
+                  </g>
                   <!-- 发布 -->
                   <line :x1="rp.pubX" y1="50" :x2="rp.pubX" y2="78" stroke="#a40035" stroke-width="1.2" />
                   <circle :cx="rp.pubX" cy="48" r="3.5" fill="#a40035" />
@@ -1114,7 +1122,7 @@ import {
 } from '../mock/scheduleV5Store.js'
 import {
   slotById, personById, activeCount5, windowLabel5, normWin5, matchWho5, whoLabel5, personBusy5, slotsOn5, JOBS5, applyDeadlineOf, rhythmErr, bizOffsetDays,
-  dayCopyPlan5, datesOfRound5, categoriesOf5, catName5, claimRulesOf5, dutyPersonId5, snapN5, fmtRemain5 as fmtRemain
+  dayCopyPlan5, datesOfRound5, categoriesOf5, catName5, claimRulesOf5, dutyPersonId5, snapN5, fmtRemain5 as fmtRemain, addDays
 } from '../mock/scheduleV5.js'
 
 const route = useRoute()
@@ -1394,9 +1402,11 @@ const rhythm = reactive({
   publishOffsetDays: round.value.config.publishOffsetDays ?? -4,
   publishHour: round.value.config.publishHour ?? '06:00'
 })
+rhythm.cycle.gapDays = rhythm.cycle.gapDays ?? 0
 function syncRhythm() {
   const c = round.value.config
   Object.assign(rhythm.cycle, c.cycle)
+  rhythm.cycle.gapDays = rhythm.cycle.gapDays ?? 0
   Object.assign(rhythm, {
     kind: c.kind || (c.cycle?.anchor === 'monday' ? 'bizweek' : 'week'),
     startDow: c.startDow ?? 1,
@@ -1419,7 +1429,7 @@ const bizAheadDays = computed(() => bizOffsetDays({ ...round.value.config, start
 function onAnchor(a) {
   if (a === 'monday') Object.assign(rhythm.cycle, { unit: 'week', n: 1 })
   else if (a === 'monthStart') Object.assign(rhythm.cycle, { unit: 'month', n: 1 })
-  else Object.assign(rhythm.cycle, { unit: 'day', n: 7, start: rhythm.cycle.start || round.value.nextSpan[0] })
+  else Object.assign(rhythm.cycle, { unit: 'day', n: 7, gapDays: 0, start: rhythm.cycle.start || round.value.nextSpan[0] })
   applyRhythm()
 }
 /* 周期类型切换：业务周 / 自然周 / 自然月 / 业务自定义，各自落到自己的 config 形态 */
@@ -1431,7 +1441,7 @@ function onRhythmKind(kind) {
   } else if (kind === 'month') {
     Object.assign(rhythm.cycle, { anchor: 'monthStart', unit: 'month', n: 1 })
   } else {
-    Object.assign(rhythm.cycle, { anchor: 'custom', unit: 'day', n: 7, start: rhythm.cycle.start || round.value.nextSpan[0] })
+    Object.assign(rhythm.cycle, { anchor: 'custom', unit: 'day', n: 7, gapDays: 0, start: rhythm.cycle.start || round.value.nextSpan[0] })
   }
   applyRhythm()
 }
@@ -1441,7 +1451,8 @@ const cycleText = computed(() => {
   if (c.anchor === 'monday') return c.n > 1 ? `每 ${c.n} 周` : '自然周'
   if (c.anchor === 'monthStart') return c.n > 1 ? `每 ${c.n} 个月` : '自然月'
   const unit = c.unit === 'week' ? '周' : c.unit === 'month' ? '个月' : '天'
-  return `自定义 ${c.n} ${unit}（起 ${short(c.start)}）`
+  const gap = Math.max(0, Number(c.gapDays) || 0)
+  return `自定义 ${c.n} ${unit}（起 ${short(c.start)}）${gap ? ` · 期后空档 ${gap} 天` : ''}`
 })
 const rhythmLabel = computed(() => {
   const c = round.value.config
@@ -1457,16 +1468,19 @@ const rhythmGuide = computed(() => {
   const span = round.value.nextSpan
   const dl = applyDeadlineOf(c, span[0])
   const dow = s => (DOW_NAMES[new Date(`${s}T00:00:00`).getDay()] || '').slice(1)
+  const gap = Math.max(0, Number(c.cycle?.gapDays) || 0)
+  const gapEnd = addDays(span[1], gap)
+  const nextStart = addDays(span[1], gap + 1)
   const mode = c.kind === 'bizweek'
     ? '周期按业务周走：起点是周几、长度固定 1 周，发布固定在每周几某时刻、发布的是几个业务周之后的那期。适合排班早于班表很久、要给员工留足选择窗口的门店。'
     : c.kind === 'custom'
-      ? '周期起点和长度自己定（10 天一轮、双周、双月都行），发布按「周期开始前 N 天」算。适合班表结构不随日历走的业态。'
+      ? `首期从所选起点开始，每期覆盖 ${c.cycle.n} ${c.cycle.unit === 'week' ? '周' : c.cycle.unit === 'month' ? '个月' : '天'}；期后空档 ${gap} 天，下一期从空档结束后的次日开始。发布按「每期开始前 N 天」算。`
       : c.kind === 'month'
         ? '周期就是自然月，发布按「月初前 N 天」算。适合按月排班的门店或办公区。'
         : '周期就是自然周，发布按「周期开始前 N 天」算。适合一周一定、节奏固定的门店。'
   const ex = c.kind === 'bizweek'
     ? `例：${shortAt(round.value.nextAt)}（周${dow(round.value.nextAt)}）发布，发的是 ${short(span[0])}（周${dow(span[0])}）–${short(span[1])} 那一期——员工 ${shortAt(dl)} 前选完，班到 ${short(span[0])} 才真正上`
-    : `例：${short(span[0])}（周${dow(span[0])}）开始的那期，${shortAt(round.value.nextAt)} 发布、${shortAt(dl)} 截止——员工在这段窗口里选，班到 ${short(span[0])} 才真正上`
+    : `例：${short(span[0])}（周${dow(span[0])}）开始的那期，${shortAt(round.value.nextAt)} 发布、${shortAt(dl)} 截止${gap ? `；空档 ${short(addDays(span[1], 1))}–${short(gapEnd)}，下期 ${short(nextStart)} 开始` : '；下一期从本期结束日的次日开始'}——员工在这段窗口里选，班到 ${short(span[0])} 才真正上`
   return { mode, ex }
 })
 /* 时间轴预览：发布 / 覆盖区间 / 申领截止 / 今天 */
@@ -1477,13 +1491,17 @@ const rp = computed(() => {
   const pubAt = day(round.value.nextAt)
   const startT = day(span[0])
   const endT = day(span[1])
+  const gapDays = Math.max(0, Number(c.cycle?.gapDays) || 0)
+  const gapStartT = endT + 86400000
+  const gapEndT = gapStartT + gapDays * 86400000
   const dlT = day(applyDeadlineOf(c, span[0]))
   const nowT = day(v5.now)
   const lo = Math.min(nowT, pubAt, dlT) - 2 * 86400000
-  const hi = Math.max(endT, nowT) + 2 * 86400000
+  const hi = Math.max(gapEndT, endT, nowT) + 2 * 86400000
   const x = t => 40 + ((t - lo) / (hi - lo)) * 600
   return {
     pubX: x(pubAt), startX: x(startT), width: x(endT) - x(startT), dlX: x(dlT), nowX: x(nowT),
+    gapX: x(gapStartT), gapWidth: x(gapEndT) - x(gapStartT), gapDays,
     dlText: shortAt(applyDeadlineOf(c, span[0]))
   }
 })
@@ -1501,7 +1519,7 @@ function applyRhythm() {
         deadlineTime: rhythm.deadlineTime
       }
     : {
-        kind: '',
+        kind: rhythm.kind,
         cycle: { ...rhythm.cycle },
         publishOffsetDays: rhythm.publishOffsetDays,
         publishHour: rhythm.publishHour,

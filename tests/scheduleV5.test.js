@@ -375,6 +375,39 @@ test('节奏：业务自定义周期（每月 26 日–次月 25 日）', () => 
   assert.deepEqual(s.round.nextSpan, ['2026-11-26', '2026-12-25'])
 })
 
+test('节奏：自定义 3 天一期 + 期后空档 2 天，覆盖与空档分开推算', () => {
+  const cycle = { anchor: 'custom', unit: 'day', n: 3, gapDays: 2, start: '2026-12-22' }
+  assert.equal(cycleStartOf(cycle, '2026-12-24'), '2026-12-22')
+  assert.equal(cycleStartOf(cycle, '2026-12-26'), '2026-12-22', '空档日仍归属上一期起点')
+  assert.equal(cycleStartOf(cycle, '2026-12-27'), '2026-12-27', '空档结束后的次日开始下一期')
+  assert.equal(cycleEndOf(cycle, '2026-12-22'), '2026-12-24', '期后空档不计入覆盖区间')
+
+  const s = mk()
+  s.round.config = { cycle, publishOffsetDays: -1, publishHour: '06:00', deadlineDays: 0, deadlineTime: '18:00' }
+  s.now = '2026-12-20 08:00'
+  recalcRound(s)
+  assert.deepEqual(s.round.nextSpan, ['2026-12-22', '2026-12-24'])
+  assert.equal(s.round.nextAt, '2026-12-21 06:00')
+  s.now = '2026-12-21 06:01'
+  recalcRound(s)
+  assert.deepEqual(s.round.nextSpan, ['2026-12-27', '2026-12-29'])
+  assert.equal(s.round.nextAt, '2026-12-26 06:00')
+})
+
+test('节奏：期后空档默认 0 时保持原有连续覆盖', () => {
+  const cycle = { anchor: 'custom', unit: 'day', n: 3, start: '2026-12-22' }
+  assert.equal(cycleStartOf(cycle, '2026-12-25'), '2026-12-25')
+  assert.equal(cycleEndOf(cycle, '2026-12-22'), '2026-12-24')
+})
+
+test('节奏：按月自定义也按期累计期后空档', () => {
+  const cycle = { anchor: 'custom', unit: 'month', n: 1, gapDays: 2, start: '2026-11-30' }
+  assert.equal(cycleStartOf(cycle, '2026-12-31'), '2026-11-30', '12/30–12/31 是期后空档')
+  assert.equal(cycleStartOf(cycle, '2027-01-01'), '2027-01-01')
+  assert.equal(cycleEndOf(cycle, '2026-11-30'), '2026-12-29')
+  assert.equal(cycleEndOf(cycle, '2027-01-01'), '2027-01-31')
+})
+
 test('节奏：每次触发生成的是下一个还没排的周期（N+1），一期接一期连续', () => {
   const s = mk()
   s.round.config = { cycle: { anchor: 'monday', unit: 'week', n: 1, start: '' }, publishOffsetDays: -4, publishHour: '06:00', deadlineDays: 3, deadlineTime: '20:00' }
